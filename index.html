@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ULP Gunungsitoli — Form Pengukuran Trafo & Dashboard</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-dark: #0a355b;
+      --accent: #0d9488;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 12px;
+      --tap: 44px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    /* Top Bar Mobile-First */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      opacity: 0.9;
+      margin: 2px 0 0;
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 14px auto 0;
+      padding: 0 12px;
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    @media (min-width: 640px) {
+      .card { padding: 20px; }
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .sub-group {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .sub-group-title {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    /* Grids Mobile-First */
+    .grid-auto {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: var(--tap);
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[readonly] {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 3px solid rgba(15, 76, 129, 0.18);
+      border-color: var(--primary);
+    }
+
+    /* Segmented / Choice Chips for Baik / Tidak baik */
+    .choice-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      min-height: var(--tap);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 8px 10px;
+    }
+
+    .choice-btn.active-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .choice-btn.active-bad {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* Buttons */
+    button {
+      min-height: var(--tap);
+      border: none;
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { filter: brightness(0.95); }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .btn-light:hover { background: rgba(255, 255, 255, 0.25); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .btn-danger-soft {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    /* Alert / Detection Box */
+    .alert-box {
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+      border: 1px solid transparent;
+    }
+
+    .alert-danger { background: var(--danger-bg); border-color: #fecaca; color: #991b1b; }
+    .alert-warn { background: var(--warn-bg); border-color: #fde68a; color: #92400e; }
+    .alert-ok { background: var(--ok-bg); border-color: #bbf7d0; color: #166534; }
+
+    /* Chrono */
+    .chrono-item {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .chrono-item {
+        grid-template-columns: 140px 1fr auto;
+        align-items: end;
+      }
+    }
+
+    /* Photos */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .photo-card {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 88px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-rm {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      min-height: 26px;
+      padding: 2px 7px;
+      font-size: 0.75rem;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+    }
+
+    /* Sticky Bottom Bar on Form */
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      z-index: 35;
+    }
+
+    .sticky-footer-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .sticky-footer-inner > button {
+      flex: 1;
+    }
+
+    /* Toast / Status */
+    .status-banner {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: none;
+    }
+    .status-banner.show { display: block; }
+
+    /* Dashboard */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .kpi-label { font-size: 0.78rem; color: var(--muted); }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; margin-top: 2px; }
+
+    .record-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      background: #fff;
+      margin-bottom: 10px;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .badge-kontak { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .badge-aman { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+    .badge-tindak { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Surat / Laporan Cetak */
+    .surat-sheet {
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      padding: 20px;
+      background: #fff;
+      font-size: 0.88rem;
+    }
+
+    .surat-kop {
+      text-align: center;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .surat-kop h3 { margin: 0; font-size: 1.05rem; text-transform: uppercase; }
+    .surat-kop p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+
+    table.ukur-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 14px;
+      font-size: 0.82rem;
+    }
+
+    table.ukur-table th, table.ukur-table td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.ukur-table th { background: #f1f5f9; }
+
+    .ttd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.82rem;
+    }
+
+    .hidden { display: none !important; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+      .surat-sheet { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Topbar -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div>
+        <h1 class="brand-title">ULP GUNUNGSITOLI — TRAFO DISTRIBUSI</h1>
+        <p class="brand-sub">Form Deteksi Trafo Kontak, Tindak Lanjut &amp; Dashboard PIN</p>
+      </div>
+      <div class="nav-actions">
+        <button type="button" id="btnOpenDashboard" class="btn-light btn-sm">Cek Dashboard 🔒</button>
+        <button type="button" id="btnBackToForm" class="btn-light btn-sm hidden">+ Input Hasil Ukur</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HALAMAN 1: FORM INPUT ==================== -->
+  <main id="formView" class="container">
+    <form id="trafoForm" novalidate>
+
+      <!-- Konfigurasi Endpoint -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Koneksi Google Spreadsheet (Apps Script)</h2>
+          <button type="button" id="toggleConfigBtn" class="btn-outline btn-sm">Sembunyikan / Tampil</button>
+        </div>
+        <div id="configBody">
+          <div class="field">
+            <label for="scriptUrl">URL Web App Google Apps Script</label>
+            <input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+          </div>
+          <div style="margin-top: 8px; font-size: 0.78rem; color: var(--muted);">
+            Draft otomatis tersimpan di perangkat ini. URL dan pengaturan penandatangan juga disimpan otomatis.
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. Identitas Pengukuran -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">1. Form Pengukuran Trafo Distribusi (Deteksi Trafo Kontak)</h2>
+        </div>
+        <div class="grid-3 grid-auto">
+          <div class="field">
+            <label for="tanggal">Tanggal *</label>
+            <input id="tanggal" type="date" required />
+          </div>
+          <div class="field">
+            <label for="jamPengukuran">Jam Pengukuran *</label>
+            <input id="jamPengukuran" type="time" required />
+          </div>
+          <div class="field">
+            <label for="kodeGardu">Kode Gardu *</label>
+            <input id="kodeGardu" type="text" placeholder="Contoh: GD-GST-015" required />
+          </div>
+          <div class="field">
+            <label for="lokasiDesa">Lokasi Trafo (Desa) *</label>
+            <input id="lokasiDesa" type="text" placeholder="Contoh: Desa Hilina'a" required />
+          </div>
+          <div class="field">
+            <label for="penyulang">Penyulang *</label>
+            <input id="penyulang" type="text" placeholder="Contoh: Penyulang Saombo" required />
+          </div>
+          <div class="field">
+            <label for="petugas">Petugas *</label>
+            <input id="petugas" type="text" placeholder="Nama petugas / regu" required />
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Data Trafo -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">2. Data Trafo</h2>
+        </div>
+        <div class="grid-4 grid-auto">
+          <div class="field">
+            <label for="merk">Merk</label>
+            <input id="merk" type="text" placeholder="Contoh: Schneider / Trafindo" />
+          </div>
+          <div class="field">
+            <label for="nomorSerial">Nomor Serial Trafo</label>
+            <input id="nomorSerial" type="text" placeholder="No. seri unit" />
+          </div>
+          <div class="field">
+            <label for="kapasitasKva">Kapasitas (kVA)</label>
+            <input id="kapasitasKva" type="number" step="any" min="0" placeholder="Contoh: 160" />
+          </div>
+          <div class="field">
+            <label for="tahunPembuatan">Tahun Pembuatan</label>
+            <input id="tahunPembuatan" type="number" min="1970" max="2099" placeholder="Contoh: 2018" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Hasil Megger -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">3. Hasil Megger (GΩ)</h2>
+        </div>
+        <div class="grid-2 grid-auto">
+          <div class="field">
+            <label for="teganganUjiKv">Tegangan Uji (kV)</label>
+            <input id="teganganUjiKv" type="number" step="any" min="0" placeholder="Contoh: 2.5 atau 5" value="2.5" />
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">1. Sisi Primer – Body (GΩ)</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field"><label for="meg_pb_r">R – Body (GΩ)</label><input id="meg_pb_r" type="number" step="any" class="megger-input" /></div>
+            <div class="field"><label for="meg_pb_s">S – Body (GΩ)</label><input id="meg_pb_s" type="number" step="any" class="megger-input" /></div>
+            <div class="field"><label for="meg_pb_t">T – Body (GΩ)</label><input id="meg_pb_t" type="number" step="any" class="megger-input" /></div>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">2. Sisi Primer – Primer (GΩ)</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field"><label for="meg_pp_rs">R – S (GΩ)</label><input id="meg_pp_rs" type="number" step="any" class="megger-input" /></div>
+            <div class="field"><label for="meg_pp_rt">R – T (GΩ)</label><input id="meg_pp_rt" type="number" step="any" class="megger-input" /></div>
+            <div class="field"><label for="meg_pp_st">S – T (GΩ)</label><input id="meg_pp_st" type="number" step="any" class="megger-input" /></div>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">3. Sisi Primer – Sekunder (GΩ)</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field"><label for="meg_ps_rr">R – r (GΩ)</label><input id="meg_ps_rr" type="number" step="any" class="megger-input" /></div>
+            <div class="field"><label for="meg_ps_ss">S – s (GΩ)</label><input id="meg_ps_ss" type="number" step="any" class="megger-input" /></div>
+            <div class="field"><label for="meg_ps_tt">T – t (GΩ)</label><input id="meg_ps_tt" type="number" step="any" class="megger-input" /></div>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">4. Sisi Sekunder – Body (GΩ)</h3>
+          <div class="grid-4 grid-auto">
+            <div class="field"><label for="meg_sb_r">r – Body (GΩ)</label><input id="meg_sb_r" type="number" step="any" class="megger-input" /></div>
+            <div class="field"><label for="meg_sb_s">s – Body (GΩ)</label><input id="meg_sb_s" type="number" step="any" class="megger-input" /></div>
+            <div class="field"><label for="meg_sb_t">t – Body (GΩ)</label><input id="meg_sb_t" type="number" step="any" class="megger-input" /></div>
+            <div class="field"><label for="meg_sb_n">n – Body (GΩ)</label><input id="meg_sb_n" type="number" step="any" class="megger-input" /></div>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">5. Sisi Sekunder – Sekunder (GΩ)</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field"><label for="meg_ss_rs">r – s (GΩ)</label><input id="meg_ss_rs" type="number" step="any" class="megger-input" /></div>
+            <div class="field"><label for="meg_ss_st">s – t (GΩ)</label><input id="meg_ss_st" type="number" step="any" class="megger-input" /></div>
+            <div class="field"><label for="meg_ss_rt">r – t (GΩ)</label><input id="meg_ss_rt" type="number" step="any" class="megger-input" /></div>
+            <div class="field"><label for="meg_ss_rn">r – n (GΩ)</label><input id="meg_ss_rn" type="number" step="any" class="megger-input" /></div>
+            <div class="field"><label for="meg_ss_sn">s – n (GΩ)</label><input id="meg_ss_sn" type="number" step="any" class="megger-input" /></div>
+            <div class="field"><label for="meg_ss_tn">t – n (GΩ)</label><input id="meg_ss_tn" type="number" step="any" class="megger-input" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Hasil Pengukuran Beban & Fuse -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">4. Hasil Pengukuran Beban &amp; Rating Fuse</h2>
+        </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">Hasil Pengukuran Beban</h3>
+          <div class="grid-2 grid-auto">
+            <div class="field">
+              <label for="incomingKet">Incoming (……)</label>
+              <input id="incomingKet" type="text" placeholder="Contoh: Jurusan A / LV / Sisi Sekunder" />
+            </div>
+            <div class="field">
+              <label for="teganganRefBeban">Tegangan Acuan Hitung Beban (V)</label>
+              <input id="teganganRefBeban" type="number" step="any" value="400" />
+            </div>
+          </div>
+          <div class="grid-4 grid-auto" style="margin-top: 10px;">
+            <div class="field"><label for="arusR">Fasa R (A)</label><input id="arusR" type="number" step="any" min="0" class="beban-calc" /></div>
+            <div class="field"><label for="arusS">Fasa S (A)</label><input id="arusS" type="number" step="any" min="0" class="beban-calc" /></div>
+            <div class="field"><label for="arusT">Fasa T (A)</label><input id="arusT" type="number" step="any" min="0" class="beban-calc" /></div>
+            <div class="field"><label for="arusN">Netral (N) (A)</label><input id="arusN" type="number" step="any" min="0" /></div>
+          </div>
+          <div class="grid-2 grid-auto" style="margin-top: 10px;">
+            <div class="field">
+              <label for="bebanPersen">Beban (%) — Otomatis</label>
+              <input id="bebanPersen" type="number" step="0.01" placeholder="Otomatis" />
+            </div>
+            <div class="field">
+              <label for="bebanKva">Beban (kVA) — Otomatis</label>
+              <input id="bebanKva" type="number" step="0.01" placeholder="Otomatis" />
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">Rating Fuse Link (FCO)</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field"><label for="fcoRatingR">a. Fasa R (A)</label><input id="fcoRatingR" type="text" placeholder="Contoh: 6A / 10A" /></div>
+            <div class="field"><label for="fcoRatingS">b. Fasa S (A)</label><input id="fcoRatingS" type="text" placeholder="Contoh: 6A / 10A" /></div>
+            <div class="field"><label for="fcoRatingT">c. Fasa T (A)</label><input id="fcoRatingT" type="text" placeholder="Contoh: 6A / 10A" /></div>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">Rating NT Fuse</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field"><label for="ntRatingR">a. Fasa R (A)</label><input id="ntRatingR" type="text" placeholder="Contoh: 250A" /></div>
+            <div class="field"><label for="ntRatingS">b. Fasa S (A)</label><input id="ntRatingS" type="text" placeholder="Contoh: 250A" /></div>
+            <div class="field"><label for="ntRatingT">c. Fasa T (A)</label><input id="ntRatingT" type="text" placeholder="Contoh: 250A" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Kondisi Grounding -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">5. Kondisi Grounding</h2>
+        </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">Tahanan Pentanahan (Ω)</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field"><label for="gndTahanBody">Body (Ω)</label><input id="gndTahanBody" type="number" step="any" min="0" /></div>
+            <div class="field"><label for="gndTahanArester">Arester (Ω)</label><input id="gndTahanArester" type="number" step="any" min="0" /></div>
+            <div class="field"><label for="gndTahanNetral">Netral (Ω)</label><input id="gndTahanNetral" type="number" step="any" min="0" /></div>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">Kondisi Sambungan (Baik / Tidak baik)</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field">
+              <label>Body</label>
+              <div class="choice-row" data-choice-group="gndSambBody">
+                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
+                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Arester</label>
+              <div class="choice-row" data-choice-group="gndSambArester">
+                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
+                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>Netral</label>
+              <div class="choice-row" data-choice-group="gndSambNetral">
+                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
+                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">Arus pada Kawat Pentanahan (A)</h3>
+          <div class="grid-2 grid-auto">
+            <div class="field"><label for="gndArusBody">Body (A)</label><input id="gndArusBody" type="number" step="any" min="0" class="anomali-trigger" /></div>
+            <div class="field"><label for="gndArusNetral">Netral (A)</label><input id="gndArusNetral" type="number" step="any" min="0" class="anomali-trigger" /></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Kondisi FCO & LA Saat Gangguan -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">6. Kondisi FCO &amp; LA Saat Gangguan</h2>
+        </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">Kondisi FCO Saat Gangguan</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field">
+              <label>a. FCO Fasa R</label>
+              <div class="choice-row" data-choice-group="fcoGangguanR">
+                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
+                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>b. FCO Fasa S</label>
+              <div class="choice-row" data-choice-group="fcoGangguanS">
+                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
+                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>c. FCO Fasa T</label>
+              <div class="choice-row" data-choice-group="fcoGangguanT">
+                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
+                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">Kondisi LA Saat Gangguan</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field">
+              <label>a. LA Fasa R</label>
+              <div class="choice-row" data-choice-group="laGangguanR">
+                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
+                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>b. LA Fasa S</label>
+              <div class="choice-row" data-choice-group="laGangguanS">
+                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
+                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
+              </div>
+            </div>
+            <div class="field">
+              <label>c. LA Fasa T</label>
+              <div class="choice-row" data-choice-group="laGangguanT">
+                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
+                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Hasil Ukur Tegangan -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">7. Hasil Ukur Tegangan (V)</h2>
+        </div>
+        <div class="grid-4 grid-auto">
+          <div class="field"><label for="v_rn">R – N (V)</label><input id="v_rn" type="number" step="any" /></div>
+          <div class="field"><label for="v_sn">S – N (V)</label><input id="v_sn" type="number" step="any" /></div>
+          <div class="field"><label for="v_tn">T – N (V)</label><input id="v_tn" type="number" step="any" /></div>
+          <div class="field"><label for="v_rs">R – S (V)</label><input id="v_rs" type="number" step="any" /></div>
+          <div class="field"><label for="v_st">S – T (V)</label><input id="v_st" type="number" step="any" /></div>
+          <div class="field"><label for="v_rt">R – T (V)</label><input id="v_rt" type="number" step="any" /></div>
+          <div class="field"><label for="v_body_tanah">Body – Tanah (V)</label><input id="v_body_tanah" type="number" step="any" class="anomali-trigger" /></div>
+          <div class="field"><label for="v_netral_tanah">Netral – Tanah (V)</label><input id="v_netral_tanah" type="number" step="any" class="anomali-trigger" /></div>
+        </div>
+      </div>
+
+      <!-- 8. Kesimpulan & Catatan -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">8. Kesimpulan &amp; Catatan</h2>
+        </div>
+
+        <div id="anomalyAssistBox" class="alert-box alert-ok">
+          <strong>Bantuan Deteksi Awal:</strong> Belum terdeteksi anomali kritis pada input saat ini. Pastikan tetap melakukan verifikasi fisik &amp; pengujian menyeluruh di lapangan.
+        </div>
+
+        <div class="grid-2 grid-auto" style="margin-top: 12px;">
+          <div class="field">
+            <label for="hasilDeteksi">Hasil deteksi *</label>
+            <select id="hasilDeteksi" required>
+              <option value="Tidak kontak">Tidak kontak</option>
+              <option value="Trafo kontak">Trafo kontak</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="catatan">Catatan</label>
+            <input id="catatan" type="text" placeholder="Catatan kondisi trafo, bau, rembesan, atau temuan lain" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. Tindak Lanjut -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">9. Tindak Lanjut Penanganan</h2>
+        </div>
+
+        <div class="grid-2 grid-auto">
+          <div class="field">
+            <label for="statusTindakLanjut">Status Tindak Lanjut</label>
+            <select id="statusTindakLanjut">
+              <option value="Belum Ditindaklanjuti">Belum Ditindaklanjuti</option>
+              <option value="Selesai">Selesai</option>
+              <option value="Dalam Proses">Dalam Proses</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="jenisTindakLanjut">Jenis Penanganan</label>
+            <select id="jenisTindakLanjut">
+              <option value="">-- Pilih Jenis Penanganan --</option>
+              <option value="Ganti Trafo Baru">Ganti Trafo Baru</option>
+              <option value="Perbaikan (Pengetatan Baut / Penambahan Minyak)">Perbaikan (Pengetatan Baut / Penambahan Minyak)</option>
+              <option value="Manajemen Relokasi Trafo Lain">Manajemen Relokasi Trafo Lain</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Panel Dinamis: Ganti Trafo Baru -->
+        <div id="panelGantiBaru" class="sub-group hidden">
+          <h3 class="sub-group-title">Detail Ganti Trafo Baru</h3>
+          <div class="grid-4 grid-auto">
+            <div class="field"><label for="baruMerk">Merk Trafo Baru</label><input id="baruMerk" type="text" /></div>
+            <div class="field"><label for="baruSerial">No. Serial Trafo Baru</label><input id="baruSerial" type="text" /></div>
+            <div class="field"><label for="baruKapasitas">Kapasitas Baru (kVA)</label><input id="baruKapasitas" type="number" step="any" /></div>
+            <div class="field"><label for="baruTahun">Tahun Pembuatan</label><input id="baruTahun" type="number" /></div>
+          </div>
+          <div class="field" style="margin-top: 10px;">
+            <label for="baruKet">No. Berita Acara / Keterangan Penggantian</label>
+            <input id="baruKet" type="text" placeholder="Contoh: BA-012/ULP-GST/2026" />
+          </div>
+        </div>
+
+        <!-- Panel Dinamis: Perbaikan (Baut / Minyak) -->
+        <div id="panelPerbaikan" class="sub-group hidden">
+          <h3 class="sub-group-title">Detail Perbaikan (Pengetatan Baut / Penambahan Minyak)</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field">
+              <label for="pengetatanBautKet">Pengetatan Baut</label>
+              <input id="pengetatanBautKet" type="text" placeholder="Contoh: Klem terminal HV/LV & body dikencangkan" />
+            </div>
+            <div class="field">
+              <label for="tambahMinyakLiter">Penambahan Fluida Minyak (Liter)</label>
+              <input id="tambahMinyakLiter" type="number" step="any" min="0" placeholder="Contoh: 15" />
+            </div>
+            <div class="field">
+              <label for="catatanPerbaikan">Catatan Perbaikan</label>
+              <input id="catatanPerbaikan" type="text" placeholder="Kondisi minyak / rembesan setelah diperbaiki" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Dinamis: Manajemen Relokasi Trafo Lain -->
+        <div id="panelRelokasi" class="sub-group hidden">
+          <h3 class="sub-group-title">Detail Manajemen Relokasi Trafo Lain (Stok Sama Tidak Tersedia)</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field">
+              <label for="asalGarduRelokasi">Asal Gardu / Lokasi Trafo</label>
+              <input id="asalGarduRelokasi" type="text" placeholder="Contoh: Gardu cadangan / eks-lokasi ..." />
+            </div>
+            <div class="field">
+              <label for="spekTrafoRelokasi">Merk / No. Seri / Kapasitas (kVA)</label>
+              <input id="spekTrafoRelokasi" type="text" placeholder="Contoh: Trafindo / SN-99 / 160 kVA" />
+            </div>
+            <div class="field">
+              <label for="alasanManajemen">Catatan Manajemen Beban / Relokasi</label>
+              <input id="alasanManajemen" type="text" placeholder="Alasan relokasi &amp; penyesuaian beban" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. Kronologis Per Jam & Foto -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">10. Kronologis Berdasarkan Jam &amp; Lampiran Foto</h2>
+        </div>
+
+        <div id="chronoContainer"></div>
+        <button type="button" id="addChronoBtn" class="btn-outline btn-sm">+ Tambah Baris Kronologis</button>
+
+        <div class="field" style="margin-top: 16px;">
+          <label for="photoInput">Lampiran Foto Pengukuran / Kondisi / Tindak Lanjut (Otomatis Dikompresi)</label>
+          <input id="photoInput" type="file" accept="image/*" multiple />
+          <div id="photoPreviewGrid" class="photo-grid"></div>
+        </div>
+      </div>
+
+      <!-- Pengaturan Penandatangan Surat -->
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">11. Penandatangan Surat / Berita Acara</h2>
+        </div>
+        <div class="grid-3 grid-auto">
+          <div class="field">
+            <label for="ttdPelaksana">Pelaksana / Petugas Lapangan</label>
+            <input id="ttdPelaksana" type="text" placeholder="Otomatis ikut nama petugas jika kosong" />
+          </div>
+          <div class="field">
+            <label for="ttdPemeriksa">Diperiksa Oleh (Supervisor / TL)</label>
+            <input id="ttdPemeriksa" type="text" placeholder="Nama pemeriksa" />
+          </div>
+          <div class="field">
+            <label for="ttdMengetahui">Mengetahui (Manager ULP Gunungsitoli)</label>
+            <input id="ttdMengetahui" type="text" placeholder="Nama pejabat mengetahui" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner Status & Tombol Aksi Tambahan -->
+      <div id="formStatus" class="status-banner alert-ok"></div>
+
+      <div class="card">
+        <div class="grid-2 grid-auto">
+          <button type="button" id="btnBuildLetter" class="btn-accent">Buat Preview Surat / Laporan</button>
+          <button type="button" id="btnResetForm" class="btn-danger-soft">Reset Form / Laporan Baru</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Area Surat / Laporan -->
+    <section id="letterCard" class="card hidden">
+      <div class="section-head">
+        <h2 class="section-title">Pratinjau Dokumen ULP Gunungsitoli</h2>
+        <div class="nav-actions no-print">
+          <button type="button" id="btnPrintDoc" class="btn-primary btn-sm">Cetak / PDF</button>
+          <button type="button" id="btnCopyDoc" class="btn-outline btn-sm">Salin Teks</button>
+        </div>
+      </div>
+      <div id="letterSheet" class="surat-sheet"></div>
+    </section>
+  </main>
+
+  <!-- Sticky Action Bar untuk Form -->
+  <div id="formStickyBar" class="sticky-footer no-print">
+    <div class="sticky-footer-inner">
+      <button type="button" id="stickyLetterBtn" class="btn-accent">Surat / Laporan</button>
+      <button type="button" id="stickySubmitBtn" class="btn-primary">Kirim ke Sheet</button>
+    </div>
+  </div>
+
+  <!-- ==================== HALAMAN 2: DASHBOARD PIN ==================== -->
+  <section id="dashboardView" class="container hidden">
+    <div class="card">
+      <div class="section-head">
+        <h2 class="section-title">Dashboard Monitoring Trafo — ULP Gunungsitoli</h2>
+        <div class="nav-actions">
+          <button type="button" id="btnRefreshDash" class="btn-outline btn-sm">Refresh Data</button>
+          <button type="button" id="btnLockDash" class="btn-danger-soft btn-sm">Kunci PIN</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Pengukuran</div>
+          <div id="kpiTotal" class="kpi-val">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Trafo Kontak</div>
+          <div id="kpiKontak" class="kpi-val" style="color: var(--danger);">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tidak Kontak</div>
+          <div id="kpiAman" class="kpi-val" style="color: var(--ok);">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Selesai Tindak Lanjut</div>
+          <div id="kpiSelesai" class="kpi-val" style="color: var(--primary);">0</div>
+        </div>
+      </div>
+
+      <!-- Filter & Pencarian -->
+      <div class="sub-group" style="margin-top: 0;">
+        <div class="grid-4 grid-auto">
+          <div class="field">
+            <label for="dashSearch">Cari Gardu / Desa / No. Seri / Petugas</label>
+            <input id="dashSearch" type="search" placeholder="Ketik kata kunci..." />
+          </div>
+          <div class="field">
+            <label for="dashFilterDeteksi">Hasil Deteksi</label>
+            <select id="dashFilterDeteksi">
+              <option value="ALL">Semua Hasil</option>
+              <option value="Trafo kontak">Trafo kontak</option>
+              <option value="Tidak kontak">Tidak kontak</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dashFilterPenyulang">Penyulang</label>
+            <select id="dashFilterPenyulang">
+              <option value="ALL">Semua Penyulang</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dashFilterTindak">Tindak Lanjut</label>
+            <select id="dashFilterTindak">
+              <option value="ALL">Semua Status</option>
+              <option value="Belum Ditindaklanjuti">Belum Ditindaklanjuti</option>
+              <option value="Dalam Proses">Dalam Proses</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-3 grid-auto" style="margin-top: 10px; align-items: end;">
+          <div class="field">
+            <label for="dashDateFrom">Dari Tanggal</label>
+            <input id="dashDateFrom" type="date" />
+          </div>
+          <div class="field">
+            <label for="dashDateTo">Sampai Tanggal</label>
+            <input id="dashDateTo" type="date" />
+          </div>
+          <div>
+            <button type="button" id="btnResetFilter" class="btn-outline" style="width: 100%;">Reset Filter</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="dashStatus" class="status-banner alert-ok"></div>
+      <div id="dashList" style="margin-top: 14px;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL INPUT PIN ==================== -->
+  <div id="pinModal" class="modal-backdrop no-print" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width: 400px;">
+      <div class="section-head">
+        <h2 class="section-title">Akses Dashboard (PIN)</h2>
+        <button type="button" id="closePinModal" class="btn-outline btn-sm">Tutup</button>
+      </div>
+      <p style="font-size: 0.86rem; color: var(--muted); margin-top: 0;">
+        Masukkan PIN sesuai yang terdaftar pada sheet <strong>PIN</strong> di Google Spreadsheet.
+      </p>
+      <form id="pinForm">
+        <div class="field">
+          <label for="pinInput">Kode PIN</label>
+          <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN" required />
+        </div>
+        <div id="pinError" class="alert-box alert-danger hidden" style="margin-top: 10px;"></div>
+        <div style="margin-top: 14px; display: flex; gap: 8px;">
+          <button type="submit" id="btnVerifyPin" class="btn-primary" style="flex: 1;">Masuk Dashboard</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DETAIL & UPDATE TINDAK LANJUT ==================== -->
+  <div id="detailModal" class="modal-backdrop no-print" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="section-head">
+        <h2 id="detailModalTitle" class="section-title">Detail Pengukuran Trafo</h2>
+        <button type="button" id="closeDetailModal" class="btn-outline btn-sm">Tutup</button>
+      </div>
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_DRAFT_KEY = "ulp_gst_trafo_draft_v1";
+    const STORAGE_META_KEY = "ulp_gst_trafo_meta_v1";
+
+    let dashboardUnlocked = false;
+    let currentPinVerified = "";
+    let allRecords = [];
+    let photosData = []; // { name, dataUrl }
+
+    // Elemen utama
+    const formView = document.getElementById("formView");
+    const dashboardView = document.getElementById("dashboardView");
+    const formStickyBar = document.getElementById("formStickyBar");
+    const btnOpenDashboard = document.getElementById("btnOpenDashboard");
+    const btnBackToForm = document.getElementById("btnBackToForm");
+    const trafoForm = document.getElementById("trafoForm");
+    const formStatus = document.getElementById("formStatus");
+
+    // Inisialisasi tanggal & jam default
+    function setDefaultDateTime() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      document.getElementById("tanggal").value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById("jamPengukuran").value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function showBanner(el, msg, type = "ok") {
+      el.textContent = msg;
+      el.className = `status-banner show alert-${type}`;
+    }
+
+    function hideBanner(el) {
+      el.className = "status-banner";
+    }
+
+    // Choice buttons (Baik / Tidak baik)
+    document.querySelectorAll(".choice-row").forEach(group => {
+      group.querySelectorAll(".choice-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          group.querySelectorAll(".choice-btn").forEach(b => b.classList.remove("active-ok", "active-bad"));
+          const val = btn.dataset.val;
+          btn.classList.add(val === "Baik" ? "active-ok" : "active-bad");
+          runAnomalyAssistant();
+          saveDraft();
+        });
+      });
+    });
+
+    function getChoiceValue(groupName) {
+      const active = document.querySelector(`.choice-row[data-choice-group="${groupName}"] .choice-btn.active-ok, .choice-row[data-choice-group="${groupName}"] .choice-btn.active-bad`);
+      return active ? active.dataset.val : "Baik";
+    }
+
+    function setChoiceValue(groupName, val) {
+      const group = document.querySelector(`.choice-row[data-choice-group="${groupName}"]`);
+      if (!group) return;
+      group.querySelectorAll(".choice-btn").forEach(b => {
+        b.classList.remove("active-ok", "active-bad");
+        if (b.dataset.val === val) {
+          b.classList.add(val === "Baik" ? "active-ok" : "active-bad");
+        }
+      });
+    }
+
+    // Kronologis rows
+    const chronoContainer = document.getElementById("chronoContainer");
+    function addChronoRow(jam = "", uraian = "") {
+      const div = document.createElement("div");
+      div.className = "chrono-item";
+      const now = new Date();
+      const jamDefault = jam || `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      div.innerHTML = `
+        <div class="field">
+          <label>Jam</label>
+          <input type="time" class="chrono-jam" value="${jamDefault}" />
+        </div>
+        <div class="field">
+          <label>Uraian Kronologis</label>
+          <input type="text" class="chrono-uraian" value="${escapeAttr(uraian)}" placeholder="Uraian kejadian / pengukuran..." />
+        </div>
+        <div>
+          <button type="button" class="btn-danger-soft btn-sm btn-rm-chrono" style="width: 100%;">Hapus</button>
+        </div>
+      `;
+      div.querySelector(".btn-rm-chrono").addEventListener("click", () => {
+        if (chronoContainer.children.length <= 1) {
+          showBanner(formStatus, "Minimal harus ada 1 baris kronologis.", "warn");
+          return;
+        }
+        div.remove();
+        saveDraft();
+      });
+      div.querySelectorAll("input").forEach(inp => inp.addEventListener("input", saveDraft));
+      chronoContainer.appendChild(div);
+    }
+
+    document.getElementById("addChronoBtn").addEventListener("click", () => {
+      addChronoRow();
+      saveDraft();
+    });
+
+    function getChronologyList() {
+      return Array.from(chronoContainer.querySelectorAll(".chrono-item"))
+        .map(row => ({
+          jam: row.querySelector(".chrono-jam").value || "",
+          uraian: row.querySelector(".chrono-uraian").value.trim()
+        }))
+        .filter(item => item.jam || item.uraian)
+        .sort((a, b) => a.jam.localeCompare(b.jam));
+    }
+
+    function setChronologyList(list) {
+      chronoContainer.innerHTML = "";
+      if (!list || !list.length) {
+        addChronoRow("08:00", "Persiapan pengukuran dan pemeriksaan awal trafo.");
+        return;
+      }
+      list.forEach(item => addChronoRow(item.jam, item.uraian));
+    }
+
+    // Tindak lanjut panel toggle
+    const jenisTindakSelect = document.getElementById("jenisTindakLanjut");
+    function updateTindakPanels() {
+      const v = jenisTindakSelect.value;
+      document.getElementById("panelGantiBaru").classList.toggle("hidden", v !== "Ganti Trafo Baru");
+      document.getElementById("panelPerbaikan").classList.toggle("hidden", v !== "Perbaikan (Pengetatan Baut / Penambahan Minyak)");
+      document.getElementById("panelRelokasi").classList.toggle("hidden", v !== "Manajemen Relokasi Trafo Lain");
+    }
+    jenisTindakSelect.addEventListener("change", () => {
+      updateTindakPanels();
+      saveDraft();
+    });
+
+    // Perhitungan otomatis Beban (%) dan Beban (kVA)
+    function computeLoad() {
+      const cap = parseFloat(document.getElementById("kapasitasKva").value);
+      const vRef = parseFloat(document.getElementById("teganganRefBeban").value) || 400;
+      const ir = parseFloat(document.getElementById("arusR").value);
+      const is = parseFloat(document.getElementById("arusS").value);
+      const it = parseFloat(document.getElementById("arusT").value);
+
+      const currents = [ir, is, it].filter(n => !isNaN(n));
+      if (!currents.length) return;
+
+      const avgI = currents.reduce((a, b) => a + b, 0) / currents.length;
+      const kvaCalc = (Math.sqrt(3) * vRef * avgI) / 1000;
+      document.getElementById("bebanKva").value = kvaCalc.toFixed(2);
+
+      if (!isNaN(cap) && cap > 0) {
+        const pct = (kvaCalc / cap) * 100;
+        document.getElementById("bebanPersen").value = pct.toFixed(1);
+      }
+    }
+
+    document.querySelectorAll(".beban-calc, #kapasitasKva, #teganganRefBeban").forEach(el => {
+      el.addEventListener("input", () => {
+        computeLoad();
+        runAnomalyAssistant();
+        saveDraft();
+      });
+    });
+
+    // Asisten Deteksi Awal Trafo Kontak
+    function runAnomalyAssistant() {
+      const notes = [];
+      const meggerVals = Array.from(document.querySelectorAll(".megger-input"))
+        .map(i => ({ label: i.previousElementSibling.textContent, val: parseFloat(i.value) }))
+        .filter(x => !isNaN(x.val));
+
+      const lowMegger = meggerVals.filter(x => x.val < 1);
+      if (lowMegger.length > 0) {
+        notes.push(`Tahanan isolasi rendah (< 1 GΩ): ${lowMegger.map(x => `${x.label}=${x.val} GΩ`).join(", ")}`);
+      }
+
+      const vBodyTanah = parseFloat(document.getElementById("v_body_tanah").value);
+      const vNetralTanah = parseFloat(document.getElementById("v_netral_tanah").value);
+      if (!isNaN(vBodyTanah) && vBodyTanah > 5) {
+        notes.push(`Tegangan Body–Tanah terukur ${vBodyTanah} V`);
+      }
+      if (!isNaN(vNetralTanah) && vNetralTanah > 10) {
+        notes.push(`Tegangan Netral–Tanah terukur ${vNetralTanah} V`);
+      }
+
+      const iBody = parseFloat(document.getElementById("gndArusBody").value);
+      if (!isNaN(iBody) && iBody > 0.5) {
+        notes.push(`Arus pentanahan Body terukur ${iBody} A`);
+      }
+
+      const badGroups = [
+        ["Sambungan Body", getChoiceValue("gndSambBody")],
+        ["Sambungan Arester", getChoiceValue("gndSambArester")],
+        ["Sambungan Netral", getChoiceValue("gndSambNetral")],
+        ["FCO R", getChoiceValue("fcoGangguanR")],
+        ["FCO S", getChoiceValue("fcoGangguanS")],
+        ["FCO T", getChoiceValue("fcoGangguanT")],
+        ["LA R", getChoiceValue("laGangguanR")],
+        ["LA S", getChoiceValue("laGangguanS")],
+        ["LA T", getChoiceValue("laGangguanT")]
+      ].filter(([, v]) => v !== "Baik");
+
+      if (badGroups.length > 0) {
+        notes.push(`Komponen "Tidak baik": ${badGroups.map(([k]) => k).join(", ")}`);
+      }
+
+      const box = document.getElementById("anomalyAssistBox");
+      if (notes.length > 0) {
+        box.className = "alert-box alert-danger";
+        box.innerHTML = `<strong>Indikasi Anomali Terdeteksi:</strong><br/>• ${notes.join("<br/>• ")}`;
+      } else {
+        box.className = "alert-box alert-ok";
+        box.innerHTML = `<strong>Bantuan Deteksi Awal:</strong> Belum terdeteksi anomali kritis pada input saat ini. Tetap tetapkan kesimpulan akhir sesuai pemeriksaan lapangan.`;
+      }
+    }
+
+    // Kompresi foto otomatis di sisi klien
+    const photoInput = document.getElementById("photoInput");
+    const photoPreviewGrid = document.getElementById("photoPreviewGrid");
+
+    photoInput.addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        const compressedUrl = await compressImage(file, 1024, 0.72);
+        photosData.push({ name: file.name, dataUrl: compressedUrl });
+      }
+      renderPhotoPreviews();
+      saveDraft();
+      photoInput.value = "";
+    });
+
+    function compressImage(file, maxDim = 1024, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPhotoPreviews() {
+      photoPreviewGrid.innerHTML = "";
+      photosData.forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        card.innerHTML = `
+          <img src="${p.dataUrl}" alt="${escapeAttr(p.name)}" />
+          <button type="button" class="photo-rm" data-idx="${idx}">✕</button>
+        `;
+        card.querySelector(".photo-rm").addEventListener("click", () => {
+          photosData.splice(idx, 1);
+          renderPhotoPreviews();
+          saveDraft();
+        });
+        photoPreviewGrid.appendChild(card);
+      });
+    }
+
+    // Kumpulkan seluruh data form
+    function collectPayload() {
+      const val = id => document.getElementById(id).value.trim();
+      return {
+        id: document.getElementById("trafoForm").dataset.editId || ("TRF-" + Date.now()),
+        timestamp: new Date().toISOString(),
+        unit: "ULP GUNUNGSITOLI",
+        tanggal: val("tanggal"),
+        jamPengukuran: val("jamPengukuran"),
+        kodeGardu: val("kodeGardu"),
+        lokasiDesa: val("lokasiDesa"),
+        penyulang: val("penyulang"),
+        petugas: val("petugas"),
+
+        merk: val("merk"),
+        nomorSerial: val("nomorSerial"),
+        kapasitasKva: val("kapasitasKva"),
+        tahunPembuatan: val("tahunPembuatan"),
+
+        teganganUjiKv: val("teganganUjiKv"),
+        megger: {
+          primerBody: { r: val("meg_pb_r"), s: val("meg_pb_s"), t: val("meg_pb_t") },
+          primerPrimer: { rs: val("meg_pp_rs"), rt: val("meg_pp_rt"), st: val("meg_pp_st") },
+          primerSekunder: { rr: val("meg_ps_rr"), ss: val("meg_ps_ss"), tt: val("meg_ps_tt") },
+          sekunderBody: { r: val("meg_sb_r"), s: val("meg_sb_s"), t: val("meg_sb_t"), n: val("meg_sb_n") },
+          sekunderSekunder: {
+            rs: val("meg_ss_rs"), st: val("meg_ss_st"), rt: val("meg_ss_rt"),
+            rn: val("meg_ss_rn"), sn: val("meg_ss_sn"), tn: val("meg_ss_tn")
+          }
+        },
+
+        beban: {
+          incoming: val("incomingKet"),
+          teganganRef: val("teganganRefBeban"),
+          arusR: val("arusR"),
+          arusS: val("arusS"),
+          arusT: val("arusT"),
+          arusN: val("arusN"),
+          persen: val("bebanPersen"),
+          kva: val("bebanKva")
+        },
+
+        fuse: {
+          fcoR: val("fcoRatingR"), fcoS: val("fcoRatingS"), fcoT: val("fcoRatingT"),
+          ntR: val("ntRatingR"), ntS: val("ntRatingS"), ntT: val("ntRatingT")
+        },
+
+        grounding: {
+          tahananBody: val("gndTahanBody"),
+          tahananArester: val("gndTahanArester"),
+          tahananNetral: val("gndTahanNetral"),
+          sambunganBody: getChoiceValue("gndSambBody"),
+          sambunganArester: getChoiceValue("gndSambArester"),
+          sambunganNetral: getChoiceValue("gndSambNetral"),
+          arusBody: val("gndArusBody"),
+          arusNetral: val("gndArusNetral")
+        },
+
+        gangguan: {
+          fcoR: getChoiceValue("fcoGangguanR"),
+          fcoS: getChoiceValue("fcoGangguanS"),
+          fcoT: getChoiceValue("fcoGangguanT"),
+          laR: getChoiceValue("laGangguanR"),
+          laS: getChoiceValue("laGangguanS"),
+          laT: getChoiceValue("laGangguanT")
+        },
+
+        tegangan: {
+          rn: val("v_rn"), sn: val("v_sn"), tn: val("v_tn"),
+          rs: val("v_rs"), st: val("v_st"), rt: val("v_rt"),
+          bodyTanah: val("v_body_tanah"),
+          netralTanah: val("v_netral_tanah")
+        },
+
+        hasilDeteksi: val("hasilDeteksi"),
+        catatan: val("catatan"),
+
+        tindakLanjut: {
+          status: val("statusTindakLanjut"),
+          jenis: val("jenisTindakLanjut"),
+          baruMerk: val("baruMerk"),
+          baruSerial: val("baruSerial"),
+          baruKapasitas: val("baruKapasitas"),
+          baruTahun: val("baruTahun"),
+          baruKet: val("baruKet"),
+          pengetatanBaut: val("pengetatanBautKet"),
+          tambahMinyakLiter: val("tambahMinyakLiter"),
+          catatanPerbaikan: val("catatanPerbaikan"),
+          asalGarduRelokasi: val("asalGarduRelokasi"),
+          spekTrafoRelokasi: val("spekTrafoRelokasi"),
+          alasanManajemen: val("alasanManajemen")
+        },
+
+        kronologis: getChronologyList(),
+        foto: photosData,
+
+        ttd: {
+          pelaksana: val("ttdPelaksana") || val("petugas"),
+          pemeriksa: val("ttdPemeriksa"),
+          mengetahui: val("ttdMengetahui")
+        }
+      };
+    }
+
+    // Auto-save Draft & Meta
+    function saveDraft() {
+      const meta = {
+        scriptUrl: document.getElementById("scriptUrl").value.trim(),
+        ttdPelaksana: document.getElementById("ttdPelaksana").value.trim(),
+        ttdPemeriksa: document.getElementById("ttdPemeriksa").value.trim(),
+        ttdMengetahui: document.getElementById("ttdMengetahui").value.trim()
+      };
+      localStorage.setItem(STORAGE_META_KEY, JSON.stringify(meta));
+      try {
+        const draft = collectPayload();
+        localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(draft));
+      } catch (e) {
+        // Abaikan jika kuota lokal penuh
+      }
+    }
+
+    function loadSavedMetaAndDraft() {
+      const metaRaw = localStorage.getItem(STORAGE_META_KEY);
+      if (metaRaw) {
+        try {
+          const m = JSON.parse(metaRaw);
+          if (m.scriptUrl) document.getElementById("scriptUrl").value = m.scriptUrl;
+          if (m.ttdPelaksana) document.getElementById("ttdPelaksana").value = m.ttdPelaksana;
+          if (m.ttdPemeriksa) document.getElementById("ttdPemeriksa").value = m.ttdPemeriksa;
+          if (m.ttdMengetahui) document.getElementById("ttdMengetahui").value = m.ttdMengetahui;
+        } catch (e) {}
+      }
+
+      const draftRaw = localStorage.getItem(STORAGE_DRAFT_KEY);
+      if (!draftRaw) {
+        setDefaultDateTime();
+        setChronologyList([]);
+        return;
+      }
+
+      try {
+        const d = JSON.parse(draftRaw);
+        populateForm(d);
+      } catch (e) {
+        setDefaultDateTime();
+        setChronologyList([]);
+      }
+    }
+
+    function populateForm(d) {
+      const setV = (id, v) => {
+        const el = document.getElementById(id);
+        if (el && v !== undefined && v !== null) el.value = v;
+      };
+      document.getElementById("trafoForm").dataset.editId = d.id || "";
+      setV("tanggal", d.tanggal);
+      setV("jamPengukuran", d.jamPengukuran);
+      setV("kodeGardu", d.kodeGardu);
+      setV("lokasiDesa", d.lokasiDesa);
+      setV("penyulang", d.penyulang);
+      setV("petugas", d.petugas);
+
+      setV("merk", d.merk);
+      setV("nomorSerial", d.nomorSerial);
+      setV("kapasitasKva", d.kapasitasKva);
+      setV("tahunPembuatan", d.tahunPembuatan);
+      setV("teganganUjiKv", d.teganganUjiKv || "2.5");
+
+      const m = d.megger || {};
+      setV("meg_pb_r", m.primerBody?.r); setV("meg_pb_s", m.primerBody?.s); setV("meg_pb_t", m.primerBody?.t);
+      setV("meg_pp_rs", m.primerPrimer?.rs); setV("meg_pp_rt", m.primerPrimer?.rt); setV("meg_pp_st", m.primerPrimer?.st);
+      setV("meg_ps_rr", m.primerSekunder?.rr); setV("meg_ps_ss", m.primerSekunder?.ss); setV("meg_ps_tt", m.primerSekunder?.tt);
+      setV("meg_sb_r", m.sekunderBody?.r); setV("meg_sb_s", m.sekunderBody?.s); setV("meg_sb_t", m.sekunderBody?.t); setV("meg_sb_n", m.sekunderBody?.n);
+      setV("meg_ss_rs", m.sekunderSekunder?.rs); setV("meg_ss_st", m.sekunderSekunder?.st); setV("meg_ss_rt", m.sekunderSekunder?.rt);
+      setV("meg_ss_rn", m.sekunderSekunder?.rn); setV("meg_ss_sn", m.sekunderSekunder?.sn); setV("meg_ss_tn", m.sekunderSekunder?.tn);
+
+      const b = d.beban || {};
+      setV("incomingKet", b.incoming);
+      setV("teganganRefBeban", b.teganganRef || "400");
+      setV("arusR", b.arusR); setV("arusS", b.arusS); setV("arusT", b.arusT); setV("arusN", b.arusN);
+      setV("bebanPersen", b.persen); setV("bebanKva", b.kva);
+
+      const f = d.fuse || {};
+      setV("fcoRatingR", f.fcoR); setV("fcoRatingS", f.fcoS); setV("fcoRatingT", f.fcoT);
+      setV("ntRatingR", f.ntR); setV("ntRatingS", f.ntS); setV("ntRatingT", f.ntT);
+
+      const g = d.grounding || {};
+      setV("gndTahanBody", g.tahananBody); setV("gndTahanArester", g.tahananArester); setV("gndTahanNetral", g.tahananNetral);
+      setChoiceValue("gndSambBody", g.sambunganBody || "Baik");
+      setChoiceValue("gndSambArester", g.sambunganArester || "Baik");
+      setChoiceValue("gndSambNetral", g.sambunganNetral || "Baik");
+      setV("gndArusBody", g.arusBody); setV("gndArusNetral", g.arusNetral);
+
+      const gn = d.gangguan || {};
+      setChoiceValue("fcoGangguanR", gn.fcoR || "Baik");
+      setChoiceValue("fcoGangguanS", gn.fcoS || "Baik");
+      setChoiceValue("fcoGangguanT", gn.fcoT || "Baik");
+      setChoiceValue("laGangguanR", gn.laR || "Baik");
+      setChoiceValue("laGangguanS", gn.laS || "Baik");
+      setChoiceValue("laGangguanT", gn.laT || "Baik");
+
+      const v = d.tegangan || {};
+      setV("v_rn", v.rn); setV("v_sn", v.sn); setV("v_tn", v.tn);
+      setV("v_rs", v.rs); setV("v_st", v.st); setV("v_rt", v.rt);
+      setV("v_body_tanah", v.bodyTanah); setV("v_netral_tanah", v.netralTanah);
+
+      setV("hasilDeteksi", d.hasilDeteksi || "Tidak kontak");
+      setV("catatan", d.catatan);
+
+      const tl = d.tindakLanjut || {};
+      setV("statusTindakLanjut", tl.status || "Belum Ditindaklanjuti");
+      setV("jenisTindakLanjut", tl.jenis || "");
+      setV("baruMerk", tl.baruMerk); setV("baruSerial", tl.baruSerial); setV("baruKapasitas", tl.baruKapasitas);
+      setV("baruTahun", tl.baruTahun); setV("baruKet", tl.baruKet);
+      setV("pengetatanBautKet", tl.pengetatanBaut); setV("tambahMinyakLiter", tl.tambahMinyakLiter); setV("catatanPerbaikan", tl.catatanPerbaikan);
+      setV("asalGarduRelokasi", tl.asalGarduRelokasi); setV("spekTrafoRelokasi", tl.spekTrafoRelokasi); setV("alasanManajemen", tl.alasanManajemen);
+      updateTindakPanels();
+
+      setChronologyList(d.kronologis || []);
+      photosData = Array.isArray(d.foto) ? d.foto : [];
+      renderPhotoPreviews();
+
+      if (d.ttd) {
+        if (d.ttd.pelaksana) setV("ttdPelaksana", d.ttd.pelaksana);
+        if (d.ttd.pemeriksa) setV("ttdPemeriksa", d.ttd.pemeriksa);
+        if (d.ttd.mengetahui) setV("ttdMengetahui", d.ttd.mengetahui);
+      }
+      runAnomalyAssistant();
+    }
+
+    trafoForm.addEventListener("input", saveDraft);
+
+    // Reset form
+    document.getElementById("btnResetForm").addEventListener("click", () => {
+      if (!confirm("Reset seluruh isian form ke kosong/awal?")) return;
+      localStorage.removeItem(STORAGE_DRAFT_KEY);
+      trafoForm.reset();
+      trafoForm.dataset.editId = "";
+      photosData = [];
+      renderPhotoPreviews();
+      setDefaultDateTime();
+      setChronologyList([]);
+      document.querySelectorAll(".choice-row").forEach(group => {
+        group.querySelectorAll(".choice-btn").forEach((b, i) => {
+          b.classList.remove("active-ok", "active-bad");
+          if (i === 0) b.classList.add("active-ok");
+        });
+      });
+      updateTindakPanels();
+      runAnomalyAssistant();
+      hideBanner(formStatus);
+    });
+
+    document.getElementById("toggleConfigBtn").addEventListener("click", () => {
+      document.getElementById("configBody").classList.toggle("hidden");
+    });
+
+    // Kirim data ke Google Spreadsheet
+    async function submitFormToSheet() {
+      const payload = collectPayload();
+      if (!payload.kodeGardu || !payload.lokasiDesa || !payload.penyulang || !payload.petugas) {
+        showBanner(formStatus, "Lengkapi dulu Tanggal, Jam, Kode Gardu, Lokasi (Desa), Penyulang, dan Petugas.", "warn");
+        return;
+      }
+
+      const url = document.getElementById("scriptUrl").value.trim();
+      if (!url) {
+        showBanner(formStatus, "URL Google Apps Script belum diisi. Data tersimpan di draft lokal & surat siap dibuat.", "warn");
+        renderLetter(payload);
+        return;
+      }
+
+      try {
+        showBanner(formStatus, "Mengirim data pengukuran ke Google Spreadsheet...", "warn");
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "saveMeasurement", payload })
+        });
+        showBanner(formStatus, `Data gardu ${payload.kodeGardu} berhasil dikirim ke Spreadsheet.`, "ok");
+        renderLetter(payload);
+      } catch (err) {
+        showBanner(formStatus, "Gagal mengirim ke Spreadsheet: " + err.message, "danger");
+      }
+    }
+
+    document.getElementById("stickySubmitBtn").addEventListener("click", submitFormToSheet);
+    trafoForm.addEventListener("submit", e => {
+      e.preventDefault();
+      submitFormToSheet();
+    });
+
+    // Buat Surat / Laporan
+    function renderLetter(d) {
+      const chronoHtml = (d.kronologis || []).length
+        ? d.kronologis.map((k, i) => `<tr><td>${i + 1}</td><td><strong>${esc(k.jam)}</strong></td><td>${esc(k.uraian)}</td></tr>`).join("")
+        : `<tr><td colspan="3" style="color: var(--muted);">Tidak ada kronologis dicatat.</td></tr>`;
+
+      const photosHtml = (d.foto && d.foto.length)
+        ? `<div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
+            ${d.foto.map(p => `<img src="${p.dataUrl}" alt="${esc(p.name)}" style="max-width:190px; max-height:140px; border:1px solid #cbd5e1; border-radius:4px;" />`).join("")}
+           </div>`
+        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto dilampirkan.</p>`;
+
+      const tl = d.tindakLanjut || {};
+      let tlDetailHtml = `<li><strong>Status:</strong> ${esc(tl.status || "-")}</li><li><strong>Jenis Penanganan:</strong> ${esc(tl.jenis || "-")}</li>`;
+      if (tl.jenis === "Ganti Trafo Baru") {
+        tlDetailHtml += `<li><strong>Unit Pengganti Baru:</strong> Merk ${esc(tl.baruMerk || "-")}, No. Seri ${esc(tl.baruSerial || "-")}, Kapasitas ${esc(tl.baruKapasitas || "-")} kVA, Tahun ${esc(tl.baruTahun || "-")} (${esc(tl.baruKet || "-")})</li>`;
+      } else if (tl.jenis === "Perbaikan (Pengetatan Baut / Penambahan Minyak)") {
+        tlDetailHtml += `<li><strong>Pengetatan Baut:</strong> ${esc(tl.pengetatanBaut || "-")} | <strong>Tambah Minyak:</strong> ${esc(tl.tambahMinyakLiter || "0")} L (${esc(tl.catatanPerbaikan || "-")})</li>`;
+      } else if (tl.jenis === "Manajemen Relokasi Trafo Lain") {
+        tlDetailHtml += `<li><strong>Asal Unit Relokasi:</strong> ${esc(tl.asalGarduRelokasi || "-")} | <strong>Spek:</strong> ${esc(tl.spekTrafoRelokasi || "-")} (${esc(tl.alasanManajemen || "-")})</li>`;
+      }
+
+      const m = d.megger || {};
+      const b = d.beban || {};
+      const f = d.fuse || {};
+      const g = d.grounding || {};
+      const gn = d.gangguan || {};
+      const v = d.tegangan || {};
+
+      document.getElementById("letterSheet").innerHTML = `
+        <div class="surat-kop">
+          <h3>ULP GUNUNGSITOLI</h3>
+          <p>Form Pengukuran Trafo Distribusi (Deteksi Trafo Kontak) &amp; Permohonan Tindak Lanjut</p>
+        </div>
+
+        <table class="ukur-table">
+          <tr>
+            <th>Tanggal</th><td>${esc(d.tanggal || "-")}</td>
+            <th>Jam Pengukuran</th><td>${esc(d.jamPengukuran || "-")}</td>
+          </tr>
+          <tr>
+            <th>Kode Gardu</th><td><strong>${esc(d.kodeGardu || "-")}</strong></td>
+            <th>Lokasi Trafo (Desa)</th><td>${esc(d.lokasiDesa || "-")}</td>
+          </tr>
+          <tr>
+            <th>Penyulang</th><td>${esc(d.penyulang || "-")}</td>
+            <th>Petugas</th><td>${esc(d.petugas || "-")}</td>
+          </tr>
+          <tr>
+            <th>Merk / No. Serial</th><td>${esc(d.merk || "-")} / ${esc(d.nomorSerial || "-")}</td>
+            <th>Kapasitas / Tahun</th><td>${esc(d.kapasitasKva || "-")} kVA / ${esc(d.tahunPembuatan || "-")}</td>
+          </tr>
+        </table>
+
+        <strong>Hasil Megger (Tegangan Uji: ${esc(d.teganganUjiKv || "-")} kV)</strong>
+        <table class="ukur-table">
+          <tr>
+            <th>Primer – Body (GΩ)</th>
+            <td>R–Body: ${esc(m.primerBody?.r || "-")} | S–Body: ${esc(m.primerBody?.s || "-")} | T–Body: ${esc(m.primerBody?.t || "-")}</td>
+          </tr>
+          <tr>
+            <th>Primer – Primer (GΩ)</th>
+            <td>R–S: ${esc(m.primerPrimer?.rs || "-")} | R–T: ${esc(m.primerPrimer?.rt || "-")} | S–T: ${esc(m.primerPrimer?.st || "-")}</td>
+          </tr>
+          <tr>
+            <th>Primer – Sekunder (GΩ)</th>
+            <td>R–r: ${esc(m.primerSekunder?.rr || "-")} | S–s: ${esc(m.primerSekunder?.ss || "-")} | T–t: ${esc(m.primerSekunder?.tt || "-")}</td>
+          </tr>
+          <tr>
+            <th>Sekunder – Body (GΩ)</th>
+            <td>r–Body: ${esc(m.sekunderBody?.r || "-")} | s–Body: ${esc(m.sekunderBody?.s || "-")} | t–Body: ${esc(m.sekunderBody?.t || "-")} | n–Body: ${esc(m.sekunderBody?.n || "-")}</td>
+          </tr>
+          <tr>
+            <th>Sekunder – Sekunder (GΩ)</th>
+            <td>r–s: ${esc(m.sekunderSekunder?.rs || "-")} | s–t: ${esc(m.sekunderSekunder?.st || "-")} | r–t: ${esc(m.sekunderSekunder?.rt || "-")} | r–n: ${esc(m.sekunderSekunder?.rn || "-")} | s–n: ${esc(m.sekunderSekunder?.sn || "-")} | t–n: ${esc(m.sekunderSekunder?.tn || "-")}</td>
+          </tr>
+        </table>
+
+        <strong>Beban, Rating Fuse, Grounding, FCO/LA &amp; Tegangan</strong>
+        <table class="ukur-table">
+          <tr>
+            <th>Beban (${esc(b.incoming || "-")})</th>
+            <td>R: ${esc(b.arusR || "-")} A | S: ${esc(b.arusS || "-")} A | T: ${esc(b.arusT || "-")} A | N: ${esc(b.arusN || "-")} A | Total: <strong>${esc(b.persen || "-")} % (${esc(b.kva || "-")} kVA)</strong></td>
+          </tr>
+          <tr>
+            <th>Rating FCO / NT Fuse</th>
+            <td>FCO: R=${esc(f.fcoR || "-")}, S=${esc(f.fcoS || "-")}, T=${esc(f.fcoT || "-")} | NT: R=${esc(f.ntR || "-")}, S=${esc(f.ntS || "-")}, T=${esc(f.ntT || "-")}</td>
+          </tr>
+          <tr>
+            <th>Grounding</th>
+            <td>Tahanan (Ω): Body=${esc(g.tahananBody || "-")}, Arester=${esc(g.tahananArester || "-")}, Netral=${esc(g.tahananNetral || "-")} | Sambungan: Body=${esc(g.sambunganBody)}, Arester=${esc(g.sambunganArester)}, Netral=${esc(g.sambunganNetral)} | Arus Kawat (A): Body=${esc(g.arusBody || "-")}, Netral=${esc(g.arusNetral || "-")}</td>
+          </tr>
+          <tr>
+            <th>FCO &amp; LA Saat Gangguan</th>
+            <td>FCO: R=${esc(gn.fcoR)}, S=${esc(gn.fcoS)}, T=${esc(gn.fcoT)} | LA: R=${esc(gn.laR)}, S=${esc(gn.laS)}, T=${esc(gn.laT)}</td>
+          </tr>
+          <tr>
+            <th>Tegangan (V)</th>
+            <td>R–N: ${esc(v.rn || "-")} | S–N: ${esc(v.sn || "-")} | T–N: ${esc(v.tn || "-")} | R–S: ${esc(v.rs || "-")} | S–T: ${esc(v.st || "-")} | R–T: ${esc(v.rt || "-")} | Body–Tanah: <strong>${esc(v.bodyTanah || "-")}</strong> | Netral–Tanah: <strong>${esc(v.netralTanah || "-")}</strong></td>
+          </tr>
+          <tr>
+            <th>Hasil Deteksi</th>
+            <td><strong>${esc(d.hasilDeteksi || "-")}</strong></td>
+          </tr>
+          <tr>
+            <th>Catatan</th>
+            <td>${esc(d.catatan || "-")}</td>
+          </tr>
+        </table>
+
+        <strong>Tindak Lanjut</strong>
+        <ul style="margin: 6px 0 14px; padding-left: 18px;">${tlDetailHtml}</ul>
+
+        <strong>Kronologis Berdasarkan Jam</strong>
+        <table class="ukur-table">
+          <thead><tr><th style="width:40px;">No</th><th style="width:85px;">Jam</th><th>Uraian</th></tr></thead>
+          <tbody>${chronoHtml}</tbody>
+        </table>
+
+        <strong>Lampiran Foto</strong>
+        ${photosHtml}
+
+        <div class="ttd-grid">
+          <div>
+            <div>Pelaksana / Petugas</div>
+            <div style="height:56px;"></div>
+            <div><strong><u>${esc(d.ttd?.pelaksana || d.petugas || "( .................... )")}</u></strong></div>
+          </div>
+          <div>
+            <div>Diperiksa Oleh</div>
+            <div style="height:56px;"></div>
+            <div><strong><u>${esc(d.ttd?.pemeriksa || "( .................... )")}</u></strong></div>
+          </div>
+          <div>
+            <div>Mengetahui</div>
+            <div style="height:56px;"></div>
+            <div><strong><u>${esc(d.ttd?.mengetahui || "( .................... )")}</u></strong></div>
+          </div>
+        </div>
+      `;
+
+      const card = document.getElementById("letterCard");
+      card.classList.remove("hidden");
+      card.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function openLetterFromForm() {
+      const payload = collectPayload();
+      if (!payload.kodeGardu) {
+        showBanner(formStatus, "Isi minimal Kode Gardu untuk membuat surat/laporan.", "warn");
+        return;
+      }
+      renderLetter(payload);
+    }
+
+    document.getElementById("btnBuildLetter").addEventListener("click", openLetterFromForm);
+    document.getElementById("stickyLetterBtn").addEventListener("click", openLetterFromForm);
+    document.getElementById("btnPrintDoc").addEventListener("click", () => window.print());
+    document.getElementById("btnCopyDoc").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById("letterSheet").innerText);
+        showBanner(formStatus, "Teks dokumen berhasil disalin.", "ok");
+      } catch (e) {
+        showBanner(formStatus, "Gagal menyalin otomatis.", "warn");
+      }
+    });
+
+    // ==================== DASHBOARD & PIN ====================
+    const pinModal = document.getElementById("pinModal");
+    const pinForm = document.getElementById("pinForm");
+    const pinError = document.getElementById("pinError");
+
+    btnOpenDashboard.addEventListener("click", () => {
+      if (dashboardUnlocked) {
+        showDashboardView();
+      } else {
+        pinError.classList.add("hidden");
+        document.getElementById("pinInput").value = "";
+        pinModal.classList.add("open");
+        setTimeout(() => document.getElementById("pinInput").focus(), 100);
+      }
+    });
+
+    document.getElementById("closePinModal").addEventListener("click", () => pinModal.classList.remove("open"));
+
+    btnBackToForm.addEventListener("click", showFormView);
+    document.getElementById("btnLockDash").addEventListener("click", () => {
+      dashboardUnlocked = false;
+      currentPinVerified = "";
+      showFormView();
+    });
+
+    function showFormView() {
+      formView.classList.remove("hidden");
+      formStickyBar.classList.remove("hidden");
+      dashboardView.classList.add("hidden");
+      btnBackToForm.classList.add("hidden");
+      btnOpenDashboard.classList.remove("hidden");
+    }
+
+    function showDashboardView() {
+      formView.classList.add("hidden");
+      formStickyBar.classList.add("hidden");
+      dashboardView.classList.remove("hidden");
+      btnBackToForm.classList.remove("hidden");
+      btnOpenDashboard.classList.add("hidden");
+      fetchDashboardRecords();
+    }
+
+    pinForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pinVal = document.getElementById("pinInput").value.trim();
+      const url = document.getElementById("scriptUrl").value.trim();
+
+      if (!url) {
+        pinError.textContent = "URL Google Apps Script belum diisi di bagian atas Form.";
+        pinError.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${url}?action=verifyPin&pin=${encodeURIComponent(pinVal)}`);
+        const json = await res.json();
+        if (json.valid) {
+          dashboardUnlocked = true;
+          currentPinVerified = pinVal;
+          pinModal.classList.remove("open");
+          showDashboardView();
+        } else {
+          pinError.textContent = json.message || "PIN tidak valid.";
+          pinError.classList.remove("hidden");
+        }
+      } catch (err) {
+        pinError.textContent = "Gagal memverifikasi PIN ke Spreadsheet: " + err.message;
+        pinError.classList.remove("hidden");
+      }
+    });
+
+    async function fetchDashboardRecords() {
+      const url = document.getElementById("scriptUrl").value.trim();
+      const dashStatus = document.getElementById("dashStatus");
+      if (!url) {
+        showBanner(dashStatus, "URL Google Apps Script belum diatur.", "warn");
+        return;
+      }
+
+      try {
+        showBanner(dashStatus, "Memuat data dari Spreadsheet...", "warn");
+        const res = await fetch(`${url}?action=listMeasurements&pin=${encodeURIComponent(currentPinVerified)}`);
+        const json = await res.json();
+        if (!json.ok) {
+          showBanner(dashStatus, json.message || "Gagal memuat data.", "danger");
+          return;
+        }
+        allRecords = Array.isArray(json.records) ? json.records : [];
+        hideBanner(dashStatus);
+        populatePenyulangFilter();
+        applyDashboardFilters();
+      } catch (err) {
+        showBanner(dashStatus, "Error koneksi data: " + err.message, "danger");
+      }
+    }
+
+    document.getElementById("btnRefreshDash").addEventListener("click", fetchDashboardRecords);
+
+    function populatePenyulangFilter() {
+      const sel = document.getElementById("dashFilterPenyulang");
+      const current = sel.value;
+      const setP = new Set(allRecords.map(r => r.penyulang).filter(Boolean));
+      sel.innerHTML = `<option value="ALL">Semua Penyulang</option>` + Array.from(setP).sort().map(p => `<option value="${escapeAttr(p)}">${esc(p)}</option>`).join("");
+      if (Array.from(setP).includes(current)) sel.value = current;
+    }
+
+    function applyDashboardFilters() {
+      const q = document.getElementById("dashSearch").value.trim().toLowerCase();
+      const deteksi = document.getElementById("dashFilterDeteksi").value;
+      const penyulang = document.getElementById("dashFilterPenyulang").value;
+      const tindak = document.getElementById("dashFilterTindak").value;
+      const dFrom = document.getElementById("dashDateFrom").value;
+      const dTo = document.getElementById("dashDateTo").value;
+
+      const filtered = allRecords.filter(r => {
+        if (deteksi !== "ALL" && r.hasilDeteksi !== deteksi) return false;
+        if (penyulang !== "ALL" && r.penyulang !== penyulang) return false;
+        const tlStatus = r.tindakLanjut?.status || "Belum Ditindaklanjuti";
+        if (tindak !== "ALL" && tlStatus !== tindak) return false;
+        if (dFrom && (!r.tanggal || r.tanggal < dFrom)) return false;
+        if (dTo && (!r.tanggal || r.tanggal > dTo)) return false;
+        if (q) {
+          const hay = [r.kodeGardu, r.lokasiDesa, r.penyulang, r.nomorSerial, r.merk, r.petugas, r.tindakLanjut?.jenis].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      updateKpis(filtered);
+      renderRecordCards(filtered);
+    }
+
+    ["dashSearch", "dashFilterDeteksi", "dashFilterPenyulang", "dashFilterTindak", "dashDateFrom", "dashDateTo"].forEach(id => {
+      document.getElementById(id).addEventListener("input", applyDashboardFilters);
+      document.getElementById(id).addEventListener("change", applyDashboardFilters);
+    });
+
+    document.getElementById("btnResetFilter").addEventListener("click", () => {
+      document.getElementById("dashSearch").value = "";
+      document.getElementById("dashFilterDeteksi").value = "ALL";
+      document.getElementById("dashFilterPenyulang").value = "ALL";
+      document.getElementById("dashFilterTindak").value = "ALL";
+      document.getElementById("dashDateFrom").value = "";
+      document.getElementById("dashDateTo").value = "";
+      applyDashboardFilters();
+    });
+
+    function updateKpis(rows) {
+      document.getElementById("kpiTotal").textContent = rows.length;
+      document.getElementById("kpiKontak").textContent = rows.filter(r => r.hasilDeteksi === "Trafo kontak").length;
+      document.getElementById("kpiAman").textContent = rows.filter(r => r.hasilDeteksi === "Tidak kontak").length;
+      document.getElementById("kpiSelesai").textContent = rows.filter(r => (r.tindakLanjut?.status || "") === "Selesai").length;
+    }
+
+    function renderRecordCards(rows) {
+      const list = document.getElementById("dashList");
+      if (!rows.length) {
+        list.innerHTML = `<div class="alert-box alert-warn">Tidak ada data pengukuran yang cocok dengan filter.</div>`;
+        return;
+      }
+
+      list.innerHTML = rows.map((r, idx) => {
+        const isKontak = r.hasilDeteksi === "Trafo kontak";
+        const badgeDeteksi = isKontak
+          ? `<span class="badge badge-kontak">Trafo kontak</span>`
+          : `<span class="badge badge-aman">Tidak kontak</span>`;
+        const tl = r.tindakLanjut || {};
+        const tlLabel = tl.jenis ? `${tl.status || "-"} • ${tl.jenis}` : (tl.status || "Belum Ditindaklanjuti");
+
+        return `
+          <div class="record-card">
+            <div class="record-top">
+              <div>
+                <strong>${esc(r.kodeGardu || "-")}</strong> — ${esc(r.lokasiDesa || "-")}<br/>
+                <span style="font-size: 0.82rem; color: var(--muted);">
+                  ${esc(r.tanggal || "-")} ${esc(r.jamPengukuran || "")} | Penyulang: ${esc(r.penyulang || "-")} | Petugas: ${esc(r.petugas || "-")}
+                </span>
+              </div>
+              <div>${badgeDeteksi}</div>
+            </div>
+            <div style="margin-top: 8px; font-size: 0.84rem;">
+              Kapasitas: <strong>${esc(r.kapasitasKva || "-")} kVA</strong> | Beban: <strong>${esc(r.beban?.persen || "-")} %</strong> | Tindak Lanjut: <span class="badge badge-tindak">${esc(tlLabel)}</span>
+            </div>
+            <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn-outline btn-sm btn-open-detail" data-rec-id="${escapeAttr(r.id)}">Detail &amp; Tindak Lanjut</button>
+              <button type="button" class="btn-accent btn-sm btn-load-surat" data-rec-id="${escapeAttr(r.id)}">Buat Surat</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      list.querySelectorAll(".btn-open-detail").forEach(btn => {
+        btn.addEventListener("click", () => openDetailModal(btn.dataset.recId));
+      });
+      list.querySelectorAll(".btn-load-surat").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const rec = allRecords.find(x => x.id === btn.dataset.recId);
+          if (!rec) return;
+          showFormView();
+          renderLetter(rec);
+        });
+      });
+    }
+
+    // Detail & Update Tindak Lanjut langsung dari Dashboard
+    const detailModal = document.getElementById("detailModal");
+    document.getElementById("closeDetailModal").addEventListener("click", () => detailModal.classList.remove("open"));
+
+    function openDetailModal(recId) {
+      const r = allRecords.find(x => x.id === recId);
+      if (!r) return;
+      const tl = r.tindakLanjut || {};
+
+      document.getElementById("detailModalTitle").textContent = `${r.kodeGardu || ""} — ${r.lokasiDesa || ""}`;
+      document.getElementById("detailModalBody").innerHTML = `
+        <p style="font-size: 0.85rem; margin-top: 0;">
+          <strong>Tanggal/Jam:</strong> ${esc(r.tanggal || "-")} ${esc(r.jamPengukuran || "")} | <strong>Penyulang:</strong> ${esc(r.penyulang || "-")}<br/>
+          <strong>Trafo:</strong> ${esc(r.merk || "-")} (${esc(r.nomorSerial || "-")}), ${esc(r.kapasitasKva || "-")} kVA | <strong>Hasil Deteksi:</strong> <strong>${esc(r.hasilDeteksi || "-")}</strong><br/>
+          <strong>Beban:</strong> ${esc(r.beban?.persen || "-")} % (${esc(r.beban?.kva || "-")} kVA) | <strong>Tegangan Body–Tanah:</strong> ${esc(r.tegangan?.bodyTanah || "-")} V | <strong>Netral–Tanah:</strong> ${esc(r.tegangan?.netralTanah || "-")} V
+        </p>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">Perbarui Tindak Lanjut</h3>
+          <form id="modalTlForm">
+            <div class="grid-2 grid-auto">
+              <div class="field">
+                <label>Status Tindak Lanjut</label>
+                <select id="mTlStatus">
+                  <option value="Belum Ditindaklanjuti" ${tl.status === "Belum Ditindaklanjuti" ? "selected" : ""}>Belum Ditindaklanjuti</option>
+                  <option value="Dalam Proses" ${tl.status === "Dalam Proses" ? "selected" : ""}>Dalam Proses</option>
+                  <option value="Selesai" ${tl.status === "Selesai" ? "selected" : ""}>Selesai</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Jenis Penanganan</label>
+                <select id="mTlJenis">
+                  <option value="" ${!tl.jenis ? "selected" : ""}>-- Pilih --</option>
+                  <option value="Ganti Trafo Baru" ${tl.jenis === "Ganti Trafo Baru" ? "selected" : ""}>Ganti Trafo Baru</option>
+                  <option value="Perbaikan (Pengetatan Baut / Penambahan Minyak)" ${tl.jenis === "Perbaikan (Pengetatan Baut / Penambahan Minyak)" ? "selected" : ""}>Perbaikan (Pengetatan Baut / Penambahan Minyak)</option>
+                  <option value="Manajemen Relokasi Trafo Lain" ${tl.jenis === "Manajemen Relokasi Trafo Lain" ? "selected" : ""}>Manajemen Relokasi Trafo Lain</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2 grid-auto" style="margin-top: 10px;">
+              <div class="field">
+                <label>Detail / Unit Baru / Perbaikan / Asal Relokasi</label>
+                <input id="mTlDetail" type="text" value="${escapeAttr(tl.baruKet || tl.catatanPerbaikan || tl.alasanManajemen || "")}" placeholder="Isi rincian penanganan" />
+              </div>
+              <div class="field">
+                <label>Merk / Seri / KVA / Minyak (L) / Asal Gardu</label>
+                <input id="mTlSpek" type="text" value="${escapeAttr(tl.baruSerial || tl.tambahMinyakLiter || tl.spekTrafoRelokasi || "")}" placeholder="Spesifikasi / volume / unit" />
+              </div>
+            </div>
+            <div id="mTlStatusBanner" class="status-banner alert-ok"></div>
+            <div style="margin-top: 12px; display: flex; gap: 8px;">
+              <button type="submit" class="btn-primary" style="flex: 1;">Simpan Tindak Lanjut</button>
+            </div>
+          </form>
+        </div>
+      `;
+
+      detailModal.classList.add("open");
+
+      document.getElementById("modalTlForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const url = document.getElementById("scriptUrl").value.trim();
+        const banner = document.getElementById("mTlStatusBanner");
+        const jenisVal = document.getElementById("mTlJenis").value;
+        const statusVal = document.getElementById("mTlStatus").value;
+        const detailVal = document.getElementById("mTlDetail").value.trim();
+        const spekVal = document.getElementById("mTlSpek").value.trim();
+
+        const updatedTl = {
+          ...tl,
+          status: statusVal,
+          jenis: jenisVal
+        };
+        if (jenisVal === "Ganti Trafo Baru") {
+          updatedTl.baruKet = detailVal;
+          updatedTl.baruSerial = spekVal;
+        } else if (jenisVal === "Perbaikan (Pengetatan Baut / Penambahan Minyak)") {
+          updatedTl.catatanPerbaikan = detailVal;
+          updatedTl.tambahMinyakLiter = spekVal;
+        } else if (jenisVal === "Manajemen Relokasi Trafo Lain") {
+          updatedTl.alasanManajemen = detailVal;
+          updatedTl.spekTrafoRelokasi = spekVal;
+        }
+
+        if (!url) {
+          showBanner(banner, "URL Apps Script kosong.", "warn");
+          return;
+        }
+
+        try {
+          showBanner(banner, "Menyimpan tindak lanjut...", "warn");
+          await fetch(url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "updateFollowUp",
+              pin: currentPinVerified,
+              id: r.id,
+              tindakLanjut: updatedTl
+            })
+          });
+          r.tindakLanjut = updatedTl;
+          applyDashboardFilters();
+          showBanner(banner, "Tindak lanjut tersimpan.", "ok");
+        } catch (err) {
+          showBanner(banner, "Gagal menyimpan: " + err.message, "danger");
+        }
+      });
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;");
+    }
+
+    // Boot
+    loadSavedMetaAndDraft();
+  </script>
+</body>
+</html>
