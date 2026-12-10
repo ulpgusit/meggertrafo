@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ULP Gunungsitoli — Pengukuran Megger Trafo &amp; Tindak Lanjut</title>
+  <title>ULP Gunungsitoli — Pengukuran Megger, Tindak Lanjut &amp; Dashboard</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -34,7 +34,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: 86px;
+      padding-bottom: 84px;
     }
 
     .topbar {
@@ -43,7 +43,7 @@
       z-index: 40;
       background: var(--primary);
       color: #fff;
-      padding: 12px 14px;
+      padding: 10px 14px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
     }
 
@@ -57,9 +57,15 @@
       flex-wrap: wrap;
     }
 
-    .brand-title { font-size: 0.98rem; font-weight: 700; margin: 0; }
-    .brand-sub { font-size: 0.76rem; opacity: 0.9; margin: 2px 0 0; }
-    .nav-actions { display: flex; gap: 8px; align-items: center; }
+    .brand-title { font-size: 0.96rem; font-weight: 700; margin: 0; }
+    .brand-sub { font-size: 0.75rem; opacity: 0.9; margin: 2px 0 0; }
+
+    .page-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
 
     .container {
       max-width: 1040px;
@@ -142,7 +148,7 @@
       border: none;
       border-radius: 9px;
       padding: 10px 14px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -160,12 +166,16 @@
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.35);
     }
+    .btn-light.active-tab {
+      background: #fff;
+      color: var(--primary);
+      border-color: #fff;
+    }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { background: #f8fafc; }
     .btn-danger-soft { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
-    .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 0.82rem; }
+    .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 0.8rem; }
 
-    /* Item Ukur Megger + Tombol Ukur & Foto */
     .megger-item-card {
       background: #fff;
       border: 1px solid #cbd5e1;
@@ -173,7 +183,6 @@
       padding: 11px;
       margin-bottom: 10px;
     }
-
     .megger-item-head {
       display: flex;
       align-items: center;
@@ -182,29 +191,11 @@
       flex-wrap: wrap;
       margin-bottom: 8px;
     }
-
-    .megger-item-title {
-      font-weight: 700;
-      font-size: 0.92rem;
-      color: #0f172a;
-    }
-
-    .megger-item-meta {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .megger-item-controls {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-
+    .megger-item-title { font-weight: 700; font-size: 0.92rem; }
+    .megger-item-meta { font-size: 0.75rem; color: var(--muted); }
+    .megger-item-controls { display: grid; grid-template-columns: 1fr; gap: 8px; }
     @media (min-width: 540px) {
-      .megger-item-controls {
-        grid-template-columns: auto 1fr;
-        align-items: center;
-      }
+      .megger-item-controls { grid-template-columns: auto 1fr; align-items: center; }
     }
 
     .alert-box {
@@ -223,7 +214,7 @@
       display: inline-block;
       padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
     }
     .badge-kontak { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
@@ -357,7 +348,7 @@
     .modal-backdrop.open { display: flex; }
     .modal-box {
       width: 100%;
-      max-width: 680px;
+      max-width: 780px;
       max-height: 90vh;
       overflow-y: auto;
       background: #fff;
@@ -366,7 +357,6 @@
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
     }
 
-    /* Surat / Laporan Cetak */
     .surat-sheet {
       border: 1px solid #94a3b8;
       border-radius: 8px;
@@ -399,7 +389,7 @@
 
     .lampiran-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
       gap: 10px;
       margin: 8px 0 14px;
     }
@@ -408,11 +398,11 @@
       border-radius: 6px;
       padding: 6px;
       background: #fafafa;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
     }
     .lampiran-card img {
       width: 100%;
-      height: 120px;
+      height: 115px;
       object-fit: cover;
       border-radius: 4px;
       display: block;
@@ -440,52 +430,46 @@
 </head>
 <body>
 
+  <!-- Navigasi Utama 3 Halaman -->
   <header class="topbar no-print">
     <div class="topbar-inner">
       <div>
-        <h1 class="brand-title">ULP GUNUNGSITOLI — PENGUKURAN MEGGER TRAFO</h1>
-        <p class="brand-sub">Checklist Dinamis Sheet, Foto Tiap Ukur &amp; Tindak Lanjut</p>
+        <h1 class="brand-title">ULP GUNUNGSITOLI — TRAFO DISTRIBUSI</h1>
+        <p class="brand-sub">1. Input Ukur (Petugas) • 2. Tindak Lanjut (Team Leader) • 3. Dashboard PIN</p>
       </div>
-      <div class="nav-actions">
-        <button type="button" id="btnOpenDashboard" class="btn-light btn-sm">Cek Dashboard 🔒</button>
-        <button type="button" id="btnBackToForm" class="btn-light btn-sm hidden">+ Input Hasil Ukur</button>
-      </div>
+      <nav class="page-tabs" aria-label="Navigasi Halaman">
+        <button type="button" id="tabInputBtn" class="btn-light btn-sm active-tab">1. Input Ukur</button>
+        <button type="button" id="tabTindakBtn" class="btn-light btn-sm">2. Tindak Lanjut</button>
+        <button type="button" id="tabDashBtn" class="btn-light btn-sm">3. Dashboard 🔒</button>
+      </nav>
     </div>
   </header>
 
-  <!-- ==================== HALAMAN 1: FORM INPUT ==================== -->
-  <main id="formView" class="container">
-    <form id="trafoForm" novalidate>
+  <!-- ==================== HALAMAN 1: INPUT UKUR (PETUGAS) ==================== -->
+  <main id="pageInput" class="container">
+    <form id="inputForm" novalidate>
 
-      <!-- Konfigurasi Endpoint -->
       <div class="card">
         <div class="section-head">
-          <h2 class="section-title">Koneksi Google Spreadsheet (Apps Script)</h2>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" id="btnReloadChecklist" class="btn-outline btn-sm">Muat Ulang Daftar Ukur</button>
-            <button type="button" id="toggleConfigBtn" class="btn-outline btn-sm">Sembunyikan / Tampil</button>
-          </div>
+          <h2 class="section-title">1. Identitas Pengukuran &amp; ID Laporan Otomatis</h2>
+          <button type="button" id="btnReloadChecklist" class="btn-outline btn-sm">Muat Ulang Daftar Ukur</button>
         </div>
-        <div id="configBody">
+
+        <div class="grid-2 grid-auto" style="margin-bottom: 12px;">
           <div class="field">
-            <label for="scriptUrl">URL Web App Google Apps Script</label>
-            <input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+            <label for="idLaporanPreview">ID Laporan Otomatis (MEG-{KODEGARDU}-{KAPASITAS}{DDMMYYYY})</label>
+            <input id="idLaporanPreview" type="text" readonly />
           </div>
-          <div id="checklistInfo" style="margin-top: 8px; font-size: 0.78rem; color: var(--muted);">
-            Daftar pertanyaan megger bersumber dari sheet <strong>Daftar_Ukur_Megger</strong> (dapat ditambah/dikurangi langsung di Spreadsheet).
+          <div class="field">
+            <label for="scriptUrlOverride">Endpoint Apps Script (Tertanam Otomatis)</label>
+            <input id="scriptUrlOverride" type="url" placeholder="Menggunakan URL tertanam" />
           </div>
         </div>
-      </div>
 
-      <!-- 1. Identitas Pengukuran -->
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">1. Form Pengukuran Trafo Distribusi (Deteksi Trafo Kontak)</h2>
-        </div>
         <div class="grid-3 grid-auto">
           <div class="field">
             <label for="tanggal">Tanggal *</label>
-            <input id="tanggal" type="date" required />
+            <input id="tanggal" type="date" class="id-trigger" required />
           </div>
           <div class="field">
             <label for="jamPengukuran">Jam Pengukuran *</label>
@@ -493,7 +477,7 @@
           </div>
           <div class="field">
             <label for="kodeGardu">Kode Gardu *</label>
-            <input id="kodeGardu" type="text" placeholder="Contoh: GD-GST-015" required />
+            <input id="kodeGardu" type="text" class="id-trigger" placeholder="Contoh: GD-GST-015" required />
           </div>
           <div class="field">
             <label for="lokasiDesa">Lokasi Trafo (Desa) *</label>
@@ -510,7 +494,6 @@
         </div>
       </div>
 
-      <!-- 2. Data Trafo & Foto Nameplate -->
       <div class="card">
         <div class="section-head">
           <h2 class="section-title">2. Data Trafo &amp; Foto Nameplate</h2>
@@ -525,8 +508,8 @@
             <input id="nomorSerial" type="text" placeholder="No. seri unit" />
           </div>
           <div class="field">
-            <label for="kapasitasKva">Kapasitas (kVA)</label>
-            <input id="kapasitasKva" type="number" step="any" min="0" placeholder="Contoh: 160" />
+            <label for="kapasitasKva">Kapasitas (kVA) *</label>
+            <input id="kapasitasKva" type="number" step="any" min="0" class="id-trigger" placeholder="Contoh: 160" />
           </div>
           <div class="field">
             <label for="tahunPembuatan">Tahun Pembuatan</label>
@@ -544,34 +527,28 @@
         </div>
       </div>
 
-      <!-- 3. Hasil Megger Dinamis (Per Kategori & Tombol Ukur per Item) -->
       <div class="card">
         <div class="section-head">
           <h2 class="section-title">3. Hasil Pengukuran Megger (Dinamis per Kategori)</h2>
         </div>
-
         <div class="grid-2 grid-auto" style="margin-bottom: 10px;">
           <div class="field">
             <label for="teganganUjiKv">Tegangan Uji (kV)</label>
-            <input id="teganganUjiKv" type="number" step="any" min="0" placeholder="Contoh: 2.5 atau 5" value="2.5" />
+            <input id="teganganUjiKv" type="number" step="any" min="0" value="2.5" />
           </div>
         </div>
-
         <div id="dynamicMeggerContainer">
           <div class="alert-box alert-info">Memuat daftar pertanyaan pengukuran megger...</div>
         </div>
       </div>
 
-      <!-- 4. Kesimpulan & Catatan -->
       <div class="card">
         <div class="section-head">
           <h2 class="section-title">4. Kesimpulan &amp; Catatan Pengukuran Megger</h2>
         </div>
-
         <div id="meggerAssistBox" class="alert-box alert-ok">
-          <strong>Evaluasi Awal Megger:</strong> Belum ada nilai megger di bawah 1 GΩ pada input saat ini. Tetap pastikan hasil ukur sesuai standar sebelum menetapkan kesimpulan.
+          <strong>Evaluasi Awal Megger:</strong> Belum ada nilai megger di bawah 1 GΩ pada input saat ini.
         </div>
-
         <div class="grid-2 grid-auto" style="margin-top: 12px;">
           <div class="field">
             <label for="hasilDeteksi">Hasil deteksi *</label>
@@ -587,323 +564,353 @@
         </div>
       </div>
 
-      <!-- 5. Tindak Lanjut, Beban Sebelum Kontak & Foto Trafo Setelah Dipasang -->
       <div class="card">
         <div class="section-head">
-          <h2 class="section-title">5. Tindak Lanjut, Beban Sebelum Kontak &amp; Foto Terpasang</h2>
-        </div>
-
-        <div class="grid-2 grid-auto">
-          <div class="field">
-            <label for="statusTindakLanjut">Status Tindak Lanjut</label>
-            <select id="statusTindakLanjut">
-              <option value="Belum Ditindaklanjuti">Belum Ditindaklanjuti</option>
-              <option value="Dalam Proses">Dalam Proses</option>
-              <option value="Selesai">Selesai</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="jenisTindakLanjut">Jenis Penanganan</label>
-            <select id="jenisTindakLanjut">
-              <option value="">-- Pilih Jenis Penanganan --</option>
-              <option value="Ganti Trafo Baru">Ganti Trafo Baru</option>
-              <option value="Perbaikan (Pengetatan Baut / Penambahan Minyak)">Perbaikan (Pengetatan Baut / Penambahan Minyak)</option>
-              <option value="Manajemen Relokasi Trafo Lain">Manajemen Relokasi Trafo Lain</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Beban Sebelum Kontak -->
-        <div class="sub-group">
-          <h3 class="sub-group-title">Pengukuran Beban Sebelumnya (Status % Pembebanan Sebelum Kontak)</h3>
-          <div class="grid-3 grid-auto">
-            <div class="field">
-              <label for="bebanKapasitasRef">Kapasitas Trafo Acuan (kVA)</label>
-              <input id="bebanKapasitasRef" type="number" step="any" min="0" placeholder="Otomatis ikut Kapasitas Trafo jika kosong" class="load-input" />
-            </div>
-            <div class="field">
-              <label for="bebanTeganganRef">Tegangan Acuan (V)</label>
-              <input id="bebanTeganganRef" type="number" step="any" value="400" class="load-input" />
-            </div>
-            <div class="field">
-              <label for="bebanTanggalRef">Tanggal / Ket. Beban Sebelumnya</label>
-              <input id="bebanTanggalRef" type="text" placeholder="Contoh: Beban terakhir sebelum kontak" />
-            </div>
-          </div>
-
-          <div class="grid-4 grid-auto" style="margin-top: 10px;">
-            <div class="field"><label for="bebanArusR">Arus Fasa R (A)</label><input id="bebanArusR" type="number" step="any" min="0" class="load-input" /></div>
-            <div class="field"><label for="bebanArusS">Arus Fasa S (A)</label><input id="bebanArusS" type="number" step="any" min="0" class="load-input" /></div>
-            <div class="field"><label for="bebanArusT">Arus Fasa T (A)</label><input id="bebanArusT" type="number" step="any" min="0" class="load-input" /></div>
-            <div class="field"><label for="bebanArusN">Arus Netral N (A)</label><input id="bebanArusN" type="number" step="any" min="0" /></div>
-          </div>
-
-          <div class="grid-3 grid-auto" style="margin-top: 10px;">
-            <div class="field">
-              <label for="bebanKvaHasil">Beban Terhitung (kVA)</label>
-              <input id="bebanKvaHasil" type="text" readonly placeholder="-" />
-            </div>
-            <div class="field">
-              <label for="bebanPersenHasil">Pembebanan (%)</label>
-              <input id="bebanPersenHasil" type="text" readonly placeholder="-" />
-            </div>
-            <div class="field">
-              <label for="statusPembebanan">Status Pembebanan Sebelum Kontak</label>
-              <select id="statusPembebanan">
-                <option value="">-- Belum Terhitung --</option>
-                <option value="Underload">Underload (&lt; 30%)</option>
-                <option value="Normal">Normal (30% – 80%)</option>
-                <option value="Overload">Overload (&gt; 80%)</option>
-              </select>
-            </div>
-          </div>
-          <div id="loadStatusBox" class="alert-box alert-info" style="margin-top: 10px;">
-            <strong>Status Pembebanan:</strong> Masukkan arus fasa (R/S/T) dan kapasitas kVA untuk menghitung % pembebanan (Underload &lt; 30%, Normal 30–80%, Overload &gt; 80%).
-          </div>
-        </div>
-
-        <!-- Panel Ganti Trafo Baru -->
-        <div id="panelGantiBaru" class="sub-group hidden">
-          <h3 class="sub-group-title">Detail Ganti Trafo Baru</h3>
-          <div class="grid-4 grid-auto">
-            <div class="field"><label for="baruMerk">Merk Trafo Baru</label><input id="baruMerk" type="text" /></div>
-            <div class="field"><label for="baruSerial">No. Serial Trafo Baru</label><input id="baruSerial" type="text" /></div>
-            <div class="field"><label for="baruKapasitas">Kapasitas Baru (kVA)</label><input id="baruKapasitas" type="number" step="any" /></div>
-            <div class="field"><label for="baruTahun">Tahun Pembuatan</label><input id="baruTahun" type="number" /></div>
-          </div>
-          <div class="field" style="margin-top: 10px;">
-            <label for="baruKet">No. Berita Acara / Keterangan Penggantian</label>
-            <input id="baruKet" type="text" placeholder="Contoh: BA-012/ULP-GST/2026" />
-          </div>
-        </div>
-
-        <!-- Panel Perbaikan -->
-        <div id="panelPerbaikan" class="sub-group hidden">
-          <h3 class="sub-group-title">Detail Perbaikan (Pengetatan Baut / Penambahan Minyak)</h3>
-          <div class="grid-3 grid-auto">
-            <div class="field">
-              <label for="pengetatanBautKet">Pengetatan Baut</label>
-              <input id="pengetatanBautKet" type="text" placeholder="Contoh: Klem terminal HV/LV &amp; body dikencangkan" />
-            </div>
-            <div class="field">
-              <label for="tambahMinyakLiter">Penambahan Fluida Minyak (Liter)</label>
-              <input id="tambahMinyakLiter" type="number" step="any" min="0" placeholder="Contoh: 15" />
-            </div>
-            <div class="field">
-              <label for="catatanPerbaikan">Catatan Perbaikan</label>
-              <input id="catatanPerbaikan" type="text" placeholder="Kondisi minyak / rembesan setelah diperbaiki" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Panel Manajemen Relokasi -->
-        <div id="panelRelokasi" class="sub-group hidden">
-          <h3 class="sub-group-title">Detail Manajemen Relokasi Trafo Lain (Stok Sama Tidak Tersedia)</h3>
-          <div class="grid-3 grid-auto">
-            <div class="field">
-              <label for="asalGarduRelokasi">Asal Gardu / Lokasi Trafo</label>
-              <input id="asalGarduRelokasi" type="text" placeholder="Contoh: Gardu cadangan / eks-lokasi ..." />
-            </div>
-            <div class="field">
-              <label for="spekTrafoRelokasi">Merk / No. Seri / Kapasitas (kVA)</label>
-              <input id="spekTrafoRelokasi" type="text" placeholder="Contoh: Trafindo / SN-99 / 160 kVA" />
-            </div>
-            <div class="field">
-              <label for="alasanManajemen">Catatan Manajemen Beban / Relokasi</label>
-              <input id="alasanManajemen" type="text" placeholder="Alasan relokasi &amp; penyesuaian beban" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Foto Trafo Setelah Dipasang -->
-        <div class="sub-group">
-          <h3 class="sub-group-title">Foto Trafo Setelah Dipasang / Selesai Tindak Lanjut</h3>
-          <div class="field">
-            <label for="installedPhotoInput">Ambil / Pilih Foto Trafo Setelah Dipasang</label>
-            <input id="installedPhotoInput" type="file" accept="image/*" capture="environment" multiple />
-            <div id="installedPreviewGrid" class="photo-grid"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 6. Kronologis Per Jam -->
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">6. Kronologis Berdasarkan Jam</h2>
+          <h2 class="section-title">5. Kronologis Berdasarkan Jam</h2>
         </div>
         <div id="chronoContainer"></div>
         <button type="button" id="addChronoBtn" class="btn-outline btn-sm">+ Tambah Baris Kronologis</button>
       </div>
 
-      <!-- 7. Penandatangan -->
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">7. Penandatangan Surat / Laporan</h2>
+      <div id="inputStatus" class="status-banner alert-ok"></div>
+
+      <!-- Kartu Ringkasan Setelah Simpan & Bagikan -->
+      <div id="shareSummaryCard" class="card alert-info hidden">
+        <h3 class="sub-group-title" style="margin-bottom: 6px;">Laporan Tersimpan &amp; Siap Dibagikan</h3>
+        <pre id="shareSummaryText" style="white-space: pre-wrap; font-family: inherit; font-size: 0.85rem; margin: 0 0 10px;"></pre>
+        <div class="grid-2 grid-auto">
+          <button type="button" id="btnCopyShare" class="btn-primary btn-sm">Salin Ringkasan untuk Dibagikan</button>
+          <button type="button" id="btnGoToTindakFromShare" class="btn-accent btn-sm">Lanjut ke Tindak Lanjut (Team Leader)</button>
         </div>
+      </div>
+
+      <div class="card">
+        <button type="button" id="btnResetInputForm" class="btn-danger-soft" style="width: 100%;">Reset Form / Buat Laporan Baru</button>
+      </div>
+    </form>
+  </main>
+
+  <div id="inputStickyBar" class="sticky-footer no-print">
+    <div class="sticky-footer-inner">
+      <button type="button" id="btnSaveAndShare" class="btn-primary">Simpan &amp; Bagikan Hasil Ukur</button>
+    </div>
+  </div>
+
+  <!-- ==================== HALAMAN 2: TINDAK LANJUT (TEAM LEADER) ==================== -->
+  <section id="pageTindak" class="container hidden">
+    <div class="card">
+      <div class="section-head">
+        <h2 class="section-title">Tahap Tindak Lanjut (Team Leader)</h2>
+        <button type="button" id="btnRefreshIdList" class="btn-outline btn-sm">Muat Daftar ID Laporan</button>
+      </div>
+
+      <div class="field">
+        <label for="selectReportId">Pilih ID Laporan (Ditarik dari Laporan Petugas Lapangan)</label>
+        <select id="selectReportId">
+          <option value="">-- Klik "Muat Daftar ID Laporan" atau buka halaman ini --</option>
+        </select>
+      </div>
+
+      <div id="tlLoadBanner" class="status-banner alert-info"></div>
+
+      <div id="selectedReportInfo" class="alert-box alert-info hidden"></div>
+    </div>
+
+    <form id="tindakForm" class="card hidden" novalidate>
+      <div class="section-head">
+        <h2 class="section-title">1. Pengukuran Beban Sebelumnya &amp; Status Pembebanan</h2>
+      </div>
+
+      <div class="grid-3 grid-auto">
+        <div class="field">
+          <label for="tlCapRef">Kapasitas Trafo Acuan (kVA)</label>
+          <input id="tlCapRef" type="number" step="any" min="0" class="tl-load-calc" />
+        </div>
+        <div class="field">
+          <label for="tlVoltRef">Tegangan Acuan (V)</label>
+          <input id="tlVoltRef" type="number" step="any" value="400" class="tl-load-calc" />
+        </div>
+        <div class="field">
+          <label for="tlLoadKet">Keterangan / Waktu Beban Sebelumnya</label>
+          <input id="tlLoadKet" type="text" placeholder="Contoh: Pengukuran beban terakhir sebelum kontak" />
+        </div>
+      </div>
+
+      <div class="grid-4 grid-auto" style="margin-top: 10px;">
+        <div class="field"><label for="tlArusR">Arus Fasa R (A)</label><input id="tlArusR" type="number" step="any" min="0" class="tl-load-calc" /></div>
+        <div class="field"><label for="tlArusS">Arus Fasa S (A)</label><input id="tlArusS" type="number" step="any" min="0" class="tl-load-calc" /></div>
+        <div class="field"><label for="tlArusT">Arus Fasa T (A)</label><input id="tlArusT" type="number" step="any" min="0" class="tl-load-calc" /></div>
+        <div class="field"><label for="tlArusN">Arus Netral N (A)</label><input id="tlArusN" type="number" step="any" min="0" /></div>
+      </div>
+
+      <div class="grid-3 grid-auto" style="margin-top: 10px;">
+        <div class="field">
+          <label for="tlBebanKva">Beban Terhitung (kVA)</label>
+          <input id="tlBebanKva" type="text" readonly placeholder="-" />
+        </div>
+        <div class="field">
+          <label for="tlBebanPersen">Pembebanan (%)</label>
+          <input id="tlBebanPersen" type="text" readonly placeholder="-" />
+        </div>
+        <div class="field">
+          <label for="tlStatusPembebanan">Status Pembebanan (Otomatis)</label>
+          <input id="tlStatusPembebanan" type="text" readonly placeholder="-" />
+        </div>
+      </div>
+
+      <div id="tlLoadBadgeBox" class="alert-box alert-info">
+        <strong>Aturan Pembebanan:</strong> &lt; 30% = Underload • 30% – 80% = Normal • &gt; 80% = Overload.
+      </div>
+
+      <div class="section-head" style="margin-top: 20px;">
+        <h2 class="section-title">2. Penanganan Tindak Lanjut &amp; Data Trafo Baru / Relokasi</h2>
+      </div>
+
+      <div class="grid-2 grid-auto">
+        <div class="field">
+          <label for="tlStatus">Status Tindak Lanjut</label>
+          <select id="tlStatus">
+            <option value="Belum Ditindaklanjuti">Belum Ditindaklanjuti</option>
+            <option value="Dalam Proses">Dalam Proses</option>
+            <option value="Selesai">Selesai</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tlJenis">Jenis Penanganan</label>
+          <select id="tlJenis">
+            <option value="">-- Pilih Jenis Penanganan --</option>
+            <option value="Ganti Trafo Baru">Ganti Trafo Baru</option>
+            <option value="Perbaikan (Pengetatan Baut / Penambahan Minyak)">Perbaikan (Pengetatan Baut / Penambahan Minyak)</option>
+            <option value="Manajemen Relokasi Trafo Lain">Manajemen Relokasi Trafo Lain</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Detail Gardu & Trafo Baru (Hanya di Halaman Tindak Lanjut) -->
+      <div id="tlPanelGantiBaru" class="sub-group hidden">
+        <h3 class="sub-group-title">Detail Gardu &amp; Trafo Baru</h3>
+        <div class="grid-2 grid-auto">
+          <div class="field">
+            <label for="tlBaruKodeGardu">Kode Gardu / Lokasi Pemasangan</label>
+            <input id="tlBaruKodeGardu" type="text" placeholder="Otomatis mengikuti kode gardu laporan" />
+          </div>
+          <div class="field">
+            <label for="tlBaruNoSurat">No. Surat Permohonan / Berita Acara</label>
+            <input id="tlBaruNoSurat" type="text" placeholder="Contoh: 012/PERM-TRF/ULP-GST/XII/2026" />
+          </div>
+        </div>
+        <div class="grid-4 grid-auto" style="margin-top: 10px;">
+          <div class="field"><label for="tlBaruMerk">Merk Trafo Baru</label><input id="tlBaruMerk" type="text" /></div>
+          <div class="field"><label for="tlBaruSerial">No. Serial Trafo Baru</label><input id="tlBaruSerial" type="text" /></div>
+          <div class="field"><label for="tlBaruKapasitas">Kapasitas Baru (kVA)</label><input id="tlBaruKapasitas" type="number" step="any" /></div>
+          <div class="field"><label for="tlBaruTahun">Tahun Pembuatan</label><input id="tlBaruTahun" type="number" /></div>
+        </div>
+        <div class="field" style="margin-top: 10px;">
+          <label for="tlBaruCatatan">Uraian / Alasan Penggantian Trafo Baru</label>
+          <input id="tlBaruCatatan" type="text" placeholder="Ringkasan kondisi &amp; kebutuhan trafo baru" />
+        </div>
+      </div>
+
+      <!-- Detail Perbaikan -->
+      <div id="tlPanelPerbaikan" class="sub-group hidden">
+        <h3 class="sub-group-title">Detail Perbaikan (Pengetatan Baut / Penambahan Minyak)</h3>
         <div class="grid-3 grid-auto">
           <div class="field">
-            <label for="ttdPelaksana">Pelaksana / Petugas Lapangan</label>
-            <input id="ttdPelaksana" type="text" placeholder="Otomatis ikut nama petugas jika kosong" />
+            <label for="tlBautKet">Pengetatan Baut</label>
+            <input id="tlBautKet" type="text" placeholder="Contoh: Baut klem bushing &amp; body dikencangkan" />
           </div>
           <div class="field">
-            <label for="ttdPemeriksa">Diperiksa Oleh</label>
-            <input id="ttdPemeriksa" type="text" placeholder="Nama pemeriksa" />
+            <label for="tlMinyakLiter">Penambahan Fluida Minyak (Liter)</label>
+            <input id="tlMinyakLiter" type="number" step="any" min="0" placeholder="Contoh: 15" />
           </div>
           <div class="field">
-            <label for="ttdMengetahui">Mengetahui</label>
-            <input id="ttdMengetahui" type="text" placeholder="Nama pejabat mengetahui" />
+            <label for="tlCatatanPerbaikan">Catatan Perbaikan</label>
+            <input id="tlCatatanPerbaikan" type="text" placeholder="Hasil perbaikan / kondisi minyak" />
           </div>
         </div>
       </div>
 
-      <div id="formStatus" class="status-banner alert-ok"></div>
-
-      <div class="card">
-        <div class="grid-2 grid-auto">
-          <button type="button" id="btnBuildLetter" class="btn-accent">Buat Preview Surat / Laporan</button>
-          <button type="button" id="btnResetForm" class="btn-danger-soft">Reset Form / Laporan Baru</button>
+      <!-- Detail Manajemen Relokasi Trafo Lain -->
+      <div id="tlPanelRelokasi" class="sub-group hidden">
+        <h3 class="sub-group-title">Detail Manajemen Relokasi Trafo Lain</h3>
+        <div class="grid-3 grid-auto">
+          <div class="field">
+            <label for="tlAsalGardu">Asal Gardu / Lokasi Trafo Lain</label>
+            <input id="tlAsalGardu" type="text" placeholder="Contoh: Gardu cadangan / eks-lokasi ..." />
+          </div>
+          <div class="field">
+            <label for="tlSpekRelokasi">Merk / No. Seri / Kapasitas (kVA)</label>
+            <input id="tlSpekRelokasi" type="text" placeholder="Contoh: Trafindo / SN-88 / 160 kVA" />
+          </div>
+          <div class="field">
+            <label for="tlAlasanRelokasi">Catatan Manajemen Trafo / Beban</label>
+            <input id="tlAlasanRelokasi" type="text" placeholder="Alasan relokasi &amp; pengaturan beban" />
+          </div>
         </div>
+      </div>
+
+      <div class="sub-group">
+        <h3 class="sub-group-title">Foto Trafo Setelah Dipasang / Selesai Tindak Lanjut</h3>
+        <div class="field">
+          <label for="tlInstalledPhotoInput">Ambil / Pilih Foto Trafo Setelah Dipasang</label>
+          <input id="tlInstalledPhotoInput" type="file" accept="image/*" capture="environment" multiple />
+          <div id="tlInstalledPreviewGrid" class="photo-grid"></div>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top: 20px;">
+        <h2 class="section-title">3. Penandatangan Surat Hasil Ukur &amp; Permohonan</h2>
+      </div>
+      <div class="grid-3 grid-auto">
+        <div class="field">
+          <label for="tlTtdPelaksana">Pelaksana / Petugas</label>
+          <input id="tlTtdPelaksana" type="text" />
+        </div>
+        <div class="field">
+          <label for="tlTtdTeamLeader">Team Leader / Diperiksa Oleh</label>
+          <input id="tlTtdTeamLeader" type="text" />
+        </div>
+        <div class="field">
+          <label for="tlTtdMengetahui">Mengetahui (Manager ULP Gunungsitoli)</label>
+          <input id="tlTtdMengetahui" type="text" />
+        </div>
+      </div>
+
+      <div id="tlSaveBanner" class="status-banner alert-ok"></div>
+
+      <div class="grid-2 grid-auto" style="margin-top: 14px;">
+        <button type="submit" class="btn-primary">Simpan Tindak Lanjut</button>
+        <button type="button" id="btnBuildDocFromTl" class="btn-accent">Buat Surat Hasil Ukur &amp; Permohonan</button>
       </div>
     </form>
 
-    <!-- Area Surat / Laporan -->
-    <section id="letterCard" class="card hidden">
+    <!-- Area Cetak / Surat di Halaman Tindak Lanjut -->
+    <section id="tlDocSection" class="card hidden">
       <div class="section-head">
-        <h2 class="section-title">Pratinjau Dokumen ULP Gunungsitoli</h2>
-        <div class="nav-actions no-print">
-          <button type="button" id="btnPrintDoc" class="btn-primary btn-sm">Cetak / PDF</button>
-          <button type="button" id="btnCopyDoc" class="btn-outline btn-sm">Salin Teks</button>
+        <h2 class="section-title">Dokumen Hasil Ukur &amp; Surat Permohonan</h2>
+        <div class="page-tabs no-print">
+          <button type="button" id="btnPrintTlDoc" class="btn-primary btn-sm">Cetak / PDF</button>
+          <button type="button" id="btnCopyTlDoc" class="btn-outline btn-sm">Salin Teks</button>
         </div>
       </div>
-      <div id="letterSheet" class="surat-sheet"></div>
+      <div id="tlDocSheet" class="surat-sheet"></div>
     </section>
-  </main>
+  </section>
 
-  <div id="formStickyBar" class="sticky-footer no-print">
-    <div class="sticky-footer-inner">
-      <button type="button" id="stickyLetterBtn" class="btn-accent">Surat / Laporan</button>
-      <button type="button" id="stickySubmitBtn" class="btn-primary">Kirim ke Sheet</button>
-    </div>
-  </div>
-
-  <!-- ==================== HALAMAN 2: DASHBOARD PIN ==================== -->
-  <section id="dashboardView" class="container hidden">
-    <div class="card">
+  <!-- ==================== HALAMAN 3: DASHBOARD PIN ==================== -->
+  <section id="pageDashboard" class="container hidden">
+    <div id="dashLockedCard" class="card">
       <div class="section-head">
-        <h2 class="section-title">Dashboard Monitoring Megger Trafo — ULP Gunungsitoli</h2>
-        <div class="nav-actions">
-          <button type="button" id="btnRefreshDash" class="btn-outline btn-sm">Refresh Data</button>
-          <button type="button" id="btnLockDash" class="btn-danger-soft btn-sm">Kunci PIN</button>
+        <h2 class="section-title">3. Dashboard Monitoring (Terkunci PIN)</h2>
+      </div>
+      <p style="font-size: 0.88rem; color: var(--muted); margin-top: 0;">
+        Masukkan PIN yang terdaftar pada sheet <strong>PIN</strong> di Google Spreadsheet untuk membuka dashboard.
+      </p>
+      <form id="dashPinForm">
+        <div class="grid-2 grid-auto">
+          <div class="field">
+            <label for="dashPinInput">Kode PIN</label>
+            <input id="dashPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN" required />
+          </div>
+          <div class="field" style="justify-content: end;">
+            <button type="submit" class="btn-primary">Buka Dashboard</button>
+          </div>
         </div>
+        <div id="dashPinError" class="alert-box alert-danger hidden"></div>
+      </form>
+    </div>
+
+    <div id="dashUnlockedCard" class="hidden">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Dashboard Monitoring Megger &amp; Tindak Lanjut — ULP Gunungsitoli</h2>
+          <div class="page-tabs">
+            <button type="button" id="btnDashRefresh" class="btn-outline btn-sm">Refresh</button>
+            <button type="button" id="btnDashLock" class="btn-danger-soft btn-sm">Kunci PIN</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Total Laporan</div><div id="kpiTotal" class="kpi-val">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Trafo Kontak</div><div id="kpiKontak" class="kpi-val" style="color: var(--danger);">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Tidak Kontak</div><div id="kpiAman" class="kpi-val" style="color: var(--ok);">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Selesai Tindak Lanjut</div><div id="kpiSelesai" class="kpi-val" style="color: var(--primary);">0</div></div>
+        </div>
+
+        <div class="sub-group" style="margin-top: 0;">
+          <div class="grid-4 grid-auto">
+            <div class="field">
+              <label for="fSearch">Cari ID / Gardu / Desa / Petugas</label>
+              <input id="fSearch" type="search" placeholder="Ketik kata kunci..." />
+            </div>
+            <div class="field">
+              <label for="fDeteksi">Hasil Deteksi</label>
+              <select id="fDeteksi">
+                <option value="ALL">Semua</option>
+                <option value="Trafo kontak">Trafo kontak</option>
+                <option value="Tidak kontak">Tidak kontak</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fPenyulang">Penyulang</label>
+              <select id="fPenyulang">
+                <option value="ALL">Semua Penyulang</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fTindak">Status Tindak Lanjut</label>
+              <select id="fTindak">
+                <option value="ALL">Semua Status</option>
+                <option value="Belum Ditindaklanjuti">Belum Ditindaklanjuti</option>
+                <option value="Dalam Proses">Dalam Proses</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3 grid-auto" style="margin-top: 10px; align-items: end;">
+            <div class="field"><label for="fDateFrom">Dari Tanggal</label><input id="fDateFrom" type="date" /></div>
+            <div class="field"><label for="fDateTo">Sampai Tanggal</label><input id="fDateTo" type="date" /></div>
+            <div><button type="button" id="btnResetDashFilter" class="btn-outline" style="width: 100%;">Reset Filter</button></div>
+          </div>
+        </div>
+
+        <div id="dashBanner" class="status-banner alert-ok"></div>
+        <div id="dashRecordsList" style="margin-top: 14px;"></div>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">Total Pengukuran</div>
-          <div id="kpiTotal" class="kpi-val">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Trafo Kontak</div>
-          <div id="kpiKontak" class="kpi-val" style="color: var(--danger);">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Tidak Kontak</div>
-          <div id="kpiAman" class="kpi-val" style="color: var(--ok);">0</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Selesai Tindak Lanjut</div>
-          <div id="kpiSelesai" class="kpi-val" style="color: var(--primary);">0</div>
-        </div>
-      </div>
-
-      <div class="sub-group" style="margin-top: 0;">
-        <div class="grid-4 grid-auto">
-          <div class="field">
-            <label for="dashSearch">Cari Gardu / Desa / No. Seri / Petugas</label>
-            <input id="dashSearch" type="search" placeholder="Ketik kata kunci..." />
-          </div>
-          <div class="field">
-            <label for="dashFilterDeteksi">Hasil Deteksi</label>
-            <select id="dashFilterDeteksi">
-              <option value="ALL">Semua Hasil</option>
-              <option value="Trafo kontak">Trafo kontak</option>
-              <option value="Tidak kontak">Tidak kontak</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="dashFilterPenyulang">Penyulang</label>
-            <select id="dashFilterPenyulang">
-              <option value="ALL">Semua Penyulang</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="dashFilterTindak">Tindak Lanjut</label>
-            <select id="dashFilterTindak">
-              <option value="ALL">Semua Status</option>
-              <option value="Belum Ditindaklanjuti">Belum Ditindaklanjuti</option>
-              <option value="Dalam Proses">Dalam Proses</option>
-              <option value="Selesai">Selesai</option>
-            </select>
+      <!-- Area Print Surat Laporan & Permohonan dari Dashboard -->
+      <section id="dashDocSection" class="card hidden">
+        <div class="section-head">
+          <h2 class="section-title">Cetak Surat Laporan &amp; Permohonan (Dashboard)</h2>
+          <div class="page-tabs no-print">
+            <button type="button" id="btnPrintDashDoc" class="btn-primary btn-sm">Cetak / PDF</button>
+            <button type="button" id="btnCopyDashDoc" class="btn-outline btn-sm">Salin Teks</button>
           </div>
         </div>
-        <div class="grid-3 grid-auto" style="margin-top: 10px; align-items: end;">
-          <div class="field">
-            <label for="dashDateFrom">Dari Tanggal</label>
-            <input id="dashDateFrom" type="date" />
-          </div>
-          <div class="field">
-            <label for="dashDateTo">Sampai Tanggal</label>
-            <input id="dashDateTo" type="date" />
-          </div>
-          <div>
-            <button type="button" id="btnResetFilter" class="btn-outline" style="width: 100%;">Reset Filter</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="dashStatus" class="status-banner alert-ok"></div>
-      <div id="dashList" style="margin-top: 14px;"></div>
+        <div id="dashDocSheet" class="surat-sheet"></div>
+      </section>
     </div>
   </section>
 
-  <!-- Modal PIN -->
-  <div id="pinModal" class="modal-backdrop no-print" role="dialog" aria-modal="true">
-    <div class="modal-box" style="max-width: 400px;">
-      <div class="section-head">
-        <h2 class="section-title">Akses Dashboard (PIN)</h2>
-        <button type="button" id="closePinModal" class="btn-outline btn-sm">Tutup</button>
-      </div>
-      <p style="font-size: 0.86rem; color: var(--muted); margin-top: 0;">
-        Masukkan PIN sesuai yang terdaftar pada sheet <strong>PIN</strong> di Google Spreadsheet.
-      </p>
-      <form id="pinForm">
-        <div class="field">
-          <label for="pinInput">Kode PIN</label>
-          <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN" required />
-        </div>
-        <div id="pinError" class="alert-box alert-danger hidden" style="margin-top: 10px;"></div>
-        <div style="margin-top: 14px;">
-          <button type="submit" class="btn-primary" style="width: 100%;">Masuk Dashboard</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Detail & Update Tindak Lanjut -->
-  <div id="detailModal" class="modal-backdrop no-print" role="dialog" aria-modal="true">
+  <!-- Modal Detail Record Dashboard -->
+  <div id="dashDetailModal" class="modal-backdrop no-print" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="section-head">
-        <h2 id="detailModalTitle" class="section-title">Detail Pengukuran Megger</h2>
-        <button type="button" id="closeDetailModal" class="btn-outline btn-sm">Tutup</button>
+        <h2 id="dashDetailTitle" class="section-title">Detail Laporan</h2>
+        <button type="button" id="closeDashDetail" class="btn-outline btn-sm">Tutup</button>
       </div>
-      <div id="detailModalBody"></div>
+      <div id="dashDetailBody"></div>
     </div>
   </div>
 
   <script>
-    const STORAGE_DRAFT_KEY = "ulp_gst_megger_v3_draft";
-    const STORAGE_META_KEY = "ulp_gst_megger_v3_meta";
-    const STORAGE_CHECKLIST_KEY = "ulp_gst_megger_v3_checklist";
+    // =========================================================================
+    // KONFIGURASI TERTANAM (Isi URL Web App /exec Anda di bawah ini)
+    // =========================================================================
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnJQCZXX8HxwYkMBlBKTA3ZOAisWftA641Om_DEvS0Jc_kzslLuYElhMFhriGteqeB/exec";
+
+    const STORAGE_INPUT_DRAFT = "ulp_gst_v4_input_draft";
+    const STORAGE_CHECKLIST = "ulp_gst_v4_checklist";
 
     const DEFAULT_CHECKLIST = [
       { id: "PB_R", category: "Primer - Body", label: "R - Body", unit: "GΩ", requirePhoto: true, order: 1 },
@@ -928,31 +935,93 @@
     ];
 
     let checklistItems = [...DEFAULT_CHECKLIST];
-    let meggerValues = {}; // { [itemId]: string }
-    let meggerItemPhotos = {}; // { [itemId]: [{ name, dataUrl }] }
-    let nameplatePhotos = []; // [{ name, dataUrl }]
-    let installedPhotos = []; // [{ name, dataUrl }]
+    let meggerValues = {};
+    let meggerItemPhotos = {};
+    let nameplatePhotos = [];
+    let tlInstalledPhotos = [];
 
-    let dashboardUnlocked = false;
-    let currentPinVerified = "";
-    let allRecords = [];
+    let reportOptions = []; // daftar ringkas untuk dropdown Tindak Lanjut
+    let loadedTlRecord = null;
+    let dashRecords = [];
+    let dashUnlocked = false;
+    let verifiedPin = "";
 
-    const formView = document.getElementById("formView");
-    const dashboardView = document.getElementById("dashboardView");
-    const formStickyBar = document.getElementById("formStickyBar");
-    const btnOpenDashboard = document.getElementById("btnOpenDashboard");
-    const btnBackToForm = document.getElementById("btnBackToForm");
-    const trafoForm = document.getElementById("trafoForm");
-    const formStatus = document.getElementById("formStatus");
-
-    function setDefaultDateTime() {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      const dd = String(now.getDate()).padStart(2, "0");
-      document.getElementById("tanggal").value = `${yyyy}-${mm}-${dd}`;
-      document.getElementById("jamPengukuran").value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    function getScriptUrl() {
+      const ov = document.getElementById("scriptUrlOverride").value.trim();
+      if (ov) return ov;
+      if (DEFAULT_SCRIPT_URL && !DEFAULT_SCRIPT_URL.includes("GANTI_DENGAN_URL_WEB_APP_ANDA")) {
+        return DEFAULT_SCRIPT_URL.trim();
+      }
+      return "";
     }
+
+    // Format ID: MEG-{KODEGARDU}-{KAPASITAS}{DDMMYYYY}
+    function sanitizeIdPart(str) {
+      return String(str || "").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
+    }
+
+    function formatDDMMYYYY(isoDate) {
+      if (!isoDate) return "";
+      const parts = isoDate.split("-");
+      if (parts.length !== 3) return sanitizeIdPart(isoDate);
+      return `${parts[2]}${parts[1]}${parts[0]}`;
+    }
+
+    function buildReportId(kodeGardu, kapasitasKva, isoDate) {
+      const g = sanitizeIdPart(kodeGardu) || "GARDU";
+      const k = sanitizeIdPart(kapasitasKva) || "0KVA";
+      const d = formatDDMMYYYY(isoDate) || "00000000";
+      return `MEG-${g}-${k}${d}`;
+    }
+
+    function refreshIdPreview() {
+      const id = buildReportId(
+        document.getElementById("kodeGardu").value,
+        document.getElementById("kapasitasKva").value,
+        document.getElementById("tanggal").value
+      );
+      document.getElementById("idLaporanPreview").value = id;
+      return id;
+    }
+
+    document.querySelectorAll(".id-trigger").forEach(el => {
+      el.addEventListener("input", () => {
+        refreshIdPreview();
+        saveInputDraft();
+      });
+    });
+
+    // Navigasi 3 Halaman
+    const pageInput = document.getElementById("pageInput");
+    const pageTindak = document.getElementById("pageTindak");
+    const pageDashboard = document.getElementById("pageDashboard");
+    const inputStickyBar = document.getElementById("inputStickyBar");
+
+    const tabInputBtn = document.getElementById("tabInputBtn");
+    const tabTindakBtn = document.getElementById("tabTindakBtn");
+    const tabDashBtn = document.getElementById("tabDashBtn");
+
+    function switchPage(pageName, preselectId = "") {
+      pageInput.classList.toggle("hidden", pageName !== "input");
+      pageTindak.classList.toggle("hidden", pageName !== "tindak");
+      pageDashboard.classList.toggle("hidden", pageName !== "dashboard");
+      inputStickyBar.classList.toggle("hidden", pageName !== "input");
+
+      tabInputBtn.classList.toggle("active-tab", pageName === "input");
+      tabTindakBtn.classList.toggle("active-tab", pageName === "tindak");
+      tabDashBtn.classList.toggle("active-tab", pageName === "dashboard");
+
+      if (pageName === "tindak") {
+        loadReportDropdown(preselectId);
+      } else if (pageName === "dashboard" && dashUnlocked) {
+        loadDashboardData();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    tabInputBtn.addEventListener("click", () => switchPage("input"));
+    tabTindakBtn.addEventListener("click", () => switchPage("tindak"));
+    tabDashBtn.addEventListener("click", () => switchPage("dashboard"));
 
     function showBanner(el, msg, type = "ok") {
       el.textContent = msg;
@@ -963,7 +1032,16 @@
       el.className = "status-banner";
     }
 
-    // Kompresi foto otomatis
+    function setDefaultDateTime() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      document.getElementById("tanggal").value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById("jamPengukuran").value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      refreshIdPreview();
+    }
+
     function compressImage(file, maxDim = 1024, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -994,7 +1072,7 @@
       });
     }
 
-    function renderSimplePhotoGrid(container, arr, onRemove) {
+    function renderPhotoGrid(container, arr, onRemove) {
       container.innerHTML = "";
       (arr || []).forEach((p, idx) => {
         const card = document.createElement("div");
@@ -1009,37 +1087,35 @@
       });
     }
 
-    // Foto Nameplate
     document.getElementById("nameplatePhotoInput").addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
       for (const f of files) {
         nameplatePhotos.push({ name: f.name, dataUrl: await compressImage(f) });
       }
-      renderSimplePhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, idx => {
+      const redraw = () => renderPhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, idx => {
         nameplatePhotos.splice(idx, 1);
-        renderSimplePhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, arguments.callee);
-        saveDraft();
+        redraw();
+        saveInputDraft();
       });
+      redraw();
       e.target.value = "";
-      saveDraft();
+      saveInputDraft();
     });
 
-    // Foto Trafo Setelah Dipasang
-    document.getElementById("installedPhotoInput").addEventListener("change", async (e) => {
+    document.getElementById("tlInstalledPhotoInput").addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
       for (const f of files) {
-        installedPhotos.push({ name: f.name, dataUrl: await compressImage(f) });
+        tlInstalledPhotos.push({ name: f.name, dataUrl: await compressImage(f) });
       }
-      renderSimplePhotoGrid(document.getElementById("installedPreviewGrid"), installedPhotos, idx => {
-        installedPhotos.splice(idx, 1);
-        renderSimplePhotoGrid(document.getElementById("installedPreviewGrid"), installedPhotos, arguments.callee);
-        saveDraft();
+      const redraw = () => renderPhotoGrid(document.getElementById("tlInstalledPreviewGrid"), tlInstalledPhotos, idx => {
+        tlInstalledPhotos.splice(idx, 1);
+        redraw();
       });
+      redraw();
       e.target.value = "";
-      saveDraft();
     });
 
-    // Render daftar ukur megger dinamis per kategori + tombol Ukur per item
+    // Render checklist dinamis per kategori + tombol Ukur per item
     function renderDynamicMeggerChecklist() {
       const container = document.getElementById("dynamicMeggerContainer");
       if (!checklistItems.length) {
@@ -1056,14 +1132,14 @@
 
       container.innerHTML = "";
       grouped.forEach((items, category) => {
-        const catBox = document.createElement("div");
-        catBox.className = "sub-group";
-        catBox.innerHTML = `<h3 class="sub-group-title">${esc(category)}</h3>`;
+        const box = document.createElement("div");
+        box.className = "sub-group";
+        box.innerHTML = `<h3 class="sub-group-title">${esc(category)}</h3>`;
 
         items.forEach(item => {
           const val = meggerValues[item.id] !== undefined ? meggerValues[item.id] : "";
           const pList = Array.isArray(meggerItemPhotos[item.id]) ? meggerItemPhotos[item.id] : [];
-          const reqBadge = item.requirePhoto ? "Wajib Foto" : "Opsional Foto";
+          const reqLabel = item.requirePhoto ? "Wajib Foto" : "Opsional Foto";
 
           const card = document.createElement("div");
           card.className = "megger-item-card";
@@ -1071,42 +1147,37 @@
             <div class="megger-item-head">
               <div>
                 <div class="megger-item-title">${esc(item.label)} (${esc(item.unit || "GΩ")})</div>
-                <div class="megger-item-meta">Kategori: ${esc(category)} • ${reqBadge} • Foto: <strong class="photo-count-lbl">${pList.length}</strong></div>
+                <div class="megger-item-meta">${esc(category)} • ${reqLabel} • Foto: <strong class="p-count">${pList.length}</strong></div>
               </div>
-              <button type="button" class="btn-accent btn-sm btn-ukur-item" data-item-id="${escapeAttr(item.id)}">
-                📷 Ukur ${esc(item.label)}
-              </button>
+              <button type="button" class="btn-accent btn-sm btn-ukur-item">📷 Ukur ${esc(item.label)}</button>
             </div>
             <div class="megger-item-controls">
-              <input type="file" accept="image/*" capture="environment" multiple class="hidden item-file-input" data-item-id="${escapeAttr(item.id)}" />
+              <input type="file" accept="image/*" capture="environment" multiple class="hidden item-file" />
               <div class="field">
                 <label>Nilai Hasil Ukur (${esc(item.unit || "GΩ")})</label>
-                <input type="number" step="any" class="megger-val-input" data-item-id="${escapeAttr(item.id)}" value="${escapeAttr(val)}" placeholder="Ketik nilai ${esc(item.unit || "GΩ")} setelah jepret foto..." />
+                <input type="number" step="any" class="item-val" value="${escapeAttr(val)}" placeholder="Ketik nilai ${esc(item.unit || "GΩ")} setelah foto..." />
               </div>
             </div>
-            <div class="photo-grid item-photo-grid" data-item-id="${escapeAttr(item.id)}"></div>
+            <div class="photo-grid item-grid"></div>
           `;
 
-          const fileInp = card.querySelector(".item-file-input");
-          const valInp = card.querySelector(".megger-val-input");
+          const fileInp = card.querySelector(".item-file");
+          const valInp = card.querySelector(".item-val");
           const btnUkur = card.querySelector(".btn-ukur-item");
-          const gridEl = card.querySelector(".item-photo-grid");
-          const countLbl = card.querySelector(".photo-count-lbl");
+          const gridEl = card.querySelector(".item-grid");
+          const countEl = card.querySelector(".p-count");
 
-          const refreshItemPhotos = () => {
+          const refreshPhotos = () => {
             const arr = meggerItemPhotos[item.id] || [];
-            countLbl.textContent = arr.length;
-            renderSimplePhotoGrid(gridEl, arr, idx => {
+            countEl.textContent = arr.length;
+            renderPhotoGrid(gridEl, arr, idx => {
               meggerItemPhotos[item.id].splice(idx, 1);
-              refreshItemPhotos();
-              saveDraft();
+              refreshPhotos();
+              saveInputDraft();
             });
           };
 
-          btnUkur.addEventListener("click", () => {
-            fileInp.click();
-          });
-
+          btnUkur.addEventListener("click", () => fileInp.click());
           fileInp.addEventListener("change", async (e) => {
             const files = Array.from(e.target.files || []);
             if (!files.length) return;
@@ -1115,56 +1186,49 @@
               meggerItemPhotos[item.id].push({ name: f.name, dataUrl: await compressImage(f) });
             }
             fileInp.value = "";
-            refreshItemPhotos();
-            saveDraft();
-            // Setelah dijepret/dipilih, langsung arahkan pengguna untuk mengetik nilai ukurnya
+            refreshPhotos();
+            saveInputDraft();
             valInp.focus();
           });
 
           valInp.addEventListener("input", () => {
             meggerValues[item.id] = valInp.value;
             runMeggerAssistant();
-            saveDraft();
+            saveInputDraft();
           });
 
-          refreshItemPhotos();
-          catBox.appendChild(card);
+          refreshPhotos();
+          box.appendChild(card);
         });
 
-        container.appendChild(catBox);
+        container.appendChild(box);
       });
 
       runMeggerAssistant();
     }
 
-    // Muat daftar pertanyaan dari sheet Daftar_Ukur_Megger via Apps Script
-    async function fetchChecklistFromSheet(showFeedback = false) {
-      const url = document.getElementById("scriptUrl").value.trim();
-      const infoEl = document.getElementById("checklistInfo");
+    async function fetchChecklist(showToast = false) {
+      const url = getScriptUrl();
       if (!url) {
-        if (showFeedback) showBanner(formStatus, "URL Apps Script kosong, menggunakan daftar ukur default.", "warn");
+        if (showToast) showBanner(document.getElementById("inputStatus"), "URL Apps Script belum diisi, memakai daftar ukur default.", "warn");
         return;
       }
-
       try {
-        if (showFeedback) showBanner(formStatus, "Mengambil daftar ukur dari sheet Daftar_Ukur_Megger...", "warn");
         const res = await fetch(`${url}?action=getChecklist`);
         const json = await res.json();
         if (json.ok && Array.isArray(json.items) && json.items.length > 0) {
           checklistItems = json.items;
-          localStorage.setItem(STORAGE_CHECKLIST_KEY, JSON.stringify(checklistItems));
-          infoEl.innerHTML = `Memakai <strong>${checklistItems.length}</strong> item ukur aktif dari sheet <strong>Daftar_Ukur_Megger</strong>.`;
+          localStorage.setItem(STORAGE_CHECKLIST, JSON.stringify(checklistItems));
           renderDynamicMeggerChecklist();
-          if (showFeedback) showBanner(formStatus, "Daftar ukur berhasil dimuat dari Spreadsheet.", "ok");
+          if (showToast) showBanner(document.getElementById("inputStatus"), "Daftar ukur dimuat dari sheet Daftar_Ukur_Megger.", "ok");
         }
       } catch (e) {
-        if (showFeedback) showBanner(formStatus, "Gagal memuat daftar ukur dari sheet, memakai daftar tersimpan/default.", "warn");
+        if (showToast) showBanner(document.getElementById("inputStatus"), "Gagal memuat daftar ukur dari sheet.", "warn");
       }
     }
 
-    document.getElementById("btnReloadChecklist").addEventListener("click", () => fetchChecklistFromSheet(true));
+    document.getElementById("btnReloadChecklist").addEventListener("click", () => fetchChecklist(true));
 
-    // Evaluasi awal nilai megger
     function runMeggerAssistant() {
       const low = [];
       checklistItems.forEach(item => {
@@ -1173,14 +1237,13 @@
           low.push(`${item.category} — ${item.label}: <strong>${num} ${escapeHtml(item.unit || "GΩ")}</strong>`);
         }
       });
-
       const box = document.getElementById("meggerAssistBox");
       if (low.length > 0) {
         box.className = "alert-box alert-danger";
         box.innerHTML = `<strong>Nilai Megger Rendah (&lt; 1 GΩ):</strong><br/>• ${low.join("<br/>• ")}`;
       } else {
         box.className = "alert-box alert-ok";
-        box.innerHTML = `<strong>Evaluasi Awal Megger:</strong> Belum ada nilai megger di bawah 1 GΩ pada input saat ini. Tetap tetapkan kesimpulan akhir sesuai hasil pengujian.`;
+        box.innerHTML = `<strong>Evaluasi Awal Megger:</strong> Belum ada nilai megger di bawah 1 GΩ pada input saat ini.`;
       }
     }
 
@@ -1192,136 +1255,43 @@
       const now = new Date();
       const jamDefault = jam || `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       div.innerHTML = `
-        <div class="field">
-          <label>Jam</label>
-          <input type="time" class="chrono-jam" value="${jamDefault}" />
-        </div>
-        <div class="field">
-          <label>Uraian Kronologis</label>
-          <input type="text" class="chrono-uraian" value="${escapeAttr(uraian)}" placeholder="Uraian pengukuran megger / kejadian..." />
-        </div>
-        <div>
-          <button type="button" class="btn-danger-soft btn-sm btn-rm-chrono" style="width: 100%;">Hapus</button>
-        </div>
+        <div class="field"><label>Jam</label><input type="time" class="c-jam" value="${jamDefault}" /></div>
+        <div class="field"><label>Uraian Kronologis</label><input type="text" class="c-uraian" value="${escapeAttr(uraian)}" placeholder="Uraian kejadian / pengukuran..." /></div>
+        <div><button type="button" class="btn-danger-soft btn-sm btn-rm-c" style="width: 100%;">Hapus</button></div>
       `;
-      div.querySelector(".btn-rm-chrono").addEventListener("click", () => {
-        if (chronoContainer.children.length <= 1) {
-          showBanner(formStatus, "Minimal harus ada 1 baris kronologis.", "warn");
-          return;
-        }
+      div.querySelector(".btn-rm-c").addEventListener("click", () => {
+        if (chronoContainer.children.length <= 1) return;
         div.remove();
-        saveDraft();
+        saveInputDraft();
       });
-      div.querySelectorAll("input").forEach(inp => inp.addEventListener("input", saveDraft));
+      div.querySelectorAll("input").forEach(i => i.addEventListener("input", saveInputDraft));
       chronoContainer.appendChild(div);
     }
 
     document.getElementById("addChronoBtn").addEventListener("click", () => {
       addChronoRow();
-      saveDraft();
+      saveInputDraft();
     });
 
-    function getChronologyList() {
+    function getChronology() {
       return Array.from(chronoContainer.querySelectorAll(".chrono-item"))
-        .map(row => ({
-          jam: row.querySelector(".chrono-jam").value || "",
-          uraian: row.querySelector(".chrono-uraian").value.trim()
-        }))
-        .filter(item => item.jam || item.uraian)
+        .map(r => ({ jam: r.querySelector(".c-jam").value || "", uraian: r.querySelector(".c-uraian").value.trim() }))
+        .filter(x => x.jam || x.uraian)
         .sort((a, b) => a.jam.localeCompare(b.jam));
     }
 
-    function setChronologyList(list) {
+    function setChronology(list) {
       chronoContainer.innerHTML = "";
       if (!list || !list.length) {
-        addChronoRow("08:30", "Persiapan alat megger dan pengambilan foto nameplate trafo.");
+        addChronoRow("08:30", "Persiapan alat megger & foto nameplate trafo.");
         return;
       }
       list.forEach(item => addChronoRow(item.jam, item.uraian));
     }
 
-    // Panel jenis tindak lanjut
-    const jenisTindakSelect = document.getElementById("jenisTindakLanjut");
-    function updateTindakPanels() {
-      const v = jenisTindakSelect.value;
-      document.getElementById("panelGantiBaru").classList.toggle("hidden", v !== "Ganti Trafo Baru");
-      document.getElementById("panelPerbaikan").classList.toggle("hidden", v !== "Perbaikan (Pengetatan Baut / Penambahan Minyak)");
-      document.getElementById("panelRelokasi").classList.toggle("hidden", v !== "Manajemen Relokasi Trafo Lain");
-    }
-    jenisTindakSelect.addEventListener("change", () => {
-      updateTindakPanels();
-      saveDraft();
-    });
-
-    // Hitung beban sebelumnya & status pembebanan (Underload < 30%, Normal 30-80%, Overload > 80%)
-    function classifyLoadStatus(pct) {
-      if (isNaN(pct)) return "";
-      if (pct < 30) return "Underload";
-      if (pct <= 80) return "Normal";
-      return "Overload";
-    }
-
-    function computePreviousLoad() {
-      const capInput = parseFloat(document.getElementById("bebanKapasitasRef").value);
-      const capTrafo = parseFloat(document.getElementById("kapasitasKva").value);
-      const cap = !isNaN(capInput) && capInput > 0 ? capInput : capTrafo;
-
-      const vRef = parseFloat(document.getElementById("bebanTeganganRef").value) || 400;
-      const ir = parseFloat(document.getElementById("bebanArusR").value);
-      const is = parseFloat(document.getElementById("bebanArusS").value);
-      const it = parseFloat(document.getElementById("bebanArusT").value);
-
-      const currents = [ir, is, it].filter(n => !isNaN(n));
-      const box = document.getElementById("loadStatusBox");
-
-      if (!currents.length) {
-        document.getElementById("bebanKvaHasil").value = "";
-        document.getElementById("bebanPersenHasil").value = "";
-        box.className = "alert-box alert-info";
-        box.innerHTML = "<strong>Status Pembebanan:</strong> Masukkan arus fasa (R/S/T) dan kapasitas kVA untuk menghitung % pembebanan (Underload &lt; 30%, Normal 30–80%, Overload &gt; 80%).";
-        return;
-      }
-
-      const avgI = currents.reduce((a, b) => a + b, 0) / currents.length;
-      const kva = (Math.sqrt(3) * vRef * avgI) / 1000;
-      document.getElementById("bebanKvaHasil").value = kva.toFixed(2);
-
-      if (!isNaN(cap) && cap > 0) {
-        const pct = (kva / cap) * 100;
-        document.getElementById("bebanPersenHasil").value = pct.toFixed(1);
-        const status = classifyLoadStatus(pct);
-        const statusSelect = document.getElementById("statusPembebanan");
-        if (!statusSelect.dataset.manualOverride) {
-          statusSelect.value = status;
-        }
-        const finalStatus = statusSelect.value || status;
-        const cls = finalStatus === "Overload" ? "alert-danger" : (finalStatus === "Underload" ? "alert-warn" : "alert-ok");
-        box.className = `alert-box ${cls}`;
-        box.innerHTML = `<strong>Status Pembebanan Sebelum Kontak: ${escapeHtml(finalStatus)}</strong> (${pct.toFixed(1)}% dari ${cap} kVA, daya terhitung ${kva.toFixed(2)} kVA).`;
-      } else {
-        document.getElementById("bebanPersenHasil").value = "";
-        box.className = "alert-box alert-warn";
-        box.innerHTML = `<strong>Daya Terhitung: ${kva.toFixed(2)} kVA.</strong> Isi Kapasitas (kVA) agar persentase beban (%) dan status Underload/Normal/Overload terhitung otomatis.`;
-      }
-    }
-
-    document.querySelectorAll(".load-input, #kapasitasKva").forEach(el => {
-      el.addEventListener("input", () => {
-        document.getElementById("statusPembebanan").dataset.manualOverride = "";
-        computePreviousLoad();
-        saveDraft();
-      });
-    });
-
-    document.getElementById("statusPembebanan").addEventListener("change", () => {
-      document.getElementById("statusPembebanan").dataset.manualOverride = "1";
-      computePreviousLoad();
-      saveDraft();
-    });
-
-    // Kumpulkan payload lengkap
-    function collectPayload() {
-      const val = id => document.getElementById(id).value.trim();
+    function collectInputPayload() {
+      const v = id => document.getElementById(id).value.trim();
+      const id = refreshIdPreview();
       const meggerResults = checklistItems.map(item => ({
         id: item.id,
         category: item.category,
@@ -1333,610 +1303,718 @@
       }));
 
       return {
-        id: document.getElementById("trafoForm").dataset.editId || ("MGR-" + Date.now()),
+        id,
         timestamp: new Date().toISOString(),
         unit: "ULP GUNUNGSITOLI",
-        tanggal: val("tanggal"),
-        jamPengukuran: val("jamPengukuran"),
-        kodeGardu: val("kodeGardu"),
-        lokasiDesa: val("lokasiDesa"),
-        penyulang: val("penyulang"),
-        petugas: val("petugas"),
-
-        merk: val("merk"),
-        nomorSerial: val("nomorSerial"),
-        kapasitasKva: val("kapasitasKva"),
-        tahunPembuatan: val("tahunPembuatan"),
+        tanggal: v("tanggal"),
+        jamPengukuran: v("jamPengukuran"),
+        kodeGardu: v("kodeGardu"),
+        lokasiDesa: v("lokasiDesa"),
+        penyulang: v("penyulang"),
+        petugas: v("petugas"),
+        merk: v("merk"),
+        nomorSerial: v("nomorSerial"),
+        kapasitasKva: v("kapasitasKva"),
+        tahunPembuatan: v("tahunPembuatan"),
         fotoNameplate: nameplatePhotos,
-
-        teganganUjiKv: val("teganganUjiKv"),
+        teganganUjiKv: v("teganganUjiKv"),
         meggerResults,
-
-        hasilDeteksi: val("hasilDeteksi"),
-        catatan: val("catatan"),
-
+        hasilDeteksi: v("hasilDeteksi"),
+        catatan: v("catatan"),
+        kronologis: getChronology(),
         tindakLanjut: {
-          status: val("statusTindakLanjut"),
-          jenis: val("jenisTindakLanjut"),
-          bebanSebelumnya: {
-            kapasitasRef: val("bebanKapasitasRef"),
-            teganganRef: val("bebanTeganganRef"),
-            keteranganWaktu: val("bebanTanggalRef"),
-            arusR: val("bebanArusR"),
-            arusS: val("bebanArusS"),
-            arusT: val("bebanArusT"),
-            arusN: val("bebanArusN"),
-            kva: val("bebanKvaHasil"),
-            persen: val("bebanPersenHasil"),
-            statusPembebanan: val("statusPembebanan")
-          },
-          baruMerk: val("baruMerk"),
-          baruSerial: val("baruSerial"),
-          baruKapasitas: val("baruKapasitas"),
-          baruTahun: val("baruTahun"),
-          baruKet: val("baruKet"),
-          pengetatanBaut: val("pengetatanBautKet"),
-          tambahMinyakLiter: val("tambahMinyakLiter"),
-          catatanPerbaikan: val("catatanPerbaikan"),
-          asalGarduRelokasi: val("asalGarduRelokasi"),
-          spekTrafoRelokasi: val("spekTrafoRelokasi"),
-          alasanManajemen: val("alasanManajemen"),
-          fotoSetelahPasang: installedPhotos
+          status: "Belum Ditindaklanjuti",
+          jenis: "",
+          bebanSebelumnya: {},
+          fotoSetelahPasang: []
         },
-
-        kronologis: getChronologyList(),
-
         ttd: {
-          pelaksana: val("ttdPelaksana") || val("petugas"),
-          pemeriksa: val("ttdPemeriksa"),
-          mengetahui: val("ttdMengetahui")
+          pelaksana: v("petugas")
         }
       };
     }
 
-    // Validasi setiap hasil ukur harus dilampirkan foto
-    function validateItemPhotos(payload) {
+    function validateMeggerPhotos(payload) {
       const missing = [];
       (payload.meggerResults || []).forEach(item => {
         const hasVal = item.value !== "";
-        const photoCount = (item.photos || []).length;
-        if ((hasVal || item.requirePhoto) && photoCount === 0) {
+        const count = (item.photos || []).length;
+        if ((hasVal || item.requirePhoto) && count === 0) {
           missing.push(`${item.category} — ${item.label}`);
         }
       });
       return missing;
     }
 
-    function saveDraft() {
-      const meta = {
-        scriptUrl: document.getElementById("scriptUrl").value.trim(),
-        ttdPelaksana: document.getElementById("ttdPelaksana").value.trim(),
-        ttdPemeriksa: document.getElementById("ttdPemeriksa").value.trim(),
-        ttdMengetahui: document.getElementById("ttdMengetahui").value.trim()
-      };
-      localStorage.setItem(STORAGE_META_KEY, JSON.stringify(meta));
+    function saveInputDraft() {
       try {
-        localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(collectPayload()));
+        localStorage.setItem(STORAGE_INPUT_DRAFT, JSON.stringify(collectInputPayload()));
       } catch (e) {}
     }
 
-    function loadSavedMetaAndDraft() {
-      const savedChecklist = localStorage.getItem(STORAGE_CHECKLIST_KEY);
-      if (savedChecklist) {
+    function loadInputDraft() {
+      const savedCl = localStorage.getItem(STORAGE_CHECKLIST);
+      if (savedCl) {
         try {
-          const parsed = JSON.parse(savedChecklist);
-          if (Array.isArray(parsed) && parsed.length) checklistItems = parsed;
+          const arr = JSON.parse(savedCl);
+          if (Array.isArray(arr) && arr.length) checklistItems = arr;
         } catch (e) {}
       }
 
-      const metaRaw = localStorage.getItem(STORAGE_META_KEY);
-      if (metaRaw) {
-        try {
-          const m = JSON.parse(metaRaw);
-          if (m.scriptUrl) document.getElementById("scriptUrl").value = m.scriptUrl;
-          if (m.ttdPelaksana) document.getElementById("ttdPelaksana").value = m.ttdPelaksana;
-          if (m.ttdPemeriksa) document.getElementById("ttdPemeriksa").value = m.ttdPemeriksa;
-          if (m.ttdMengetahui) document.getElementById("ttdMengetahui").value = m.ttdMengetahui;
-        } catch (e) {}
-      }
-
-      const draftRaw = localStorage.getItem(STORAGE_DRAFT_KEY);
-      if (!draftRaw) {
+      const raw = localStorage.getItem(STORAGE_INPUT_DRAFT);
+      if (!raw) {
         setDefaultDateTime();
-        setChronologyList([]);
+        setChronology([]);
         renderDynamicMeggerChecklist();
         return;
       }
 
       try {
-        populateForm(JSON.parse(draftRaw));
+        const d = JSON.parse(raw);
+        const setV = (id, val) => {
+          const el = document.getElementById(id);
+          if (el && val !== undefined && val !== null) el.value = val;
+        };
+        setV("tanggal", d.tanggal);
+        setV("jamPengukuran", d.jamPengukuran);
+        setV("kodeGardu", d.kodeGardu);
+        setV("lokasiDesa", d.lokasiDesa);
+        setV("penyulang", d.penyulang);
+        setV("petugas", d.petugas);
+        setV("merk", d.merk);
+        setV("nomorSerial", d.nomorSerial);
+        setV("kapasitasKva", d.kapasitasKva);
+        setV("tahunPembuatan", d.tahunPembuatan);
+        setV("teganganUjiKv", d.teganganUjiKv || "2.5");
+        setV("hasilDeteksi", d.hasilDeteksi || "Tidak kontak");
+        setV("catatan", d.catatan);
+
+        nameplatePhotos = Array.isArray(d.fotoNameplate) ? d.fotoNameplate : [];
+        const redrawNp = () => renderPhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, idx => {
+          nameplatePhotos.splice(idx, 1);
+          redrawNp();
+          saveInputDraft();
+        });
+        redrawNp();
+
+        meggerValues = {};
+        meggerItemPhotos = {};
+        (d.meggerResults || []).forEach(it => {
+          meggerValues[it.id] = it.value || "";
+          meggerItemPhotos[it.id] = Array.isArray(it.photos) ? it.photos : [];
+        });
+        renderDynamicMeggerChecklist();
+        setChronology(d.kronologis || []);
+        refreshIdPreview();
       } catch (e) {
         setDefaultDateTime();
-        setChronologyList([]);
+        setChronology([]);
         renderDynamicMeggerChecklist();
       }
     }
 
-    function populateForm(d) {
-      const setV = (id, v) => {
-        const el = document.getElementById(id);
-        if (el && v !== undefined && v !== null) el.value = v;
-      };
-      document.getElementById("trafoForm").dataset.editId = d.id || "";
-      setV("tanggal", d.tanggal);
-      setV("jamPengukuran", d.jamPengukuran);
-      setV("kodeGardu", d.kodeGardu);
-      setV("lokasiDesa", d.lokasiDesa);
-      setV("penyulang", d.penyulang);
-      setV("petugas", d.petugas);
+    document.getElementById("inputForm").addEventListener("input", saveInputDraft);
 
-      setV("merk", d.merk);
-      setV("nomorSerial", d.nomorSerial);
-      setV("kapasitasKva", d.kapasitasKva);
-      setV("tahunPembuatan", d.tahunPembuatan);
-      setV("teganganUjiKv", d.teganganUjiKv || "2.5");
-
-      nameplatePhotos = Array.isArray(d.fotoNameplate) ? d.fotoNameplate : [];
-      renderSimplePhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, idx => {
-        nameplatePhotos.splice(idx, 1);
-        renderSimplePhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, arguments.callee);
-        saveDraft();
-      });
-
-      meggerValues = {};
-      meggerItemPhotos = {};
-      (d.meggerResults || []).forEach(item => {
-        meggerValues[item.id] = item.value || "";
-        meggerItemPhotos[item.id] = Array.isArray(item.photos) ? item.photos : [];
-      });
-      renderDynamicMeggerChecklist();
-
-      setV("hasilDeteksi", d.hasilDeteksi || "Tidak kontak");
-      setV("catatan", d.catatan);
-
-      const tl = d.tindakLanjut || {};
-      setV("statusTindakLanjut", tl.status || "Belum Ditindaklanjuti");
-      setV("jenisTindakLanjut", tl.jenis || "");
-
-      const bs = tl.bebanSebelumnya || {};
-      setV("bebanKapasitasRef", bs.kapasitasRef);
-      setV("bebanTeganganRef", bs.teganganRef || "400");
-      setV("bebanTanggalRef", bs.keteranganWaktu);
-      setV("bebanArusR", bs.arusR); setV("bebanArusS", bs.arusS); setV("bebanArusT", bs.arusT); setV("bebanArusN", bs.arusN);
-      setV("bebanKvaHasil", bs.kva); setV("bebanPersenHasil", bs.persen);
-      if (bs.statusPembebanan) {
-        setV("statusPembebanan", bs.statusPembebanan);
-        document.getElementById("statusPembebanan").dataset.manualOverride = "1";
-      }
-
-      setV("baruMerk", tl.baruMerk); setV("baruSerial", tl.baruSerial); setV("baruKapasitas", tl.baruKapasitas);
-      setV("baruTahun", tl.baruTahun); setV("baruKet", tl.baruKet);
-      setV("pengetatanBautKet", tl.pengetatanBaut); setV("tambahMinyakLiter", tl.tambahMinyakLiter); setV("catatanPerbaikan", tl.catatanPerbaikan);
-      setV("asalGarduRelokasi", tl.asalGarduRelokasi); setV("spekTrafoRelokasi", tl.spekTrafoRelokasi); setV("alasanManajemen", tl.alasanManajemen);
-
-      installedPhotos = Array.isArray(tl.fotoSetelahPasang) ? tl.fotoSetelahPasang : [];
-      renderSimplePhotoGrid(document.getElementById("installedPreviewGrid"), installedPhotos, idx => {
-        installedPhotos.splice(idx, 1);
-        renderSimplePhotoGrid(document.getElementById("installedPreviewGrid"), installedPhotos, arguments.callee);
-        saveDraft();
-      });
-
-      updateTindakPanels();
-      setChronologyList(d.kronologis || []);
-
-      if (d.ttd) {
-        if (d.ttd.pelaksana) setV("ttdPelaksana", d.ttd.pelaksana);
-        if (d.ttd.pemeriksa) setV("ttdPemeriksa", d.ttd.pemeriksa);
-        if (d.ttd.mengetahui) setV("ttdMengetahui", d.ttd.mengetahui);
-      }
-      computePreviousLoad();
-    }
-
-    trafoForm.addEventListener("input", saveDraft);
-
-    document.getElementById("btnResetForm").addEventListener("click", () => {
-      if (!confirm("Reset seluruh isian form ke kosong/awal?")) return;
-      localStorage.removeItem(STORAGE_DRAFT_KEY);
-      trafoForm.reset();
-      trafoForm.dataset.editId = "";
-      document.getElementById("statusPembebanan").dataset.manualOverride = "";
+    document.getElementById("btnResetInputForm").addEventListener("click", () => {
+      if (!confirm("Reset form input untuk laporan pengukuran baru?")) return;
+      localStorage.removeItem(STORAGE_INPUT_DRAFT);
+      document.getElementById("inputForm").reset();
       meggerValues = {};
       meggerItemPhotos = {};
       nameplatePhotos = [];
-      installedPhotos = [];
-      renderSimplePhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, () => {});
-      renderSimplePhotoGrid(document.getElementById("installedPreviewGrid"), installedPhotos, () => {});
+      renderPhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, () => {});
       setDefaultDateTime();
-      setChronologyList([]);
+      setChronology([]);
       renderDynamicMeggerChecklist();
-      updateTindakPanels();
-      computePreviousLoad();
-      hideBanner(formStatus);
+      document.getElementById("shareSummaryCard").classList.add("hidden");
+      hideBanner(document.getElementById("inputStatus"));
     });
 
-    document.getElementById("toggleConfigBtn").addEventListener("click", () => {
-      document.getElementById("configBody").classList.toggle("hidden");
-    });
+    // Simpan & Bagikan Hasil Ukur (Petugas)
+    document.getElementById("btnSaveAndShare").addEventListener("click", async () => {
+      const statusEl = document.getElementById("inputStatus");
+      const payload = collectInputPayload();
 
-    // Kirim ke Google Spreadsheet
-    async function submitFormToSheet() {
-      const payload = collectPayload();
-      if (!payload.kodeGardu || !payload.lokasiDesa || !payload.penyulang || !payload.petugas) {
-        showBanner(formStatus, "Lengkapi dulu Tanggal, Jam, Kode Gardu, Lokasi (Desa), Penyulang, dan Petugas.", "warn");
+      if (!payload.tanggal || !payload.jamPengukuran || !payload.kodeGardu || !payload.lokasiDesa || !payload.penyulang || !payload.petugas) {
+        showBanner(statusEl, "Lengkapi Tanggal, Jam, Kode Gardu, Lokasi (Desa), Penyulang, dan Petugas.", "warn");
         return;
       }
 
-      const missingPhotos = validateItemPhotos(payload);
-      if (missingPhotos.length > 0) {
-        showBanner(
-          formStatus,
-          "Setiap hasil ukur harus melampirkan foto. Foto belum ada pada: " + missingPhotos.join(", "),
-          "danger"
-        );
+      const missing = validateMeggerPhotos(payload);
+      if (missing.length > 0) {
+        showBanner(statusEl, "Setiap hasil ukur harus melampirkan foto. Belum ada foto pada: " + missing.join(", "), "danger");
         return;
       }
 
-      const url = document.getElementById("scriptUrl").value.trim();
+      const url = getScriptUrl();
       if (!url) {
-        showBanner(formStatus, "URL Google Apps Script belum diisi. Data tersimpan di draft lokal & surat siap dibuat.", "warn");
-        renderLetter(payload);
+        showBanner(statusEl, "URL Web App Apps Script belum diisi/ditanamkan. Ringkasan tetap disiapkan.", "warn");
+      } else {
+        try {
+          showBanner(statusEl, `Menyimpan laporan ${payload.id} ke Spreadsheet...`, "warn");
+          await fetch(url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "saveMeasurement", payload })
+          });
+          showBanner(statusEl, `Laporan ${payload.id} berhasil dikirim ke Spreadsheet.`, "ok");
+        } catch (err) {
+          showBanner(statusEl, "Gagal mengirim ke Spreadsheet: " + err.message, "danger");
+          return;
+        }
+      }
+
+      const meggerLines = (payload.meggerResults || [])
+        .map(it => `- ${it.category} | ${it.label}: ${it.value || "-"} ${it.unit || "GΩ"} (${(it.photos || []).length} foto)`)
+        .join("\n");
+
+      const summary = [
+        `*LAPORAN PENGUKURAN MEGGER — ULP GUNUNGSITOLI*`,
+        `ID Laporan: *${payload.id}*`,
+        `Tanggal / Jam: ${payload.tanggal} ${payload.jamPengukuran}`,
+        `Kode Gardu: ${payload.kodeGardu} (${payload.lokasiDesa})`,
+        `Penyulang: ${payload.penyulang}`,
+        `Trafo: ${payload.merk || "-"} | SN: ${payload.nomorSerial || "-"} | ${payload.kapasitasKva || "-"} kVA`,
+        `Tegangan Uji: ${payload.teganganUjiKv || "-"} kV`,
+        `Hasil Deteksi: *${payload.hasilDeteksi}*`,
+        `Petugas: ${payload.petugas}`,
+        `Rincian Megger:\n${meggerLines}`,
+        `Catatan: ${payload.catatan || "-"}`
+      ].join("\n");
+
+      document.getElementById("shareSummaryText").textContent = summary;
+      const shareCard = document.getElementById("shareSummaryCard");
+      shareCard.classList.remove("hidden");
+      shareCard.dataset.lastId = payload.id;
+      shareCard.scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("btnCopyShare").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById("shareSummaryText").textContent);
+        showBanner(document.getElementById("inputStatus"), "Ringkasan laporan berhasil disalin ke clipboard.", "ok");
+      } catch (e) {
+        showBanner(document.getElementById("inputStatus"), "Gagal menyalin otomatis.", "warn");
+      }
+    });
+
+    document.getElementById("btnGoToTindakFromShare").addEventListener("click", () => {
+      const id = document.getElementById("shareSummaryCard").dataset.lastId || "";
+      switchPage("tindak", id);
+    });
+
+    // ==================== HALAMAN 2: TINDAK LANJUT (TEAM LEADER) ====================
+    const selectReportId = document.getElementById("selectReportId");
+    const tlLoadBanner = document.getElementById("tlLoadBanner");
+    const tindakForm = document.getElementById("tindakForm");
+
+    async function loadReportDropdown(preselectId = "") {
+      const url = getScriptUrl();
+      if (!url) {
+        showBanner(tlLoadBanner, "URL Web App Apps Script belum diisi/ditanamkan.", "warn");
+        return;
+      }
+      try {
+        showBanner(tlLoadBanner, "Mengambil daftar ID Laporan dari Spreadsheet...", "warn");
+        const res = await fetch(`${url}?action=listReportOptions`);
+        const json = await res.json();
+        if (!json.ok) {
+          showBanner(tlLoadBanner, json.message || "Gagal memuat daftar ID.", "danger");
+          return;
+        }
+        reportOptions = Array.isArray(json.options) ? json.options : [];
+        selectReportId.innerHTML = `<option value="">-- Pilih ID Laporan (${reportOptions.length} tersedia) --</option>` +
+          reportOptions.map(opt => {
+            const label = `${opt.id} • ${opt.kodeGardu || "-"} (${opt.lokasiDesa || "-"}) • ${opt.hasilDeteksi || "-"} • TL: ${opt.statusTindakLanjut || "Belum"}`;
+            return `<option value="${escapeAttr(opt.id)}">${esc(label)}</option>`;
+          }).join("");
+
+        hideBanner(tlLoadBanner);
+        if (preselectId) {
+          selectReportId.value = preselectId;
+          await loadSelectedReportDetail(preselectId);
+        }
+      } catch (err) {
+        showBanner(tlLoadBanner, "Error memuat daftar ID: " + err.message, "danger");
+      }
+    }
+
+    document.getElementById("btnRefreshIdList").addEventListener("click", () => {
+      loadReportDropdown(selectReportId.value);
+    });
+
+    selectReportId.addEventListener("change", () => {
+      if (selectReportId.value) {
+        loadSelectedReportDetail(selectReportId.value);
+      } else {
+        loadedTlRecord = null;
+        tindakForm.classList.add("hidden");
+        document.getElementById("selectedReportInfo").classList.add("hidden");
+      }
+    });
+
+    async function loadSelectedReportDetail(reportId) {
+      const url = getScriptUrl();
+      if (!url || !reportId) return;
+      try {
+        showBanner(tlLoadBanner, `Memuat data laporan ${reportId}...`, "warn");
+        const res = await fetch(`${url}?action=getReportById&id=${encodeURIComponent(reportId)}`);
+        const json = await res.json();
+        if (!json.ok || !json.record) {
+          showBanner(tlLoadBanner, json.message || "Data laporan tidak ditemukan.", "danger");
+          return;
+        }
+        hideBanner(tlLoadBanner);
+        bindRecordToTindakForm(json.record);
+      } catch (err) {
+        showBanner(tlLoadBanner, "Gagal memuat detail laporan: " + err.message, "danger");
+      }
+    }
+
+    function bindRecordToTindakForm(rec) {
+      loadedTlRecord = rec;
+      const infoEl = document.getElementById("selectedReportInfo");
+      infoEl.className = "alert-box alert-info";
+      infoEl.innerHTML = `
+        <strong>ID: ${esc(rec.id)}</strong> • Gardu: <strong>${esc(rec.kodeGardu || "-")}</strong> (${esc(rec.lokasiDesa || "-")}) • Penyulang: ${esc(rec.penyulang || "-")}<br/>
+        Tanggal/Jam: ${esc(rec.tanggal || "-")} ${esc(rec.jamPengukuran || "")} • Petugas: ${esc(rec.petugas || "-")} • Hasil Deteksi: <strong>${esc(rec.hasilDeteksi || "-")}</strong> • Kapasitas: <strong>${esc(rec.kapasitasKva || "-")} kVA</strong>
+      `;
+
+      tindakForm.classList.remove("hidden");
+
+      const tl = rec.tindakLanjut || {};
+      const bs = tl.bebanSebelumnya || {};
+
+      document.getElementById("tlCapRef").value = bs.kapasitasRef || rec.kapasitasKva || "";
+      document.getElementById("tlVoltRef").value = bs.teganganRef || "400";
+      document.getElementById("tlLoadKet").value = bs.keteranganWaktu || "";
+      document.getElementById("tlArusR").value = bs.arusR || "";
+      document.getElementById("tlArusS").value = bs.arusS || "";
+      document.getElementById("tlArusT").value = bs.arusT || "";
+      document.getElementById("tlArusN").value = bs.arusN || "";
+      computeTlLoad();
+
+      document.getElementById("tlStatus").value = tl.status || "Belum Ditindaklanjuti";
+      document.getElementById("tlJenis").value = tl.jenis || "";
+      updateTlPanels();
+
+      document.getElementById("tlBaruKodeGardu").value = tl.baruKodeGardu || rec.kodeGardu || "";
+      document.getElementById("tlBaruNoSurat").value = tl.baruNoSurat || "";
+      document.getElementById("tlBaruMerk").value = tl.baruMerk || "";
+      document.getElementById("tlBaruSerial").value = tl.baruSerial || "";
+      document.getElementById("tlBaruKapasitas").value = tl.baruKapasitas || rec.kapasitasKva || "";
+      document.getElementById("tlBaruTahun").value = tl.baruTahun || "";
+      document.getElementById("tlBaruCatatan").value = tl.baruCatatan || "";
+
+      document.getElementById("tlBautKet").value = tl.pengetatanBaut || "";
+      document.getElementById("tlMinyakLiter").value = tl.tambahMinyakLiter || "";
+      document.getElementById("tlCatatanPerbaikan").value = tl.catatanPerbaikan || "";
+
+      document.getElementById("tlAsalGardu").value = tl.asalGarduRelokasi || "";
+      document.getElementById("tlSpekRelokasi").value = tl.spekTrafoRelokasi || "";
+      document.getElementById("tlAlasanRelokasi").value = tl.alasanManajemen || "";
+
+      tlInstalledPhotos = Array.isArray(tl.fotoSetelahPasang) ? tl.fotoSetelahPasang : [];
+      const redrawTlPhotos = () => renderPhotoGrid(document.getElementById("tlInstalledPreviewGrid"), tlInstalledPhotos, idx => {
+        tlInstalledPhotos.splice(idx, 1);
+        redrawTlPhotos();
+      });
+      redrawTlPhotos();
+
+      document.getElementById("tlTtdPelaksana").value = rec.ttd?.pelaksana || rec.petugas || "";
+      document.getElementById("tlTtdTeamLeader").value = rec.ttd?.pemeriksa || "";
+      document.getElementById("tlTtdMengetahui").value = rec.ttd?.mengetahui || "";
+    }
+
+    document.getElementById("tlJenis").addEventListener("change", updateTlPanels);
+    function updateTlPanels() {
+      const v = document.getElementById("tlJenis").value;
+      document.getElementById("tlPanelGantiBaru").classList.toggle("hidden", v !== "Ganti Trafo Baru");
+      document.getElementById("tlPanelPerbaikan").classList.toggle("hidden", v !== "Perbaikan (Pengetatan Baut / Penambahan Minyak)");
+      document.getElementById("tlPanelRelokasi").classList.toggle("hidden", v !== "Manajemen Relokasi Trafo Lain");
+    }
+
+    // Status pembebanan otomatis (Underload < 30%, Normal 30-80%, Overload > 80%)
+    function classifyLoad(pct) {
+      if (isNaN(pct)) return "";
+      if (pct < 30) return "Underload";
+      if (pct <= 80) return "Normal";
+      return "Overload";
+    }
+
+    function computeTlLoad() {
+      const cap = parseFloat(document.getElementById("tlCapRef").value);
+      const volt = parseFloat(document.getElementById("tlVoltRef").value) || 400;
+      const ir = parseFloat(document.getElementById("tlArusR").value);
+      const is = parseFloat(document.getElementById("tlArusS").value);
+      const it = parseFloat(document.getElementById("tlArusT").value);
+      const currents = [ir, is, it].filter(n => !isNaN(n));
+
+      const kvaEl = document.getElementById("tlBebanKva");
+      const pctEl = document.getElementById("tlBebanPersen");
+      const stEl = document.getElementById("tlStatusPembebanan");
+      const box = document.getElementById("tlLoadBadgeBox");
+
+      if (!currents.length) {
+        kvaEl.value = "";
+        pctEl.value = "";
+        stEl.value = "";
+        box.className = "alert-box alert-info";
+        box.innerHTML = "<strong>Aturan Pembebanan:</strong> &lt; 30% = Underload • 30% – 80% = Normal • &gt; 80% = Overload.";
+        return;
+      }
+
+      const avgI = currents.reduce((a, b) => a + b, 0) / currents.length;
+      const kva = (Math.sqrt(3) * volt * avgI) / 1000;
+      kvaEl.value = kva.toFixed(2);
+
+      if (!isNaN(cap) && cap > 0) {
+        const pct = (kva / cap) * 100;
+        const st = classifyLoad(pct);
+        pctEl.value = pct.toFixed(1);
+        stEl.value = st;
+        const cls = st === "Overload" ? "alert-danger" : (st === "Underload" ? "alert-warn" : "alert-ok");
+        box.className = `alert-box ${cls}`;
+        box.innerHTML = `<strong>Status Pembebanan: ${escapeHtml(st)}</strong> (${pct.toFixed(1)}% dari ${cap} kVA • Daya terhitung ${kva.toFixed(2)} kVA).`;
+      } else {
+        pctEl.value = "";
+        stEl.value = "";
+        box.className = "alert-box alert-warn";
+        box.innerHTML = `<strong>Daya Terhitung: ${kva.toFixed(2)} kVA.</strong> Isi Kapasitas Trafo Acuan (kVA) untuk menghitung % dan status pembebanan.`;
+      }
+    }
+
+    document.querySelectorAll(".tl-load-calc").forEach(el => el.addEventListener("input", computeTlLoad));
+
+    function buildUpdatedRecordFromTl() {
+      if (!loadedTlRecord) return null;
+      const v = id => document.getElementById(id).value.trim();
+      return {
+        ...loadedTlRecord,
+        tindakLanjut: {
+          status: v("tlStatus"),
+          jenis: v("tlJenis"),
+          updatedAt: new Date().toISOString(),
+          bebanSebelumnya: {
+            kapasitasRef: v("tlCapRef"),
+            teganganRef: v("tlVoltRef"),
+            keteranganWaktu: v("tlLoadKet"),
+            arusR: v("tlArusR"),
+            arusS: v("tlArusS"),
+            arusT: v("tlArusT"),
+            arusN: v("tlArusN"),
+            kva: v("tlBebanKva"),
+            persen: v("tlBebanPersen"),
+            statusPembebanan: v("tlStatusPembebanan")
+          },
+          baruKodeGardu: v("tlBaruKodeGardu"),
+          baruNoSurat: v("tlBaruNoSurat"),
+          baruMerk: v("tlBaruMerk"),
+          baruSerial: v("tlBaruSerial"),
+          baruKapasitas: v("tlBaruKapasitas"),
+          baruTahun: v("tlBaruTahun"),
+          baruCatatan: v("tlBaruCatatan"),
+          pengetatanBaut: v("tlBautKet"),
+          tambahMinyakLiter: v("tlMinyakLiter"),
+          catatanPerbaikan: v("tlCatatanPerbaikan"),
+          asalGarduRelokasi: v("tlAsalGardu"),
+          spekTrafoRelokasi: v("tlSpekRelokasi"),
+          alasanManajemen: v("tlAlasanRelokasi"),
+          fotoSetelahPasang: tlInstalledPhotos
+        },
+        ttd: {
+          pelaksana: v("tlTtdPelaksana") || loadedTlRecord.petugas || "",
+          pemeriksa: v("tlTtdTeamLeader"),
+          mengetahui: v("tlTtdMengetahui")
+        }
+      };
+    }
+
+    tindakForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const banner = document.getElementById("tlSaveBanner");
+      const updated = buildUpdatedRecordFromTl();
+      if (!updated) return;
+
+      const url = getScriptUrl();
+      if (!url) {
+        showBanner(banner, "URL Web App Apps Script belum diisi.", "warn");
         return;
       }
 
       try {
-        showBanner(formStatus, "Mengirim data pengukuran & foto ke Google Spreadsheet...", "warn");
+        showBanner(banner, `Menyimpan tindak lanjut untuk ${updated.id}...`, "warn");
         await fetch(url, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "saveMeasurement", payload })
+          body: JSON.stringify({
+            action: "updateFollowUp",
+            id: updated.id,
+            tindakLanjut: updated.tindakLanjut,
+            ttd: updated.ttd
+          })
         });
-        showBanner(formStatus, `Data gardu ${payload.kodeGardu} berhasil dikirim ke Spreadsheet.`, "ok");
-        renderLetter(payload);
+        loadedTlRecord = updated;
+        showBanner(banner, `Tindak lanjut ${updated.id} berhasil disimpan ke Spreadsheet.`, "ok");
       } catch (err) {
-        showBanner(formStatus, "Gagal mengirim ke Spreadsheet: " + err.message, "danger");
+        showBanner(banner, "Gagal menyimpan tindak lanjut: " + err.message, "danger");
       }
-    }
-
-    document.getElementById("stickySubmitBtn").addEventListener("click", submitFormToSheet);
-    trafoForm.addEventListener("submit", e => {
-      e.preventDefault();
-      submitFormToSheet();
     });
 
-    // Render Surat / Laporan lengkap dengan semua lampiran foto
-    function renderLetter(d) {
-      const chronoHtml = (d.kronologis || []).length
-        ? d.kronologis.map((k, i) => `<tr><td>${i + 1}</td><td><strong>${esc(k.jam)}</strong></td><td>${esc(k.uraian)}</td></tr>`).join("")
-        : `<tr><td colspan="3" style="color: var(--muted);">Tidak ada kronologis dicatat.</td></tr>`;
-
-      const meggerRowsHtml = (d.meggerResults || []).map((item, i) => {
-        const pCount = (item.photos || []).length;
-        return `
-          <tr>
-            <td>${i + 1}</td>
-            <td>${esc(item.category)}</td>
-            <td><strong>${esc(item.label)}</strong></td>
-            <td><strong>${esc(item.value || "-")}</strong> ${esc(item.unit || "GΩ")}</td>
-            <td>${pCount} foto</td>
-          </tr>
-        `;
-      }).join("");
-
-      const nameplateCardsHtml = (d.fotoNameplate || []).length
-        ? `<div class="lampiran-grid">${d.fotoNameplate.map(p => `
-            <div class="lampiran-card">
-              <img src="${p.dataUrl}" alt="${esc(p.name)}" />
-              <div><strong>Nameplate Trafo</strong></div>
-              <div>${esc(p.name)}</div>
-            </div>
-          `).join("")}</div>`
-        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto nameplate dilampirkan.</p>`;
-
-      const itemPhotoCards = [];
-      (d.meggerResults || []).forEach(item => {
-        (item.photos || []).forEach(p => {
-          itemPhotoCards.push(`
-            <div class="lampiran-card">
-              <img src="${p.dataUrl}" alt="${esc(item.label)}" />
-              <div><strong>${esc(item.category)} — ${esc(item.label)}</strong></div>
-              <div>Nilai: <strong>${esc(item.value || "-")} ${esc(item.unit || "GΩ")}</strong></div>
-            </div>
-          `);
-        });
-      });
-      const meggerPhotosHtml = itemPhotoCards.length
-        ? `<div class="lampiran-grid">${itemPhotoCards.join("")}</div>`
-        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto pengukuran megger dilampirkan.</p>`;
-
-      const installedList = d.tindakLanjut?.fotoSetelahPasang || [];
-      const installedCardsHtml = installedList.length
-        ? `<div class="lampiran-grid">${installedList.map(p => `
-            <div class="lampiran-card">
-              <img src="${p.dataUrl}" alt="${esc(p.name)}" />
-              <div><strong>Trafo Setelah Dipasang</strong></div>
-              <div>${esc(p.name)}</div>
-            </div>
-          `).join("")}</div>`
-        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto trafo setelah dipasang dilampirkan.</p>`;
-
-      const tl = d.tindakLanjut || {};
+    // Buat Surat Hasil Ukur & Permohonan (di Halaman Tindak Lanjut & Dashboard)
+    function generateLetterHtml(rec) {
+      const tl = rec.tindakLanjut || {};
       const bs = tl.bebanSebelumnya || {};
-      const loadSummary = (bs.arusR || bs.arusS || bs.arusT || bs.persen || bs.statusPembebanan)
-        ? `R=${esc(bs.arusR || "-")} A, S=${esc(bs.arusS || "-")} A, T=${esc(bs.arusT || "-")} A, N=${esc(bs.arusN || "-")} A | Daya=${esc(bs.kva || "-")} kVA | Beban=${esc(bs.persen || "-")} % | Status: <strong>${esc(bs.statusPembebanan || "-")}</strong>${bs.keteranganWaktu ? ` (${esc(bs.keteranganWaktu)})` : ""}`
+
+      let docTitle = "LAPORAN HASIL PENGUKURAN MEGGER & TINDAK LANJUT TRAFO";
+      if (tl.jenis === "Ganti Trafo Baru") {
+        docTitle = "SURAT PERMOHONAN PENGGANTIAN TRAFO BARU & HASIL UKUR MEGGER";
+      } else if (tl.jenis === "Manajemen Relokasi Trafo Lain") {
+        docTitle = "SURAT PERMOHONAN MANAJEMEN / RELOKASI TRAFO & HASIL UKUR MEGGER";
+      }
+
+      const meggerRows = (rec.meggerResults || []).map((it, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${esc(it.category)}</td>
+          <td><strong>${esc(it.label)}</strong></td>
+          <td><strong>${esc(it.value || "-")}</strong> ${esc(it.unit || "GΩ")}</td>
+          <td>${(it.photos || []).length} foto</td>
+        </tr>
+      `).join("");
+
+      const chronoRows = (rec.kronologis || []).length
+        ? rec.kronologis.map((k, i) => `<tr><td>${i + 1}</td><td><strong>${esc(k.jam)}</strong></td><td>${esc(k.uraian)}</td></tr>`).join("")
+        : `<tr><td colspan="3" style="color: var(--muted);">Tidak ada kronologis.</td></tr>`;
+
+      const loadSummary = (bs.persen || bs.statusPembebanan || bs.arusR || bs.arusS || bs.arusT)
+        ? `Arus R/S/T/N: ${esc(bs.arusR || "-")} A / ${esc(bs.arusS || "-")} A / ${esc(bs.arusT || "-")} A / ${esc(bs.arusN || "-")} A • Daya: ${esc(bs.kva || "-")} kVA • Pembebanan: <strong>${esc(bs.persen || "-")} %</strong> • Status: <strong>${esc(bs.statusPembebanan || "-")}</strong>${bs.keteranganWaktu ? ` (${esc(bs.keteranganWaktu)})` : ""}`
         : "Belum dicatat";
 
-      let tlItems = `
+      let tlDetailHtml = `
         <li><strong>Status Tindak Lanjut:</strong> ${esc(tl.status || "-")}</li>
         <li><strong>Jenis Penanganan:</strong> ${esc(tl.jenis || "-")}</li>
         <li><strong>Beban Sebelumnya &amp; Status Pembebanan:</strong> ${loadSummary}</li>
       `;
+
       if (tl.jenis === "Ganti Trafo Baru") {
-        tlItems += `<li><strong>Trafo Baru:</strong> Merk ${esc(tl.baruMerk || "-")}, No. Seri ${esc(tl.baruSerial || "-")}, Kapasitas ${esc(tl.baruKapasitas || "-")} kVA, Tahun ${esc(tl.baruTahun || "-")} (${esc(tl.baruKet || "-")})</li>`;
+        tlDetailHtml += `
+          <li><strong>No. Surat / BA:</strong> ${esc(tl.baruNoSurat || "-")} • <strong>Kode Gardu Pemasangan:</strong> ${esc(tl.baruKodeGardu || rec.kodeGardu || "-")}</li>
+          <li><strong>Trafo Baru Dimohonkan:</strong> Merk <strong>${esc(tl.baruMerk || "-")}</strong>, No. Seri <strong>${esc(tl.baruSerial || "-")}</strong>, Kapasitas <strong>${esc(tl.baruKapasitas || "-")} kVA</strong>, Tahun ${esc(tl.baruTahun || "-")}</li>
+          <li><strong>Uraian Permohonan:</strong> ${esc(tl.baruCatatan || "-")}</li>
+        `;
       } else if (tl.jenis === "Perbaikan (Pengetatan Baut / Penambahan Minyak)") {
-        tlItems += `<li><strong>Perbaikan:</strong> Baut: ${esc(tl.pengetatanBaut || "-")} | Minyak: ${esc(tl.tambahMinyakLiter || "0")} L (${esc(tl.catatanPerbaikan || "-")})</li>`;
+        tlDetailHtml += `
+          <li><strong>Pengetatan Baut:</strong> ${esc(tl.pengetatanBaut || "-")} • <strong>Penambahan Minyak:</strong> ${esc(tl.tambahMinyakLiter || "0")} Liter</li>
+          <li><strong>Catatan Perbaikan:</strong> ${esc(tl.catatanPerbaikan || "-")}</li>
+        `;
       } else if (tl.jenis === "Manajemen Relokasi Trafo Lain") {
-        tlItems += `<li><strong>Manajemen Relokasi:</strong> Asal: ${esc(tl.asalGarduRelokasi || "-")} | Spek: ${esc(tl.spekTrafoRelokasi || "-")} (${esc(tl.alasanManajemen || "-")})</li>`;
+        tlDetailHtml += `
+          <li><strong>Asal Gardu / Unit Relokasi:</strong> ${esc(tl.asalGarduRelokasi || "-")} • <strong>Spek Unit:</strong> ${esc(tl.spekTrafoRelokasi || "-")}</li>
+          <li><strong>Catatan Manajemen Trafo:</strong> ${esc(tl.alasanManajemen || "-")}</li>
+        `;
       }
 
-      document.getElementById("letterSheet").innerHTML = `
+      const npCards = (rec.fotoNameplate || []).length
+        ? `<div class="lampiran-grid">${rec.fotoNameplate.map(p => `<div class="lampiran-card"><img src="${p.dataUrl}" alt="${esc(p.name)}" /><div><strong>Nameplate</strong></div><div>${esc(p.name)}</div></div>`).join("")}</div>`
+        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto nameplate.</p>`;
+
+      const itemCards = [];
+      (rec.meggerResults || []).forEach(it => {
+        (it.photos || []).forEach(p => {
+          itemCards.push(`<div class="lampiran-card"><img src="${p.dataUrl}" alt="${esc(it.label)}" /><div><strong>${esc(it.category)} — ${esc(it.label)}</strong></div><div>Nilai: <strong>${esc(it.value || "-")} ${esc(it.unit || "GΩ")}</strong></div></div>`);
+        });
+      });
+      const meggerPhotoBlock = itemCards.length
+        ? `<div class="lampiran-grid">${itemCards.join("")}</div>`
+        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto item megger.</p>`;
+
+      const instList = tl.fotoSetelahPasang || [];
+      const instBlock = instList.length
+        ? `<div class="lampiran-grid">${instList.map(p => `<div class="lampiran-card"><img src="${p.dataUrl}" alt="${esc(p.name)}" /><div><strong>Setelah Dipasang</strong></div><div>${esc(p.name)}</div></div>`).join("")}</div>`
+        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto setelah dipasang.</p>`;
+
+      return `
         <div class="surat-kop">
-          <h3>ULP GUNUNGSITOLI</h3>
-          <p>Laporan Pengukuran Megger Trafo Distribusi, Lampiran Foto &amp; Tindak Lanjut</p>
+          <h3>PT PLN (PERSERO) UID SUMATERA UTARA — ULP GUNUNGSITOLI</h3>
+          <p>${esc(docTitle)}</p>
         </div>
 
         <table class="ukur-table">
-          <tr>
-            <th>Tanggal</th><td>${esc(d.tanggal || "-")}</td>
-            <th>Jam Pengukuran</th><td>${esc(d.jamPengukuran || "-")}</td>
-          </tr>
-          <tr>
-            <th>Kode Gardu</th><td><strong>${esc(d.kodeGardu || "-")}</strong></td>
-            <th>Lokasi Trafo (Desa)</th><td>${esc(d.lokasiDesa || "-")}</td>
-          </tr>
-          <tr>
-            <th>Penyulang</th><td>${esc(d.penyulang || "-")}</td>
-            <th>Petugas</th><td>${esc(d.petugas || "-")}</td>
-          </tr>
-          <tr>
-            <th>Merk / No. Serial</th><td>${esc(d.merk || "-")} / ${esc(d.nomorSerial || "-")}</td>
-            <th>Kapasitas / Tahun</th><td>${esc(d.kapasitasKva || "-")} kVA / ${esc(d.tahunPembuatan || "-")}</td>
-          </tr>
-          <tr>
-            <th>Tegangan Uji</th><td>${esc(d.teganganUjiKv || "-")} kV</td>
-            <th>Hasil Deteksi</th><td><strong>${esc(d.hasilDeteksi || "-")}</strong></td>
-          </tr>
-          <tr>
-            <th>Catatan</th><td colspan="3">${esc(d.catatan || "-")}</td>
-          </tr>
+          <tr><th>ID Laporan</th><td><strong>${esc(rec.id || "-")}</strong></td><th>Tanggal / Jam</th><td>${esc(rec.tanggal || "-")} / ${esc(rec.jamPengukuran || "-")}</td></tr>
+          <tr><th>Kode Gardu</th><td><strong>${esc(rec.kodeGardu || "-")}</strong></td><th>Lokasi Trafo (Desa)</th><td>${esc(rec.lokasiDesa || "-")}</td></tr>
+          <tr><th>Penyulang</th><td>${esc(rec.penyulang || "-")}</td><th>Petugas Ukur</th><td>${esc(rec.petugas || "-")}</td></tr>
+          <tr><th>Merk / No. Serial</th><td>${esc(rec.merk || "-")} / ${esc(rec.nomorSerial || "-")}</td><th>Kapasitas / Tahun</th><td>${esc(rec.kapasitasKva || "-")} kVA / ${esc(rec.tahunPembuatan || "-")}</td></tr>
+          <tr><th>Tegangan Uji</th><td>${esc(rec.teganganUjiKv || "-")} kV</td><th>Hasil Deteksi</th><td><strong>${esc(rec.hasilDeteksi || "-")}</strong></td></tr>
+          <tr><th>Catatan Ukur</th><td colspan="3">${esc(rec.catatan || "-")}</td></tr>
         </table>
 
-        <strong>Hasil Pengukuran Megger</strong>
+        <strong>Rincian Hasil Pengukuran Megger</strong>
         <table class="ukur-table">
-          <thead>
-            <tr>
-              <th style="width:38px;">No</th>
-              <th>Kategori</th>
-              <th>Item Ukur</th>
-              <th>Hasil Ukur</th>
-              <th>Bukti Foto</th>
-            </tr>
-          </thead>
-          <tbody>${meggerRowsHtml}</tbody>
+          <thead><tr><th style="width:36px;">No</th><th>Kategori</th><th>Titik Ukur</th><th>Hasil Ukur</th><th>Foto</th></tr></thead>
+          <tbody>${meggerRows}</tbody>
         </table>
 
-        <strong>Tindak Lanjut &amp; Beban Sebelum Kontak</strong>
-        <ul style="margin: 6px 0 14px; padding-left: 18px;">${tlItems}</ul>
+        <strong>Tindak Lanjut &amp; Evaluasi Beban Sebelum Kontak</strong>
+        <ul style="margin: 6px 0 14px; padding-left: 18px;">${tlDetailHtml}</ul>
 
         <strong>Kronologis Berdasarkan Jam</strong>
         <table class="ukur-table">
-          <thead><tr><th style="width:40px;">No</th><th style="width:85px;">Jam</th><th>Uraian</th></tr></thead>
-          <tbody>${chronoHtml}</tbody>
+          <thead><tr><th style="width:36px;">No</th><th style="width:80px;">Jam</th><th>Uraian</th></tr></thead>
+          <tbody>${chronoRows}</tbody>
         </table>
 
-        <strong>Lampiran 1: Foto Nameplate Trafo</strong>
-        ${nameplateCardsHtml}
+        <strong>Lampiran Foto Nameplate Trafo</strong>
+        ${npCards}
 
-        <strong>Lampiran 2: Foto Tiap Item Pengukuran Megger</strong>
-        ${meggerPhotosHtml}
+        <strong>Lampiran Foto Tiap Item Pengukuran Megger</strong>
+        ${meggerPhotoBlock}
 
-        <strong>Lampiran 3: Foto Trafo Setelah Dipasang</strong>
-        ${installedCardsHtml}
+        <strong>Lampiran Foto Trafo Setelah Dipasang</strong>
+        ${instBlock}
 
         <div class="ttd-grid">
-          <div>
-            <div>Pelaksana / Petugas</div>
-            <div style="height:56px;"></div>
-            <div><strong><u>${esc(d.ttd?.pelaksana || d.petugas || "( .................... )")}</u></strong></div>
-          </div>
-          <div>
-            <div>Diperiksa Oleh</div>
-            <div style="height:56px;"></div>
-            <div><strong><u>${esc(d.ttd?.pemeriksa || "( .................... )")}</u></strong></div>
-          </div>
-          <div>
-            <div>Mengetahui</div>
-            <div style="height:56px;"></div>
-            <div><strong><u>${esc(d.ttd?.mengetahui || "( .................... )")}</u></strong></div>
-          </div>
+          <div><div>Pelaksana / Petugas</div><div style="height:54px;"></div><div><strong><u>${esc(rec.ttd?.pelaksana || rec.petugas || "( .................... )")}</u></strong></div></div>
+          <div><div>Team Leader / Diperiksa</div><div style="height:54px;"></div><div><strong><u>${esc(rec.ttd?.pemeriksa || "( .................... )")}</u></strong></div></div>
+          <div><div>Mengetahui</div><div style="height:54px;"></div><div><strong><u>${esc(rec.ttd?.mengetahui || "( .................... )")}</u></strong></div></div>
         </div>
       `;
-
-      const card = document.getElementById("letterCard");
-      card.classList.remove("hidden");
-      card.scrollIntoView({ behavior: "smooth" });
     }
 
-    function openLetterFromForm() {
-      const payload = collectPayload();
-      if (!payload.kodeGardu) {
-        showBanner(formStatus, "Isi minimal Kode Gardu untuk membuat surat/laporan.", "warn");
-        return;
-      }
-      renderLetter(payload);
-    }
+    document.getElementById("btnBuildDocFromTl").addEventListener("click", () => {
+      const updated = buildUpdatedRecordFromTl();
+      if (!updated) return;
+      const sheet = document.getElementById("tlDocSheet");
+      const sec = document.getElementById("tlDocSection");
+      sheet.innerHTML = generateLetterHtml(updated);
+      sec.classList.remove("hidden");
+      sec.scrollIntoView({ behavior: "smooth" });
+    });
 
-    document.getElementById("btnBuildLetter").addEventListener("click", openLetterFromForm);
-    document.getElementById("stickyLetterBtn").addEventListener("click", openLetterFromForm);
-    document.getElementById("btnPrintDoc").addEventListener("click", () => window.print());
-    document.getElementById("btnCopyDoc").addEventListener("click", async () => {
+    document.getElementById("btnPrintTlDoc").addEventListener("click", () => window.print());
+    document.getElementById("btnCopyTlDoc").addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(document.getElementById("letterSheet").innerText);
-        showBanner(formStatus, "Teks dokumen berhasil disalin.", "ok");
-      } catch (e) {
-        showBanner(formStatus, "Gagal menyalin otomatis.", "warn");
-      }
+        await navigator.clipboard.writeText(document.getElementById("tlDocSheet").innerText);
+        showBanner(document.getElementById("tlSaveBanner"), "Teks surat/laporan berhasil disalin.", "ok");
+      } catch (e) {}
     });
 
-    // ==================== DASHBOARD PIN ====================
-    const pinModal = document.getElementById("pinModal");
-    const pinForm = document.getElementById("pinForm");
-    const pinError = document.getElementById("pinError");
-
-    btnOpenDashboard.addEventListener("click", () => {
-      if (dashboardUnlocked) {
-        showDashboardView();
-      } else {
-        pinError.classList.add("hidden");
-        document.getElementById("pinInput").value = "";
-        pinModal.classList.add("open");
-        setTimeout(() => document.getElementById("pinInput").focus(), 100);
-      }
-    });
-
-    document.getElementById("closePinModal").addEventListener("click", () => pinModal.classList.remove("open"));
-    btnBackToForm.addEventListener("click", showFormView);
-    document.getElementById("btnLockDash").addEventListener("click", () => {
-      dashboardUnlocked = false;
-      currentPinVerified = "";
-      showFormView();
-    });
-
-    function showFormView() {
-      formView.classList.remove("hidden");
-      formStickyBar.classList.remove("hidden");
-      dashboardView.classList.add("hidden");
-      btnBackToForm.classList.add("hidden");
-      btnOpenDashboard.classList.remove("hidden");
-    }
-
-    function showDashboardView() {
-      formView.classList.add("hidden");
-      formStickyBar.classList.add("hidden");
-      dashboardView.classList.remove("hidden");
-      btnBackToForm.classList.remove("hidden");
-      btnOpenDashboard.classList.add("hidden");
-      fetchDashboardRecords();
-    }
-
-    pinForm.addEventListener("submit", async (e) => {
+    // ==================== HALAMAN 3: DASHBOARD PIN ====================
+    document.getElementById("dashPinForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const pinVal = document.getElementById("pinInput").value.trim();
-      const url = document.getElementById("scriptUrl").value.trim();
+      const pinVal = document.getElementById("dashPinInput").value.trim();
+      const errBox = document.getElementById("dashPinError");
+      const url = getScriptUrl();
       if (!url) {
-        pinError.textContent = "URL Google Apps Script belum diisi di bagian atas Form.";
-        pinError.classList.remove("hidden");
+        errBox.textContent = "URL Web App Apps Script belum diisi/ditanamkan.";
+        errBox.classList.remove("hidden");
         return;
       }
       try {
         const res = await fetch(`${url}?action=verifyPin&pin=${encodeURIComponent(pinVal)}`);
         const json = await res.json();
         if (json.valid) {
-          dashboardUnlocked = true;
-          currentPinVerified = pinVal;
-          pinModal.classList.remove("open");
-          showDashboardView();
+          dashUnlocked = true;
+          verifiedPin = pinVal;
+          errBox.classList.add("hidden");
+          document.getElementById("dashLockedCard").classList.add("hidden");
+          document.getElementById("dashUnlockedCard").classList.remove("hidden");
+          loadDashboardData();
         } else {
-          pinError.textContent = json.message || "PIN tidak valid.";
-          pinError.classList.remove("hidden");
+          errBox.textContent = json.message || "PIN tidak valid.";
+          errBox.classList.remove("hidden");
         }
       } catch (err) {
-        pinError.textContent = "Gagal memverifikasi PIN: " + err.message;
-        pinError.classList.remove("hidden");
+        errBox.textContent = "Gagal verifikasi PIN: " + err.message;
+        errBox.classList.remove("hidden");
       }
     });
 
-    async function fetchDashboardRecords() {
-      const url = document.getElementById("scriptUrl").value.trim();
-      const dashStatus = document.getElementById("dashStatus");
-      if (!url) {
-        showBanner(dashStatus, "URL Google Apps Script belum diatur.", "warn");
-        return;
-      }
+    document.getElementById("btnDashLock").addEventListener("click", () => {
+      dashUnlocked = false;
+      verifiedPin = "";
+      document.getElementById("dashPinInput").value = "";
+      document.getElementById("dashUnlockedCard").classList.add("hidden");
+      document.getElementById("dashLockedCard").classList.remove("hidden");
+      document.getElementById("dashDocSection").classList.add("hidden");
+    });
+
+    async function loadDashboardData() {
+      const url = getScriptUrl();
+      const banner = document.getElementById("dashBanner");
       try {
-        showBanner(dashStatus, "Memuat data dari Spreadsheet...", "warn");
-        const res = await fetch(`${url}?action=listMeasurements&pin=${encodeURIComponent(currentPinVerified)}`);
+        showBanner(banner, "Memuat data dashboard dari Spreadsheet...", "warn");
+        const res = await fetch(`${url}?action=listMeasurements&pin=${encodeURIComponent(verifiedPin)}`);
         const json = await res.json();
         if (!json.ok) {
-          showBanner(dashStatus, json.message || "Gagal memuat data.", "danger");
+          showBanner(banner, json.message || "Gagal memuat data.", "danger");
           return;
         }
-        allRecords = Array.isArray(json.records) ? json.records : [];
-        hideBanner(dashStatus);
-        populatePenyulangFilter();
-        applyDashboardFilters();
+        dashRecords = Array.isArray(json.records) ? json.records : [];
+        hideBanner(banner);
+        populateDashPenyulang();
+        filterDashRecords();
       } catch (err) {
-        showBanner(dashStatus, "Error koneksi data: " + err.message, "danger");
+        showBanner(banner, "Error koneksi: " + err.message, "danger");
       }
     }
 
-    document.getElementById("btnRefreshDash").addEventListener("click", fetchDashboardRecords);
+    document.getElementById("btnDashRefresh").addEventListener("click", loadDashboardData);
 
-    function populatePenyulangFilter() {
-      const sel = document.getElementById("dashFilterPenyulang");
-      const current = sel.value;
-      const setP = new Set(allRecords.map(r => r.penyulang).filter(Boolean));
+    function populateDashPenyulang() {
+      const sel = document.getElementById("fPenyulang");
+      const cur = sel.value;
+      const setP = new Set(dashRecords.map(r => r.penyulang).filter(Boolean));
       sel.innerHTML = `<option value="ALL">Semua Penyulang</option>` + Array.from(setP).sort().map(p => `<option value="${escapeAttr(p)}">${esc(p)}</option>`).join("");
-      if (Array.from(setP).includes(current)) sel.value = current;
+      if (Array.from(setP).includes(cur)) sel.value = cur;
     }
 
-    function applyDashboardFilters() {
-      const q = document.getElementById("dashSearch").value.trim().toLowerCase();
-      const deteksi = document.getElementById("dashFilterDeteksi").value;
-      const penyulang = document.getElementById("dashFilterPenyulang").value;
-      const tindak = document.getElementById("dashFilterTindak").value;
-      const dFrom = document.getElementById("dashDateFrom").value;
-      const dTo = document.getElementById("dashDateTo").value;
+    function filterDashRecords() {
+      const q = document.getElementById("fSearch").value.trim().toLowerCase();
+      const det = document.getElementById("fDeteksi").value;
+      const pen = document.getElementById("fPenyulang").value;
+      const tin = document.getElementById("fTindak").value;
+      const d1 = document.getElementById("fDateFrom").value;
+      const d2 = document.getElementById("fDateTo").value;
 
-      const filtered = allRecords.filter(r => {
-        if (deteksi !== "ALL" && r.hasilDeteksi !== deteksi) return false;
-        if (penyulang !== "ALL" && r.penyulang !== penyulang) return false;
-        const tlStatus = r.tindakLanjut?.status || "Belum Ditindaklanjuti";
-        if (tindak !== "ALL" && tlStatus !== tindak) return false;
-        if (dFrom && (!r.tanggal || r.tanggal < dFrom)) return false;
-        if (dTo && (!r.tanggal || r.tanggal > dTo)) return false;
+      const list = dashRecords.filter(r => {
+        if (det !== "ALL" && r.hasilDeteksi !== det) return false;
+        if (pen !== "ALL" && r.penyulang !== pen) return false;
+        const st = r.tindakLanjut?.status || "Belum Ditindaklanjuti";
+        if (tin !== "ALL" && st !== tin) return false;
+        if (d1 && (!r.tanggal || r.tanggal < d1)) return false;
+        if (d2 && (!r.tanggal || r.tanggal > d2)) return false;
         if (q) {
-          const hay = [r.kodeGardu, r.lokasiDesa, r.penyulang, r.nomorSerial, r.merk, r.petugas, r.tindakLanjut?.jenis, r.tindakLanjut?.bebanSebelumnya?.statusPembebanan].join(" ").toLowerCase();
+          const hay = [r.id, r.kodeGardu, r.lokasiDesa, r.penyulang, r.petugas, r.merk, r.nomorSerial, r.tindakLanjut?.jenis].join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      updateKpis(filtered);
-      renderRecordCards(filtered);
+      document.getElementById("kpiTotal").textContent = list.length;
+      document.getElementById("kpiKontak").textContent = list.filter(r => r.hasilDeteksi === "Trafo kontak").length;
+      document.getElementById("kpiAman").textContent = list.filter(r => r.hasilDeteksi === "Tidak kontak").length;
+      document.getElementById("kpiSelesai").textContent = list.filter(r => (r.tindakLanjut?.status || "") === "Selesai").length;
+
+      renderDashCards(list);
     }
 
-    ["dashSearch", "dashFilterDeteksi", "dashFilterPenyulang", "dashFilterTindak", "dashDateFrom", "dashDateTo"].forEach(id => {
-      document.getElementById(id).addEventListener("input", applyDashboardFilters);
-      document.getElementById(id).addEventListener("change", applyDashboardFilters);
+    ["fSearch", "fDeteksi", "fPenyulang", "fTindak", "fDateFrom", "fDateTo"].forEach(id => {
+      document.getElementById(id).addEventListener("input", filterDashRecords);
+      document.getElementById(id).addEventListener("change", filterDashRecords);
     });
 
-    document.getElementById("btnResetFilter").addEventListener("click", () => {
-      document.getElementById("dashSearch").value = "";
-      document.getElementById("dashFilterDeteksi").value = "ALL";
-      document.getElementById("dashFilterPenyulang").value = "ALL";
-      document.getElementById("dashFilterTindak").value = "ALL";
-      document.getElementById("dashDateFrom").value = "";
-      document.getElementById("dashDateTo").value = "";
-      applyDashboardFilters();
+    document.getElementById("btnResetDashFilter").addEventListener("click", () => {
+      document.getElementById("fSearch").value = "";
+      document.getElementById("fDeteksi").value = "ALL";
+      document.getElementById("fPenyulang").value = "ALL";
+      document.getElementById("fTindak").value = "ALL";
+      document.getElementById("fDateFrom").value = "";
+      document.getElementById("fDateTo").value = "";
+      filterDashRecords();
     });
-
-    function updateKpis(rows) {
-      document.getElementById("kpiTotal").textContent = rows.length;
-      document.getElementById("kpiKontak").textContent = rows.filter(r => r.hasilDeteksi === "Trafo kontak").length;
-      document.getElementById("kpiAman").textContent = rows.filter(r => r.hasilDeteksi === "Tidak kontak").length;
-      document.getElementById("kpiSelesai").textContent = rows.filter(r => (r.tindakLanjut?.status || "") === "Selesai").length;
-    }
 
     function loadBadgeClass(st) {
       if (st === "Overload") return "badge-overload";
@@ -1945,179 +2023,97 @@
       return "badge-tindak";
     }
 
-    function renderRecordCards(rows) {
-      const list = document.getElementById("dashList");
+    function renderDashCards(rows) {
+      const wrap = document.getElementById("dashRecordsList");
       if (!rows.length) {
-        list.innerHTML = `<div class="alert-box alert-warn">Tidak ada data pengukuran megger yang cocok dengan filter.</div>`;
+        wrap.innerHTML = `<div class="alert-box alert-warn">Tidak ada data yang cocok dengan filter.</div>`;
         return;
       }
 
-      list.innerHTML = rows.map(r => {
+      wrap.innerHTML = rows.map(r => {
         const isKontak = r.hasilDeteksi === "Trafo kontak";
-        const badgeDeteksi = isKontak
+        const badgeDet = isKontak
           ? `<span class="badge badge-kontak">Trafo kontak</span>`
           : `<span class="badge badge-aman">Tidak kontak</span>`;
         const tl = r.tindakLanjut || {};
         const bs = tl.bebanSebelumnya || {};
-        const tlLabel = tl.jenis ? `${tl.status || "-"} • ${tl.jenis}` : (tl.status || "Belum Ditindaklanjuti");
-        const loadText = bs.persen ? `${esc(bs.persen)} %` : "-";
-        const loadStatusText = bs.statusPembebanan || "Belum dihitung";
+        const tlText = tl.jenis ? `${tl.status || "-"} • ${tl.jenis}` : (tl.status || "Belum Ditindaklanjuti");
+        const loadStr = bs.persen ? `${esc(bs.persen)} %` : "-";
+        const loadSt = bs.statusPembebanan || "Belum dihitung";
 
         return `
           <div class="record-card">
             <div class="record-top">
               <div>
-                <strong>${esc(r.kodeGardu || "-")}</strong> — ${esc(r.lokasiDesa || "-")}<br/>
+                <strong>${esc(r.id)}</strong> — <strong>${esc(r.kodeGardu || "-")}</strong> (${esc(r.lokasiDesa || "-")})<br/>
                 <span style="font-size: 0.82rem; color: var(--muted);">
                   ${esc(r.tanggal || "-")} ${esc(r.jamPengukuran || "")} | Penyulang: ${esc(r.penyulang || "-")} | Petugas: ${esc(r.petugas || "-")}
                 </span>
               </div>
-              <div>${badgeDeteksi}</div>
+              <div>${badgeDet}</div>
             </div>
             <div style="margin-top: 8px; font-size: 0.84rem;">
-              Kapasitas: <strong>${esc(r.kapasitasKva || "-")} kVA</strong> | Tegangan Uji: <strong>${esc(r.teganganUjiKv || "-")} kV</strong><br/>
-              Beban Sebelumnya: <strong>${loadText}</strong> <span class="badge ${loadBadgeClass(bs.statusPembebanan)}">${esc(loadStatusText)}</span> | Tindak Lanjut: <span class="badge badge-tindak">${esc(tlLabel)}</span>
+              Kapasitas: <strong>${esc(r.kapasitasKva || "-")} kVA</strong> |
+              Beban Sebelumnya: <strong>${loadStr}</strong> <span class="badge ${loadBadgeClass(bs.statusPembebanan)}">${esc(loadSt)}</span> |
+              Tindak Lanjut: <span class="badge badge-tindak">${esc(tlText)}</span>
             </div>
             <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
-              <button type="button" class="btn-outline btn-sm btn-open-detail" data-rec-id="${escapeAttr(r.id)}">Detail &amp; Tindak Lanjut</button>
-              <button type="button" class="btn-accent btn-sm btn-load-surat" data-rec-id="${escapeAttr(r.id)}">Buat Surat</button>
+              <button type="button" class="btn-outline btn-sm btn-dash-detail" data-id="${escapeAttr(r.id)}">Detail</button>
+              <button type="button" class="btn-outline btn-sm btn-dash-tl" data-id="${escapeAttr(r.id)}">Buka Tindak Lanjut</button>
+              <button type="button" class="btn-accent btn-sm btn-dash-print" data-id="${escapeAttr(r.id)}">Print Surat / Laporan</button>
             </div>
           </div>
         `;
       }).join("");
 
-      list.querySelectorAll(".btn-open-detail").forEach(btn => {
-        btn.addEventListener("click", () => openDetailModal(btn.dataset.recId));
+      wrap.querySelectorAll(".btn-dash-detail").forEach(btn => {
+        btn.addEventListener("click", () => openDashDetail(btn.dataset.id));
       });
-      list.querySelectorAll(".btn-load-surat").forEach(btn => {
+      wrap.querySelectorAll(".btn-dash-tl").forEach(btn => {
+        btn.addEventListener("click", () => switchPage("tindak", btn.dataset.id));
+      });
+      wrap.querySelectorAll(".btn-dash-print").forEach(btn => {
         btn.addEventListener("click", () => {
-          const rec = allRecords.find(x => x.id === btn.dataset.recId);
+          const rec = dashRecords.find(x => x.id === btn.dataset.id);
           if (!rec) return;
-          showFormView();
-          renderLetter(rec);
+          const sec = document.getElementById("dashDocSection");
+          document.getElementById("dashDocSheet").innerHTML = generateLetterHtml(rec);
+          sec.classList.remove("hidden");
+          sec.scrollIntoView({ behavior: "smooth" });
         });
       });
     }
 
-    const detailModal = document.getElementById("detailModal");
-    document.getElementById("closeDetailModal").addEventListener("click", () => detailModal.classList.remove("open"));
+    document.getElementById("btnPrintDashDoc").addEventListener("click", () => window.print());
+    document.getElementById("btnCopyDashDoc").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(document.getElementById("dashDocSheet").innerText);
+        showBanner(document.getElementById("dashBanner"), "Teks surat laporan berhasil disalin.", "ok");
+      } catch (e) {}
+    });
 
-    function openDetailModal(recId) {
-      const r = allRecords.find(x => x.id === recId);
+    const dashDetailModal = document.getElementById("dashDetailModal");
+    document.getElementById("closeDashDetail").addEventListener("click", () => dashDetailModal.classList.remove("open"));
+
+    function openDashDetail(id) {
+      const r = dashRecords.find(x => x.id === id);
       if (!r) return;
       const tl = r.tindakLanjut || {};
       const bs = tl.bebanSebelumnya || {};
-      const meggerSummary = (r.meggerResults || []).map(x => `${esc(x.label)}: <strong>${esc(x.value || "-")}</strong> ${esc(x.unit || "GΩ")}`).join(" | ");
+      const megSummary = (r.meggerResults || []).map(x => `${esc(x.label)}: <strong>${esc(x.value || "-")}</strong> ${esc(x.unit || "GΩ")}`).join(" | ");
 
-      document.getElementById("detailModalTitle").textContent = `${r.kodeGardu || ""} — ${r.lokasiDesa || ""}`;
-      document.getElementById("detailModalBody").innerHTML = `
+      document.getElementById("dashDetailTitle").textContent = `${r.id} — ${r.kodeGardu || ""}`;
+      document.getElementById("dashDetailBody").innerHTML = `
         <p style="font-size: 0.85rem; margin-top: 0;">
-          <strong>Tanggal/Jam:</strong> ${esc(r.tanggal || "-")} ${esc(r.jamPengukuran || "")} | <strong>Penyulang:</strong> ${esc(r.penyulang || "-")}<br/>
-          <strong>Trafo:</strong> ${esc(r.merk || "-")} (${esc(r.nomorSerial || "-")}), ${esc(r.kapasitasKva || "-")} kVA | <strong>Hasil Deteksi:</strong> <strong>${esc(r.hasilDeteksi || "-")}</strong><br/>
-          <strong>Hasil Megger:</strong> ${meggerSummary || "-"}<br/>
-          <strong>Beban Sebelumnya:</strong> ${esc(bs.persen || "-")} % (${esc(bs.kva || "-")} kVA) — <strong>${esc(bs.statusPembebanan || "-")}</strong>
+          <strong>Lokasi:</strong> ${esc(r.lokasiDesa || "-")} • <strong>Penyulang:</strong> ${esc(r.penyulang || "-")}<br/>
+          <strong>Tanggal/Jam:</strong> ${esc(r.tanggal || "-")} ${esc(r.jamPengukuran || "")} • <strong>Petugas:</strong> ${esc(r.petugas || "-")}<br/>
+          <strong>Trafo:</strong> ${esc(r.merk || "-")} (${esc(r.nomorSerial || "-")}), ${esc(r.kapasitasKva || "-")} kVA • <strong>Deteksi:</strong> <strong>${esc(r.hasilDeteksi || "-")}</strong><br/>
+          <strong>Hasil Megger:</strong> ${megSummary || "-"}<br/>
+          <strong>Beban Sebelumnya:</strong> ${esc(bs.persen || "-")} % (${esc(bs.kva || "-")} kVA) — <strong>${esc(bs.statusPembebanan || "-")}</strong><br/>
+          <strong>Tindak Lanjut:</strong> ${esc(tl.status || "-")} (${esc(tl.jenis || "-")})
         </p>
-
-        <div class="sub-group">
-          <h3 class="sub-group-title">Perbarui Tindak Lanjut &amp; Status Pembebanan</h3>
-          <form id="modalTlForm">
-            <div class="grid-3 grid-auto">
-              <div class="field">
-                <label>Status Tindak Lanjut</label>
-                <select id="mTlStatus">
-                  <option value="Belum Ditindaklanjuti" ${tl.status === "Belum Ditindaklanjuti" ? "selected" : ""}>Belum Ditindaklanjuti</option>
-                  <option value="Dalam Proses" ${tl.status === "Dalam Proses" ? "selected" : ""}>Dalam Proses</option>
-                  <option value="Selesai" ${tl.status === "Selesai" ? "selected" : ""}>Selesai</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Jenis Penanganan</label>
-                <select id="mTlJenis">
-                  <option value="" ${!tl.jenis ? "selected" : ""}>-- Pilih --</option>
-                  <option value="Ganti Trafo Baru" ${tl.jenis === "Ganti Trafo Baru" ? "selected" : ""}>Ganti Trafo Baru</option>
-                  <option value="Perbaikan (Pengetatan Baut / Penambahan Minyak)" ${tl.jenis === "Perbaikan (Pengetatan Baut / Penambahan Minyak)" ? "selected" : ""}>Perbaikan (Pengetatan Baut / Penambahan Minyak)</option>
-                  <option value="Manajemen Relokasi Trafo Lain" ${tl.jenis === "Manajemen Relokasi Trafo Lain" ? "selected" : ""}>Manajemen Relokasi Trafo Lain</option>
-                </select>
-              </div>
-              <div class="field">
-                <label>Status Pembebanan</label>
-                <select id="mLoadStatus">
-                  <option value="" ${!bs.statusPembebanan ? "selected" : ""}>-- Pilih --</option>
-                  <option value="Underload" ${bs.statusPembebanan === "Underload" ? "selected" : ""}>Underload</option>
-                  <option value="Normal" ${bs.statusPembebanan === "Normal" ? "selected" : ""}>Normal</option>
-                  <option value="Overload" ${bs.statusPembebanan === "Overload" ? "selected" : ""}>Overload</option>
-                </select>
-              </div>
-            </div>
-            <div class="grid-2 grid-auto" style="margin-top: 10px;">
-              <div class="field">
-                <label>Pembebanan (%)</label>
-                <input id="mLoadPct" type="text" value="${escapeAttr(bs.persen || "")}" placeholder="Contoh: 85.4" />
-              </div>
-              <div class="field">
-                <label>Detail / Unit Baru / Perbaikan / Asal Relokasi</label>
-                <input id="mTlDetail" type="text" value="${escapeAttr(tl.baruKet || tl.catatanPerbaikan || tl.alasanManajemen || "")}" placeholder="Isi rincian penanganan" />
-              </div>
-            </div>
-            <div id="mTlStatusBanner" class="status-banner alert-ok"></div>
-            <div style="margin-top: 12px;">
-              <button type="submit" class="btn-primary" style="width: 100%;">Simpan Tindak Lanjut</button>
-            </div>
-          </form>
-        </div>
       `;
-
-      detailModal.classList.add("open");
-
-      document.getElementById("modalTlForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const url = document.getElementById("scriptUrl").value.trim();
-        const banner = document.getElementById("mTlStatusBanner");
-        const jenisVal = document.getElementById("mTlJenis").value;
-        const statusVal = document.getElementById("mTlStatus").value;
-        const loadStatusVal = document.getElementById("mLoadStatus").value;
-        const loadPctVal = document.getElementById("mLoadPct").value.trim();
-        const detailVal = document.getElementById("mTlDetail").value.trim();
-
-        const updatedTl = {
-          ...tl,
-          status: statusVal,
-          jenis: jenisVal,
-          bebanSebelumnya: {
-            ...bs,
-            persen: loadPctVal,
-            statusPembebanan: loadStatusVal
-          }
-        };
-        if (jenisVal === "Ganti Trafo Baru") updatedTl.baruKet = detailVal;
-        else if (jenisVal === "Perbaikan (Pengetatan Baut / Penambahan Minyak)") updatedTl.catatanPerbaikan = detailVal;
-        else if (jenisVal === "Manajemen Relokasi Trafo Lain") updatedTl.alasanManajemen = detailVal;
-
-        if (!url) {
-          showBanner(banner, "URL Apps Script kosong.", "warn");
-          return;
-        }
-
-        try {
-          showBanner(banner, "Menyimpan tindak lanjut...", "warn");
-          await fetch(url, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              action: "updateFollowUp",
-              pin: currentPinVerified,
-              id: r.id,
-              tindakLanjut: updatedTl
-            })
-          });
-          r.tindakLanjut = updatedTl;
-          applyDashboardFilters();
-          showBanner(banner, "Tindak lanjut tersimpan.", "ok");
-        } catch (err) {
-          showBanner(banner, "Gagal menyimpan: " + err.message, "danger");
-        }
-      });
+      dashDetailModal.classList.add("open");
     }
 
     function esc(str) {
@@ -2127,16 +2123,12 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
-
     function escapeHtml(str) { return esc(str); }
-
-    function escapeAttr(str) {
-      return String(str || "").replace(/"/g, "&quot;");
-    }
+    function escapeAttr(str) { return String(str || "").replace(/"/g, "&quot;"); }
 
     // Boot
-    loadSavedMetaAndDraft();
-    fetchChecklistFromSheet(false);
+    loadInputDraft();
+    fetchChecklist(false);
   </script>
 </body>
 </html>
