@@ -607,8 +607,8 @@
               <label for="statusPembebanan">Status Pembebanan Sebelum Kontak</label>
               <select id="statusPembebanan">
                 <option value="">-- Belum Terhitung --</option>
-                <option value="Underload">Underload (&lt; 50%)</option>
-                <option value="Normal">Normal (50% – 80%)</option>
+                <option value="Underload">Underload (&lt; 30%)</option>
+                <option value="Normal">Normal (30% – 80%)</option>
                 <option value="Overload">Overload (&gt; 80%)</option>
               </select>
             </div>
@@ -957,10 +957,10 @@
       saveDraft();
     });
 
-    // Hitung beban sebelumnya & status pembebanan (Underload / Normal / Overload)
+    // Hitung beban sebelumnya & status pembebanan (Underload < 30%, Normal 30-80%, Overload > 80%)
     function classifyLoadStatus(pct) {
       if (isNaN(pct)) return "";
-      if (pct < 50) return "Underload";
+      if (pct < 30) return "Underload";
       if (pct <= 80) return "Normal";
       return "Overload";
     }
@@ -982,7 +982,7 @@
         document.getElementById("bebanKvaHasil").value = "";
         document.getElementById("bebanPersenHasil").value = "";
         box.className = "alert-box alert-info";
-        box.innerHTML = "<strong>Status Pembebanan:</strong> Masukkan arus fasa (R/S/T) dan kapasitas kVA untuk menghitung % pembebanan (Underload &lt; 50%, Normal 50–80%, Overload &gt; 80%).";
+        box.innerHTML = "<strong>Status Pembebanan:</strong> Masukkan arus fasa (R/S/T) dan kapasitas kVA untuk menghitung % pembebanan (Underload &lt; 30%, Normal 30–80%, Overload &gt; 80%).";
         return;
       }
 
