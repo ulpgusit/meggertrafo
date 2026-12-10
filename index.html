@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ULP Gunungsitoli — Form Pengukuran Trafo & Dashboard</title>
+  <title>ULP Gunungsitoli — Pengukuran Megger Trafo &amp; Tindak Lanjut</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -17,6 +17,8 @@
       --warn-bg: #fffbeb;
       --ok: #15803d;
       --ok-bg: #f0fdf4;
+      --info: #1d4ed8;
+      --info-bg: #eff6ff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #cbd5e1;
@@ -35,7 +37,6 @@
       padding-bottom: 84px;
     }
 
-    /* Top Bar Mobile-First */
     .topbar {
       position: sticky;
       top: 0;
@@ -56,24 +57,9 @@
       flex-wrap: wrap;
     }
 
-    .brand-title {
-      font-size: 0.98rem;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      margin: 0;
-    }
-
-    .brand-sub {
-      font-size: 0.76rem;
-      opacity: 0.9;
-      margin: 2px 0 0;
-    }
-
-    .nav-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .brand-title { font-size: 0.98rem; font-weight: 700; margin: 0; }
+    .brand-sub { font-size: 0.76rem; opacity: 0.9; margin: 2px 0 0; }
+    .nav-actions { display: flex; gap: 8px; align-items: center; }
 
     .container {
       max-width: 1040px;
@@ -81,7 +67,6 @@
       padding: 0 12px;
     }
 
-    /* Cards & Sections */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -105,12 +90,7 @@
       margin-bottom: 14px;
     }
 
-    .section-title {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
+    .section-title { margin: 0; font-size: 1rem; font-weight: 700; color: var(--primary); }
 
     .sub-group {
       background: #f8fafc;
@@ -120,37 +100,17 @@
       margin-top: 12px;
     }
 
-    .sub-group-title {
-      margin: 0 0 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #1e293b;
-    }
+    .sub-group-title { margin: 0 0 10px; font-size: 0.88rem; font-weight: 700; color: #1e293b; }
 
-    /* Grids Mobile-First */
-    .grid-auto {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
+    .grid-auto { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 600px) {
       .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
       .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
       .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
     }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    label {
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: #1e293b;
-    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 0.84rem; font-weight: 600; color: #1e293b; }
 
     input, select, textarea {
       width: 100%;
@@ -166,52 +126,16 @@
 
     input[readonly] {
       background: #f1f5f9;
-      color: #334155;
-      font-weight: 600;
+      color: #0f172a;
+      font-weight: 700;
     }
 
-    textarea {
-      min-height: 78px;
-      resize: vertical;
-    }
-
+    textarea { min-height: 78px; resize: vertical; }
     input:focus, select:focus, textarea:focus {
       outline: 3px solid rgba(15, 76, 129, 0.18);
       border-color: var(--primary);
     }
 
-    /* Segmented / Choice Chips for Baik / Tidak baik */
-    .choice-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .choice-btn {
-      min-height: var(--tap);
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      border-radius: 9px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 8px 10px;
-    }
-
-    .choice-btn.active-ok {
-      background: var(--ok-bg);
-      border-color: var(--ok);
-      color: var(--ok);
-    }
-
-    .choice-btn.active-bad {
-      background: var(--danger-bg);
-      border-color: var(--danger);
-      color: var(--danger);
-    }
-
-    /* Buttons */
     button {
       min-height: var(--tap);
       border: none;
@@ -229,37 +153,16 @@
 
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
-
     .btn-accent { background: var(--accent); color: #fff; }
-    .btn-accent:hover { filter: brightness(0.95); }
-
     .btn-light {
       background: rgba(255, 255, 255, 0.15);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.35);
     }
-    .btn-light:hover { background: rgba(255, 255, 255, 0.25); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger-soft { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 0.82rem; }
 
-    .btn-outline {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-outline:hover { background: #f8fafc; }
-
-    .btn-danger-soft {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border: 1px solid #fecaca;
-    }
-
-    .btn-sm {
-      min-height: 36px;
-      padding: 6px 10px;
-      font-size: 0.82rem;
-    }
-
-    /* Alert / Detection Box */
     .alert-box {
       border-radius: 10px;
       padding: 12px;
@@ -267,12 +170,25 @@
       margin-top: 10px;
       border: 1px solid transparent;
     }
-
     .alert-danger { background: var(--danger-bg); border-color: #fecaca; color: #991b1b; }
     .alert-warn { background: var(--warn-bg); border-color: #fde68a; color: #92400e; }
     .alert-ok { background: var(--ok-bg); border-color: #bbf7d0; color: #166534; }
+    .alert-info { background: var(--info-bg); border-color: #bfdbfe; color: #1e40af; }
 
-    /* Chrono */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .badge-kontak { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .badge-aman { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+    .badge-tindak { background: var(--info-bg); color: var(--info); border: 1px solid #bfdbfe; }
+    .badge-overload { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .badge-normal { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+    .badge-underload { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+
     .chrono-item {
       border: 1px solid #e2e8f0;
       background: #f8fafc;
@@ -283,22 +199,16 @@
       grid-template-columns: 1fr;
       gap: 8px;
     }
-
     @media (min-width: 640px) {
-      .chrono-item {
-        grid-template-columns: 140px 1fr auto;
-        align-items: end;
-      }
+      .chrono-item { grid-template-columns: 140px 1fr auto; align-items: end; }
     }
 
-    /* Photos */
     .photo-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
       gap: 10px;
       margin-top: 10px;
     }
-
     .photo-card {
       position: relative;
       border: 1px solid var(--border);
@@ -306,14 +216,7 @@
       overflow: hidden;
       background: #fff;
     }
-
-    .photo-card img {
-      width: 100%;
-      height: 88px;
-      object-fit: cover;
-      display: block;
-    }
-
+    .photo-card img { width: 100%; height: 88px; object-fit: cover; display: block; }
     .photo-rm {
       position: absolute;
       top: 4px;
@@ -326,7 +229,6 @@
       color: #fff;
     }
 
-    /* Sticky Bottom Bar on Form */
     .sticky-footer {
       position: fixed;
       bottom: 0;
@@ -338,20 +240,14 @@
       padding: 10px 12px;
       z-index: 35;
     }
-
     .sticky-footer-inner {
       max-width: 1040px;
       margin: 0 auto;
       display: flex;
       gap: 8px;
-      justify-content: space-between;
     }
+    .sticky-footer-inner > button { flex: 1; }
 
-    .sticky-footer-inner > button {
-      flex: 1;
-    }
-
-    /* Toast / Status */
     .status-banner {
       margin-top: 10px;
       padding: 11px 13px;
@@ -362,25 +258,21 @@
     }
     .status-banner.show { display: block; }
 
-    /* Dashboard */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       margin-bottom: 14px;
     }
-
     @media (min-width: 720px) {
       .kpi-grid { grid-template-columns: repeat(4, 1fr); }
     }
-
     .kpi-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px;
     }
-
     .kpi-label { font-size: 0.78rem; color: var(--muted); }
     .kpi-val { font-size: 1.45rem; font-weight: 800; margin-top: 2px; }
 
@@ -391,7 +283,6 @@
       background: #fff;
       margin-bottom: 10px;
     }
-
     .record-top {
       display: flex;
       justify-content: space-between;
@@ -400,18 +291,6 @@
       flex-wrap: wrap;
     }
 
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-    .badge-kontak { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
-    .badge-aman { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
-    .badge-tindak { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -423,7 +302,6 @@
       z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
-
     .modal-box {
       width: 100%;
       max-width: 680px;
@@ -435,7 +313,6 @@
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
     }
 
-    /* Surat / Laporan Cetak */
     .surat-sheet {
       border: 1px solid #94a3b8;
       border-radius: 8px;
@@ -443,14 +320,12 @@
       background: #fff;
       font-size: 0.88rem;
     }
-
     .surat-kop {
       text-align: center;
       border-bottom: 2px solid #0f172a;
       padding-bottom: 10px;
       margin-bottom: 14px;
     }
-
     .surat-kop h3 { margin: 0; font-size: 1.05rem; text-transform: uppercase; }
     .surat-kop p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
 
@@ -460,14 +335,12 @@
       margin: 8px 0 14px;
       font-size: 0.82rem;
     }
-
     table.ukur-table th, table.ukur-table td {
       border: 1px solid #cbd5e1;
       padding: 5px 8px;
       text-align: left;
       vertical-align: top;
     }
-
     table.ukur-table th { background: #f1f5f9; }
 
     .ttd-grid {
@@ -491,12 +364,11 @@
 </head>
 <body>
 
-  <!-- Topbar -->
   <header class="topbar no-print">
     <div class="topbar-inner">
       <div>
-        <h1 class="brand-title">ULP GUNUNGSITOLI — TRAFO DISTRIBUSI</h1>
-        <p class="brand-sub">Form Deteksi Trafo Kontak, Tindak Lanjut &amp; Dashboard PIN</p>
+        <h1 class="brand-title">ULP GUNUNGSITOLI — PENGUKURAN MEGGER TRAFO</h1>
+        <p class="brand-sub">Deteksi Trafo Kontak, Tindak Lanjut &amp; Beban Sebelum Kontak</p>
       </div>
       <div class="nav-actions">
         <button type="button" id="btnOpenDashboard" class="btn-light btn-sm">Cek Dashboard 🔒</button>
@@ -521,7 +393,7 @@
             <input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
           </div>
           <div style="margin-top: 8px; font-size: 0.78rem; color: var(--muted);">
-            Draft otomatis tersimpan di perangkat ini. URL dan pengaturan penandatangan juga disimpan otomatis.
+            Draft otomatis tersimpan di perangkat ini. Nilai pembebanan &amp; statusnya ditempatkan di bagian Tindak Lanjut.
           </div>
         </div>
       </div>
@@ -584,7 +456,7 @@
         </div>
       </div>
 
-      <!-- 3. Hasil Megger -->
+      <!-- 3. Hasil Megger (Fokus Utama) -->
       <div class="card">
         <div class="section-head">
           <h2 class="section-title">3. Hasil Megger (GΩ)</h2>
@@ -646,198 +518,14 @@
         </div>
       </div>
 
-      <!-- 4. Hasil Pengukuran Beban & Fuse -->
+      <!-- 4. Kesimpulan & Catatan Megger -->
       <div class="card">
         <div class="section-head">
-          <h2 class="section-title">4. Hasil Pengukuran Beban &amp; Rating Fuse</h2>
+          <h2 class="section-title">4. Kesimpulan &amp; Catatan Pengukuran Megger</h2>
         </div>
 
-        <div class="sub-group">
-          <h3 class="sub-group-title">Hasil Pengukuran Beban</h3>
-          <div class="grid-2 grid-auto">
-            <div class="field">
-              <label for="incomingKet">Incoming (……)</label>
-              <input id="incomingKet" type="text" placeholder="Contoh: Jurusan A / LV / Sisi Sekunder" />
-            </div>
-            <div class="field">
-              <label for="teganganRefBeban">Tegangan Acuan Hitung Beban (V)</label>
-              <input id="teganganRefBeban" type="number" step="any" value="400" />
-            </div>
-          </div>
-          <div class="grid-4 grid-auto" style="margin-top: 10px;">
-            <div class="field"><label for="arusR">Fasa R (A)</label><input id="arusR" type="number" step="any" min="0" class="beban-calc" /></div>
-            <div class="field"><label for="arusS">Fasa S (A)</label><input id="arusS" type="number" step="any" min="0" class="beban-calc" /></div>
-            <div class="field"><label for="arusT">Fasa T (A)</label><input id="arusT" type="number" step="any" min="0" class="beban-calc" /></div>
-            <div class="field"><label for="arusN">Netral (N) (A)</label><input id="arusN" type="number" step="any" min="0" /></div>
-          </div>
-          <div class="grid-2 grid-auto" style="margin-top: 10px;">
-            <div class="field">
-              <label for="bebanPersen">Beban (%) — Otomatis</label>
-              <input id="bebanPersen" type="number" step="0.01" placeholder="Otomatis" />
-            </div>
-            <div class="field">
-              <label for="bebanKva">Beban (kVA) — Otomatis</label>
-              <input id="bebanKva" type="number" step="0.01" placeholder="Otomatis" />
-            </div>
-          </div>
-        </div>
-
-        <div class="sub-group">
-          <h3 class="sub-group-title">Rating Fuse Link (FCO)</h3>
-          <div class="grid-3 grid-auto">
-            <div class="field"><label for="fcoRatingR">a. Fasa R (A)</label><input id="fcoRatingR" type="text" placeholder="Contoh: 6A / 10A" /></div>
-            <div class="field"><label for="fcoRatingS">b. Fasa S (A)</label><input id="fcoRatingS" type="text" placeholder="Contoh: 6A / 10A" /></div>
-            <div class="field"><label for="fcoRatingT">c. Fasa T (A)</label><input id="fcoRatingT" type="text" placeholder="Contoh: 6A / 10A" /></div>
-          </div>
-        </div>
-
-        <div class="sub-group">
-          <h3 class="sub-group-title">Rating NT Fuse</h3>
-          <div class="grid-3 grid-auto">
-            <div class="field"><label for="ntRatingR">a. Fasa R (A)</label><input id="ntRatingR" type="text" placeholder="Contoh: 250A" /></div>
-            <div class="field"><label for="ntRatingS">b. Fasa S (A)</label><input id="ntRatingS" type="text" placeholder="Contoh: 250A" /></div>
-            <div class="field"><label for="ntRatingT">c. Fasa T (A)</label><input id="ntRatingT" type="text" placeholder="Contoh: 250A" /></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 5. Kondisi Grounding -->
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">5. Kondisi Grounding</h2>
-        </div>
-
-        <div class="sub-group">
-          <h3 class="sub-group-title">Tahanan Pentanahan (Ω)</h3>
-          <div class="grid-3 grid-auto">
-            <div class="field"><label for="gndTahanBody">Body (Ω)</label><input id="gndTahanBody" type="number" step="any" min="0" /></div>
-            <div class="field"><label for="gndTahanArester">Arester (Ω)</label><input id="gndTahanArester" type="number" step="any" min="0" /></div>
-            <div class="field"><label for="gndTahanNetral">Netral (Ω)</label><input id="gndTahanNetral" type="number" step="any" min="0" /></div>
-          </div>
-        </div>
-
-        <div class="sub-group">
-          <h3 class="sub-group-title">Kondisi Sambungan (Baik / Tidak baik)</h3>
-          <div class="grid-3 grid-auto">
-            <div class="field">
-              <label>Body</label>
-              <div class="choice-row" data-choice-group="gndSambBody">
-                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
-                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
-              </div>
-            </div>
-            <div class="field">
-              <label>Arester</label>
-              <div class="choice-row" data-choice-group="gndSambArester">
-                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
-                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
-              </div>
-            </div>
-            <div class="field">
-              <label>Netral</label>
-              <div class="choice-row" data-choice-group="gndSambNetral">
-                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
-                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="sub-group">
-          <h3 class="sub-group-title">Arus pada Kawat Pentanahan (A)</h3>
-          <div class="grid-2 grid-auto">
-            <div class="field"><label for="gndArusBody">Body (A)</label><input id="gndArusBody" type="number" step="any" min="0" class="anomali-trigger" /></div>
-            <div class="field"><label for="gndArusNetral">Netral (A)</label><input id="gndArusNetral" type="number" step="any" min="0" class="anomali-trigger" /></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 6. Kondisi FCO & LA Saat Gangguan -->
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">6. Kondisi FCO &amp; LA Saat Gangguan</h2>
-        </div>
-
-        <div class="sub-group">
-          <h3 class="sub-group-title">Kondisi FCO Saat Gangguan</h3>
-          <div class="grid-3 grid-auto">
-            <div class="field">
-              <label>a. FCO Fasa R</label>
-              <div class="choice-row" data-choice-group="fcoGangguanR">
-                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
-                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
-              </div>
-            </div>
-            <div class="field">
-              <label>b. FCO Fasa S</label>
-              <div class="choice-row" data-choice-group="fcoGangguanS">
-                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
-                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
-              </div>
-            </div>
-            <div class="field">
-              <label>c. FCO Fasa T</label>
-              <div class="choice-row" data-choice-group="fcoGangguanT">
-                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
-                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="sub-group">
-          <h3 class="sub-group-title">Kondisi LA Saat Gangguan</h3>
-          <div class="grid-3 grid-auto">
-            <div class="field">
-              <label>a. LA Fasa R</label>
-              <div class="choice-row" data-choice-group="laGangguanR">
-                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
-                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
-              </div>
-            </div>
-            <div class="field">
-              <label>b. LA Fasa S</label>
-              <div class="choice-row" data-choice-group="laGangguanS">
-                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
-                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
-              </div>
-            </div>
-            <div class="field">
-              <label>c. LA Fasa T</label>
-              <div class="choice-row" data-choice-group="laGangguanT">
-                <button type="button" class="choice-btn active-ok" data-val="Baik">Baik</button>
-                <button type="button" class="choice-btn" data-val="Tidak baik">Tidak baik</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 7. Hasil Ukur Tegangan -->
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">7. Hasil Ukur Tegangan (V)</h2>
-        </div>
-        <div class="grid-4 grid-auto">
-          <div class="field"><label for="v_rn">R – N (V)</label><input id="v_rn" type="number" step="any" /></div>
-          <div class="field"><label for="v_sn">S – N (V)</label><input id="v_sn" type="number" step="any" /></div>
-          <div class="field"><label for="v_tn">T – N (V)</label><input id="v_tn" type="number" step="any" /></div>
-          <div class="field"><label for="v_rs">R – S (V)</label><input id="v_rs" type="number" step="any" /></div>
-          <div class="field"><label for="v_st">S – T (V)</label><input id="v_st" type="number" step="any" /></div>
-          <div class="field"><label for="v_rt">R – T (V)</label><input id="v_rt" type="number" step="any" /></div>
-          <div class="field"><label for="v_body_tanah">Body – Tanah (V)</label><input id="v_body_tanah" type="number" step="any" class="anomali-trigger" /></div>
-          <div class="field"><label for="v_netral_tanah">Netral – Tanah (V)</label><input id="v_netral_tanah" type="number" step="any" class="anomali-trigger" /></div>
-        </div>
-      </div>
-
-      <!-- 8. Kesimpulan & Catatan -->
-      <div class="card">
-        <div class="section-head">
-          <h2 class="section-title">8. Kesimpulan &amp; Catatan</h2>
-        </div>
-
-        <div id="anomalyAssistBox" class="alert-box alert-ok">
-          <strong>Bantuan Deteksi Awal:</strong> Belum terdeteksi anomali kritis pada input saat ini. Pastikan tetap melakukan verifikasi fisik &amp; pengujian menyeluruh di lapangan.
+        <div id="meggerAssistBox" class="alert-box alert-ok">
+          <strong>Evaluasi Awal Megger:</strong> Belum ada nilai megger di bawah ambang waspada (&lt; 1 GΩ). Tetap pastikan hasil ukur sesuai standar sebelum menetapkan kesimpulan.
         </div>
 
         <div class="grid-2 grid-auto" style="margin-top: 12px;">
@@ -849,16 +537,16 @@
             </select>
           </div>
           <div class="field">
-            <label for="catatan">Catatan</label>
-            <input id="catatan" type="text" placeholder="Catatan kondisi trafo, bau, rembesan, atau temuan lain" />
+            <label for="catatan">Catatan Pengukuran Megger</label>
+            <input id="catatan" type="text" placeholder="Catatan hasil ukur isolasi / kondisi fisik" />
           </div>
         </div>
       </div>
 
-      <!-- 9. Tindak Lanjut -->
+      <!-- 5. Tindak Lanjut & Pengukuran Beban Sebelum Kontak -->
       <div class="card">
         <div class="section-head">
-          <h2 class="section-title">9. Tindak Lanjut Penanganan</h2>
+          <h2 class="section-title">5. Tindak Lanjut &amp; Beban Sebelum Kontak</h2>
         </div>
 
         <div class="grid-2 grid-auto">
@@ -866,8 +554,8 @@
             <label for="statusTindakLanjut">Status Tindak Lanjut</label>
             <select id="statusTindakLanjut">
               <option value="Belum Ditindaklanjuti">Belum Ditindaklanjuti</option>
-              <option value="Selesai">Selesai</option>
               <option value="Dalam Proses">Dalam Proses</option>
+              <option value="Selesai">Selesai</option>
             </select>
           </div>
           <div class="field">
@@ -878,6 +566,55 @@
               <option value="Perbaikan (Pengetatan Baut / Penambahan Minyak)">Perbaikan (Pengetatan Baut / Penambahan Minyak)</option>
               <option value="Manajemen Relokasi Trafo Lain">Manajemen Relokasi Trafo Lain</option>
             </select>
+          </div>
+        </div>
+
+        <!-- Panel Beban Sebelum Kontak di dalam Tindak Lanjut -->
+        <div class="sub-group">
+          <h3 class="sub-group-title">Pengukuran Beban Sebelumnya (Evaluasi % Pembebanan Sebelum Kontak)</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field">
+              <label for="bebanKapasitasRef">Kapasitas Trafo Acuan (kVA)</label>
+              <input id="bebanKapasitasRef" type="number" step="any" min="0" placeholder="Otomatis ikut Kapasitas Trafo jika kosong" class="load-input" />
+            </div>
+            <div class="field">
+              <label for="bebanTeganganRef">Tegangan Acuan (V)</label>
+              <input id="bebanTeganganRef" type="number" step="any" value="400" class="load-input" />
+            </div>
+            <div class="field">
+              <label for="bebanTanggalRef">Tanggal / Ket. Beban Sebelumnya</label>
+              <input id="bebanTanggalRef" type="text" placeholder="Contoh: Pengukuran beban terakhir / sebelum gangguan" />
+            </div>
+          </div>
+
+          <div class="grid-4 grid-auto" style="margin-top: 10px;">
+            <div class="field"><label for="bebanArusR">Arus Fasa R (A)</label><input id="bebanArusR" type="number" step="any" min="0" class="load-input" /></div>
+            <div class="field"><label for="bebanArusS">Arus Fasa S (A)</label><input id="bebanArusS" type="number" step="any" min="0" class="load-input" /></div>
+            <div class="field"><label for="bebanArusT">Arus Fasa T (A)</label><input id="bebanArusT" type="number" step="any" min="0" class="load-input" /></div>
+            <div class="field"><label for="bebanArusN">Arus Netral N (A)</label><input id="bebanArusN" type="number" step="any" min="0" /></div>
+          </div>
+
+          <div class="grid-3 grid-auto" style="margin-top: 10px;">
+            <div class="field">
+              <label for="bebanKvaHasil">Beban Terhitung (kVA)</label>
+              <input id="bebanKvaHasil" type="text" readonly placeholder="-" />
+            </div>
+            <div class="field">
+              <label for="bebanPersenHasil">Pembebanan (%)</label>
+              <input id="bebanPersenHasil" type="text" readonly placeholder="-" />
+            </div>
+            <div class="field">
+              <label for="statusPembebanan">Status Pembebanan Sebelum Kontak</label>
+              <select id="statusPembebanan">
+                <option value="">-- Belum Terhitung --</option>
+                <option value="Underload">Underload (&lt; 50%)</option>
+                <option value="Normal">Normal (50% – 80%)</option>
+                <option value="Overload">Overload (&gt; 80%)</option>
+              </select>
+            </div>
+          </div>
+          <div id="loadStatusBox" class="alert-box alert-info" style="margin-top: 10px;">
+            <strong>Status Pembebanan:</strong> Masukkan arus fasa (R/S/T) dan kapasitas kVA untuk menghitung % pembebanan (Underload &lt; 50%, Normal 50–80%, Overload &gt; 80%).
           </div>
         </div>
 
@@ -902,7 +639,7 @@
           <div class="grid-3 grid-auto">
             <div class="field">
               <label for="pengetatanBautKet">Pengetatan Baut</label>
-              <input id="pengetatanBautKet" type="text" placeholder="Contoh: Klem terminal HV/LV & body dikencangkan" />
+              <input id="pengetatanBautKet" type="text" placeholder="Contoh: Klem terminal HV/LV &amp; body dikencangkan" />
             </div>
             <div class="field">
               <label for="tambahMinyakLiter">Penambahan Fluida Minyak (Liter)</label>
@@ -935,26 +672,26 @@
         </div>
       </div>
 
-      <!-- 10. Kronologis Per Jam & Foto -->
+      <!-- 6. Kronologis Per Jam & Foto -->
       <div class="card">
         <div class="section-head">
-          <h2 class="section-title">10. Kronologis Berdasarkan Jam &amp; Lampiran Foto</h2>
+          <h2 class="section-title">6. Kronologis Berdasarkan Jam &amp; Lampiran Foto</h2>
         </div>
 
         <div id="chronoContainer"></div>
         <button type="button" id="addChronoBtn" class="btn-outline btn-sm">+ Tambah Baris Kronologis</button>
 
         <div class="field" style="margin-top: 16px;">
-          <label for="photoInput">Lampiran Foto Pengukuran / Kondisi / Tindak Lanjut (Otomatis Dikompresi)</label>
+          <label for="photoInput">Lampiran Foto Pengukuran Megger / Kondisi / Tindak Lanjut</label>
           <input id="photoInput" type="file" accept="image/*" multiple />
           <div id="photoPreviewGrid" class="photo-grid"></div>
         </div>
       </div>
 
-      <!-- Pengaturan Penandatangan Surat -->
+      <!-- 7. Penandatangan -->
       <div class="card">
         <div class="section-head">
-          <h2 class="section-title">11. Penandatangan Surat / Berita Acara</h2>
+          <h2 class="section-title">7. Penandatangan Surat / Berita Acara</h2>
         </div>
         <div class="grid-3 grid-auto">
           <div class="field">
@@ -962,17 +699,16 @@
             <input id="ttdPelaksana" type="text" placeholder="Otomatis ikut nama petugas jika kosong" />
           </div>
           <div class="field">
-            <label for="ttdPemeriksa">Diperiksa Oleh (Supervisor / TL)</label>
+            <label for="ttdPemeriksa">Diperiksa Oleh</label>
             <input id="ttdPemeriksa" type="text" placeholder="Nama pemeriksa" />
           </div>
           <div class="field">
-            <label for="ttdMengetahui">Mengetahui (Manager ULP Gunungsitoli)</label>
+            <label for="ttdMengetahui">Mengetahui</label>
             <input id="ttdMengetahui" type="text" placeholder="Nama pejabat mengetahui" />
           </div>
         </div>
       </div>
 
-      <!-- Banner Status & Tombol Aksi Tambahan -->
       <div id="formStatus" class="status-banner alert-ok"></div>
 
       <div class="card">
@@ -996,7 +732,6 @@
     </section>
   </main>
 
-  <!-- Sticky Action Bar untuk Form -->
   <div id="formStickyBar" class="sticky-footer no-print">
     <div class="sticky-footer-inner">
       <button type="button" id="stickyLetterBtn" class="btn-accent">Surat / Laporan</button>
@@ -1008,7 +743,7 @@
   <section id="dashboardView" class="container hidden">
     <div class="card">
       <div class="section-head">
-        <h2 class="section-title">Dashboard Monitoring Trafo — ULP Gunungsitoli</h2>
+        <h2 class="section-title">Dashboard Monitoring Megger Trafo — ULP Gunungsitoli</h2>
         <div class="nav-actions">
           <button type="button" id="btnRefreshDash" class="btn-outline btn-sm">Refresh Data</button>
           <button type="button" id="btnLockDash" class="btn-danger-soft btn-sm">Kunci PIN</button>
@@ -1034,7 +769,6 @@
         </div>
       </div>
 
-      <!-- Filter & Pencarian -->
       <div class="sub-group" style="margin-top: 0;">
         <div class="grid-4 grid-auto">
           <div class="field">
@@ -1085,7 +819,7 @@
     </div>
   </section>
 
-  <!-- ==================== MODAL INPUT PIN ==================== -->
+  <!-- Modal PIN -->
   <div id="pinModal" class="modal-backdrop no-print" role="dialog" aria-modal="true">
     <div class="modal-box" style="max-width: 400px;">
       <div class="section-head">
@@ -1101,18 +835,18 @@
           <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN" required />
         </div>
         <div id="pinError" class="alert-box alert-danger hidden" style="margin-top: 10px;"></div>
-        <div style="margin-top: 14px; display: flex; gap: 8px;">
-          <button type="submit" id="btnVerifyPin" class="btn-primary" style="flex: 1;">Masuk Dashboard</button>
+        <div style="margin-top: 14px;">
+          <button type="submit" class="btn-primary" style="width: 100%;">Masuk Dashboard</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL DETAIL & UPDATE TINDAK LANJUT ==================== -->
+  <!-- Modal Detail & Update Tindak Lanjut -->
   <div id="detailModal" class="modal-backdrop no-print" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="section-head">
-        <h2 id="detailModalTitle" class="section-title">Detail Pengukuran Trafo</h2>
+        <h2 id="detailModalTitle" class="section-title">Detail Pengukuran Megger</h2>
         <button type="button" id="closeDetailModal" class="btn-outline btn-sm">Tutup</button>
       </div>
       <div id="detailModalBody"></div>
@@ -1120,15 +854,14 @@
   </div>
 
   <script>
-    const STORAGE_DRAFT_KEY = "ulp_gst_trafo_draft_v1";
-    const STORAGE_META_KEY = "ulp_gst_trafo_meta_v1";
+    const STORAGE_DRAFT_KEY = "ulp_gst_megger_draft_v2";
+    const STORAGE_META_KEY = "ulp_gst_megger_meta_v2";
 
     let dashboardUnlocked = false;
     let currentPinVerified = "";
     let allRecords = [];
-    let photosData = []; // { name, dataUrl }
+    let photosData = [];
 
-    // Elemen utama
     const formView = document.getElementById("formView");
     const dashboardView = document.getElementById("dashboardView");
     const formStickyBar = document.getElementById("formStickyBar");
@@ -1137,7 +870,6 @@
     const trafoForm = document.getElementById("trafoForm");
     const formStatus = document.getElementById("formStatus");
 
-    // Inisialisasi tanggal & jam default
     function setDefaultDateTime() {
       const now = new Date();
       const yyyy = now.getFullYear();
@@ -1156,36 +888,7 @@
       el.className = "status-banner";
     }
 
-    // Choice buttons (Baik / Tidak baik)
-    document.querySelectorAll(".choice-row").forEach(group => {
-      group.querySelectorAll(".choice-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          group.querySelectorAll(".choice-btn").forEach(b => b.classList.remove("active-ok", "active-bad"));
-          const val = btn.dataset.val;
-          btn.classList.add(val === "Baik" ? "active-ok" : "active-bad");
-          runAnomalyAssistant();
-          saveDraft();
-        });
-      });
-    });
-
-    function getChoiceValue(groupName) {
-      const active = document.querySelector(`.choice-row[data-choice-group="${groupName}"] .choice-btn.active-ok, .choice-row[data-choice-group="${groupName}"] .choice-btn.active-bad`);
-      return active ? active.dataset.val : "Baik";
-    }
-
-    function setChoiceValue(groupName, val) {
-      const group = document.querySelector(`.choice-row[data-choice-group="${groupName}"]`);
-      if (!group) return;
-      group.querySelectorAll(".choice-btn").forEach(b => {
-        b.classList.remove("active-ok", "active-bad");
-        if (b.dataset.val === val) {
-          b.classList.add(val === "Baik" ? "active-ok" : "active-bad");
-        }
-      });
-    }
-
-    // Kronologis rows
+    // Kronologis
     const chronoContainer = document.getElementById("chronoContainer");
     function addChronoRow(jam = "", uraian = "") {
       const div = document.createElement("div");
@@ -1199,7 +902,7 @@
         </div>
         <div class="field">
           <label>Uraian Kronologis</label>
-          <input type="text" class="chrono-uraian" value="${escapeAttr(uraian)}" placeholder="Uraian kejadian / pengukuran..." />
+          <input type="text" class="chrono-uraian" value="${escapeAttr(uraian)}" placeholder="Uraian pengukuran megger / kejadian..." />
         </div>
         <div>
           <button type="button" class="btn-danger-soft btn-sm btn-rm-chrono" style="width: 100%;">Hapus</button>
@@ -1235,13 +938,13 @@
     function setChronologyList(list) {
       chronoContainer.innerHTML = "";
       if (!list || !list.length) {
-        addChronoRow("08:00", "Persiapan pengukuran dan pemeriksaan awal trafo.");
+        addChronoRow("08:30", "Persiapan alat megger dan pengukuran tahanan isolasi trafo.");
         return;
       }
       list.forEach(item => addChronoRow(item.jam, item.uraian));
     }
 
-    // Tindak lanjut panel toggle
+    // Panel jenis tindak lanjut
     const jenisTindakSelect = document.getElementById("jenisTindakLanjut");
     function updateTindakPanels() {
       const v = jenisTindakSelect.value;
@@ -1254,96 +957,109 @@
       saveDraft();
     });
 
-    // Perhitungan otomatis Beban (%) dan Beban (kVA)
-    function computeLoad() {
-      const cap = parseFloat(document.getElementById("kapasitasKva").value);
-      const vRef = parseFloat(document.getElementById("teganganRefBeban").value) || 400;
-      const ir = parseFloat(document.getElementById("arusR").value);
-      const is = parseFloat(document.getElementById("arusS").value);
-      const it = parseFloat(document.getElementById("arusT").value);
+    // Hitung beban sebelumnya & status pembebanan (Underload / Normal / Overload)
+    function classifyLoadStatus(pct) {
+      if (isNaN(pct)) return "";
+      if (pct < 50) return "Underload";
+      if (pct <= 80) return "Normal";
+      return "Overload";
+    }
+
+    function computePreviousLoad() {
+      const capInput = parseFloat(document.getElementById("bebanKapasitasRef").value);
+      const capTrafo = parseFloat(document.getElementById("kapasitasKva").value);
+      const cap = !isNaN(capInput) && capInput > 0 ? capInput : capTrafo;
+
+      const vRef = parseFloat(document.getElementById("bebanTeganganRef").value) || 400;
+      const ir = parseFloat(document.getElementById("bebanArusR").value);
+      const is = parseFloat(document.getElementById("bebanArusS").value);
+      const it = parseFloat(document.getElementById("bebanArusT").value);
 
       const currents = [ir, is, it].filter(n => !isNaN(n));
-      if (!currents.length) return;
+      const box = document.getElementById("loadStatusBox");
+
+      if (!currents.length) {
+        document.getElementById("bebanKvaHasil").value = "";
+        document.getElementById("bebanPersenHasil").value = "";
+        box.className = "alert-box alert-info";
+        box.innerHTML = "<strong>Status Pembebanan:</strong> Masukkan arus fasa (R/S/T) dan kapasitas kVA untuk menghitung % pembebanan (Underload &lt; 50%, Normal 50–80%, Overload &gt; 80%).";
+        return;
+      }
 
       const avgI = currents.reduce((a, b) => a + b, 0) / currents.length;
-      const kvaCalc = (Math.sqrt(3) * vRef * avgI) / 1000;
-      document.getElementById("bebanKva").value = kvaCalc.toFixed(2);
+      const kva = (Math.sqrt(3) * vRef * avgI) / 1000;
+      document.getElementById("bebanKvaHasil").value = kva.toFixed(2);
 
       if (!isNaN(cap) && cap > 0) {
-        const pct = (kvaCalc / cap) * 100;
-        document.getElementById("bebanPersen").value = pct.toFixed(1);
+        const pct = (kva / cap) * 100;
+        document.getElementById("bebanPersenHasil").value = pct.toFixed(1);
+        const status = classifyLoadStatus(pct);
+        const statusSelect = document.getElementById("statusPembebanan");
+        if (!statusSelect.dataset.manualOverride) {
+          statusSelect.value = status;
+        }
+        const finalStatus = statusSelect.value || status;
+        const cls = finalStatus === "Overload" ? "alert-danger" : (finalStatus === "Underload" ? "alert-warn" : "alert-ok");
+        box.className = `alert-box ${cls}`;
+        box.innerHTML = `<strong>Status Pembebanan Sebelum Kontak: ${escapeHtml(finalStatus)}</strong> (${pct.toFixed(1)}% dari ${cap} kVA, daya terhitung ${kva.toFixed(2)} kVA).`;
+      } else {
+        document.getElementById("bebanPersenHasil").value = "";
+        box.className = "alert-box alert-warn";
+        box.innerHTML = `<strong>Daya Terhitung: ${kva.toFixed(2)} kVA.</strong> Isi Kapasitas (kVA) agar persentase beban (%) dan status Underload/Normal/Overload terhitung otomatis.`;
       }
     }
 
-    document.querySelectorAll(".beban-calc, #kapasitasKva, #teganganRefBeban").forEach(el => {
+    document.querySelectorAll(".load-input, #kapasitasKva").forEach(el => {
       el.addEventListener("input", () => {
-        computeLoad();
-        runAnomalyAssistant();
+        document.getElementById("statusPembebanan").dataset.manualOverride = "";
+        computePreviousLoad();
         saveDraft();
       });
     });
 
-    // Asisten Deteksi Awal Trafo Kontak
-    function runAnomalyAssistant() {
-      const notes = [];
-      const meggerVals = Array.from(document.querySelectorAll(".megger-input"))
-        .map(i => ({ label: i.previousElementSibling.textContent, val: parseFloat(i.value) }))
+    document.getElementById("statusPembebanan").addEventListener("change", () => {
+      document.getElementById("statusPembebanan").dataset.manualOverride = "1";
+      computePreviousLoad();
+      saveDraft();
+    });
+
+    // Evaluasi awal nilai megger
+    function runMeggerAssistant() {
+      const items = Array.from(document.querySelectorAll(".megger-input"))
+        .map(inp => {
+          const lbl = inp.previousElementSibling ? inp.previousElementSibling.textContent : inp.id;
+          return { label: lbl, val: parseFloat(inp.value) };
+        })
         .filter(x => !isNaN(x.val));
 
-      const lowMegger = meggerVals.filter(x => x.val < 1);
-      if (lowMegger.length > 0) {
-        notes.push(`Tahanan isolasi rendah (< 1 GΩ): ${lowMegger.map(x => `${x.label}=${x.val} GΩ`).join(", ")}`);
-      }
+      const low = items.filter(x => x.val < 1);
+      const box = document.getElementById("meggerAssistBox");
 
-      const vBodyTanah = parseFloat(document.getElementById("v_body_tanah").value);
-      const vNetralTanah = parseFloat(document.getElementById("v_netral_tanah").value);
-      if (!isNaN(vBodyTanah) && vBodyTanah > 5) {
-        notes.push(`Tegangan Body–Tanah terukur ${vBodyTanah} V`);
-      }
-      if (!isNaN(vNetralTanah) && vNetralTanah > 10) {
-        notes.push(`Tegangan Netral–Tanah terukur ${vNetralTanah} V`);
-      }
-
-      const iBody = parseFloat(document.getElementById("gndArusBody").value);
-      if (!isNaN(iBody) && iBody > 0.5) {
-        notes.push(`Arus pentanahan Body terukur ${iBody} A`);
-      }
-
-      const badGroups = [
-        ["Sambungan Body", getChoiceValue("gndSambBody")],
-        ["Sambungan Arester", getChoiceValue("gndSambArester")],
-        ["Sambungan Netral", getChoiceValue("gndSambNetral")],
-        ["FCO R", getChoiceValue("fcoGangguanR")],
-        ["FCO S", getChoiceValue("fcoGangguanS")],
-        ["FCO T", getChoiceValue("fcoGangguanT")],
-        ["LA R", getChoiceValue("laGangguanR")],
-        ["LA S", getChoiceValue("laGangguanS")],
-        ["LA T", getChoiceValue("laGangguanT")]
-      ].filter(([, v]) => v !== "Baik");
-
-      if (badGroups.length > 0) {
-        notes.push(`Komponen "Tidak baik": ${badGroups.map(([k]) => k).join(", ")}`);
-      }
-
-      const box = document.getElementById("anomalyAssistBox");
-      if (notes.length > 0) {
+      if (low.length > 0) {
         box.className = "alert-box alert-danger";
-        box.innerHTML = `<strong>Indikasi Anomali Terdeteksi:</strong><br/>• ${notes.join("<br/>• ")}`;
+        box.innerHTML = `<strong>Nilai Megger Rendah (&lt; 1 GΩ):</strong><br/>• ${low.map(x => `${escapeHtml(x.label)}: <strong>${x.val} GΩ</strong>`).join("<br/>• ")}`;
       } else {
         box.className = "alert-box alert-ok";
-        box.innerHTML = `<strong>Bantuan Deteksi Awal:</strong> Belum terdeteksi anomali kritis pada input saat ini. Tetap tetapkan kesimpulan akhir sesuai pemeriksaan lapangan.`;
+        box.innerHTML = `<strong>Evaluasi Awal Megger:</strong> Belum ada nilai megger di bawah 1 GΩ pada input saat ini. Tetap tetapkan kesimpulan akhir sesuai hasil pengujian.`;
       }
     }
 
-    // Kompresi foto otomatis di sisi klien
+    document.querySelectorAll(".megger-input").forEach(inp => {
+      inp.addEventListener("input", () => {
+        runMeggerAssistant();
+        saveDraft();
+      });
+    });
+
+    // Kompresi foto
     const photoInput = document.getElementById("photoInput");
     const photoPreviewGrid = document.getElementById("photoPreviewGrid");
 
     photoInput.addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
       for (const file of files) {
-        const compressedUrl = await compressImage(file, 1024, 0.72);
-        photosData.push({ name: file.name, dataUrl: compressedUrl });
+        const dataUrl = await compressImage(file, 1024, 0.72);
+        photosData.push({ name: file.name, dataUrl });
       }
       renderPhotoPreviews();
       saveDraft();
@@ -1369,8 +1085,7 @@
             const canvas = document.createElement("canvas");
             canvas.width = width;
             canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
             resolve(canvas.toDataURL("image/jpeg", quality));
           };
           img.onerror = reject;
@@ -1399,11 +1114,11 @@
       });
     }
 
-    // Kumpulkan seluruh data form
+    // Kumpulkan payload
     function collectPayload() {
       const val = id => document.getElementById(id).value.trim();
       return {
-        id: document.getElementById("trafoForm").dataset.editId || ("TRF-" + Date.now()),
+        id: document.getElementById("trafoForm").dataset.editId || ("MGR-" + Date.now()),
         timestamp: new Date().toISOString(),
         unit: "ULP GUNUNGSITOLI",
         tanggal: val("tanggal"),
@@ -1430,55 +1145,24 @@
           }
         },
 
-        beban: {
-          incoming: val("incomingKet"),
-          teganganRef: val("teganganRefBeban"),
-          arusR: val("arusR"),
-          arusS: val("arusS"),
-          arusT: val("arusT"),
-          arusN: val("arusN"),
-          persen: val("bebanPersen"),
-          kva: val("bebanKva")
-        },
-
-        fuse: {
-          fcoR: val("fcoRatingR"), fcoS: val("fcoRatingS"), fcoT: val("fcoRatingT"),
-          ntR: val("ntRatingR"), ntS: val("ntRatingS"), ntT: val("ntRatingT")
-        },
-
-        grounding: {
-          tahananBody: val("gndTahanBody"),
-          tahananArester: val("gndTahanArester"),
-          tahananNetral: val("gndTahanNetral"),
-          sambunganBody: getChoiceValue("gndSambBody"),
-          sambunganArester: getChoiceValue("gndSambArester"),
-          sambunganNetral: getChoiceValue("gndSambNetral"),
-          arusBody: val("gndArusBody"),
-          arusNetral: val("gndArusNetral")
-        },
-
-        gangguan: {
-          fcoR: getChoiceValue("fcoGangguanR"),
-          fcoS: getChoiceValue("fcoGangguanS"),
-          fcoT: getChoiceValue("fcoGangguanT"),
-          laR: getChoiceValue("laGangguanR"),
-          laS: getChoiceValue("laGangguanS"),
-          laT: getChoiceValue("laGangguanT")
-        },
-
-        tegangan: {
-          rn: val("v_rn"), sn: val("v_sn"), tn: val("v_tn"),
-          rs: val("v_rs"), st: val("v_st"), rt: val("v_rt"),
-          bodyTanah: val("v_body_tanah"),
-          netralTanah: val("v_netral_tanah")
-        },
-
         hasilDeteksi: val("hasilDeteksi"),
         catatan: val("catatan"),
 
         tindakLanjut: {
           status: val("statusTindakLanjut"),
           jenis: val("jenisTindakLanjut"),
+          bebanSebelumnya: {
+            kapasitasRef: val("bebanKapasitasRef"),
+            teganganRef: val("bebanTeganganRef"),
+            keteranganWaktu: val("bebanTanggalRef"),
+            arusR: val("bebanArusR"),
+            arusS: val("bebanArusS"),
+            arusT: val("bebanArusT"),
+            arusN: val("bebanArusN"),
+            kva: val("bebanKvaHasil"),
+            persen: val("bebanPersenHasil"),
+            statusPembebanan: val("statusPembebanan")
+          },
           baruMerk: val("baruMerk"),
           baruSerial: val("baruSerial"),
           baruKapasitas: val("baruKapasitas"),
@@ -1503,7 +1187,6 @@
       };
     }
 
-    // Auto-save Draft & Meta
     function saveDraft() {
       const meta = {
         scriptUrl: document.getElementById("scriptUrl").value.trim(),
@@ -1513,11 +1196,8 @@
       };
       localStorage.setItem(STORAGE_META_KEY, JSON.stringify(meta));
       try {
-        const draft = collectPayload();
-        localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(draft));
-      } catch (e) {
-        // Abaikan jika kuota lokal penuh
-      }
+        localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(collectPayload()));
+      } catch (e) {}
     }
 
     function loadSavedMetaAndDraft() {
@@ -1540,8 +1220,7 @@
       }
 
       try {
-        const d = JSON.parse(draftRaw);
-        populateForm(d);
+        populateForm(JSON.parse(draftRaw));
       } catch (e) {
         setDefaultDateTime();
         setChronologyList([]);
@@ -1575,48 +1254,30 @@
       setV("meg_ss_rs", m.sekunderSekunder?.rs); setV("meg_ss_st", m.sekunderSekunder?.st); setV("meg_ss_rt", m.sekunderSekunder?.rt);
       setV("meg_ss_rn", m.sekunderSekunder?.rn); setV("meg_ss_sn", m.sekunderSekunder?.sn); setV("meg_ss_tn", m.sekunderSekunder?.tn);
 
-      const b = d.beban || {};
-      setV("incomingKet", b.incoming);
-      setV("teganganRefBeban", b.teganganRef || "400");
-      setV("arusR", b.arusR); setV("arusS", b.arusS); setV("arusT", b.arusT); setV("arusN", b.arusN);
-      setV("bebanPersen", b.persen); setV("bebanKva", b.kva);
-
-      const f = d.fuse || {};
-      setV("fcoRatingR", f.fcoR); setV("fcoRatingS", f.fcoS); setV("fcoRatingT", f.fcoT);
-      setV("ntRatingR", f.ntR); setV("ntRatingS", f.ntS); setV("ntRatingT", f.ntT);
-
-      const g = d.grounding || {};
-      setV("gndTahanBody", g.tahananBody); setV("gndTahanArester", g.tahananArester); setV("gndTahanNetral", g.tahananNetral);
-      setChoiceValue("gndSambBody", g.sambunganBody || "Baik");
-      setChoiceValue("gndSambArester", g.sambunganArester || "Baik");
-      setChoiceValue("gndSambNetral", g.sambunganNetral || "Baik");
-      setV("gndArusBody", g.arusBody); setV("gndArusNetral", g.arusNetral);
-
-      const gn = d.gangguan || {};
-      setChoiceValue("fcoGangguanR", gn.fcoR || "Baik");
-      setChoiceValue("fcoGangguanS", gn.fcoS || "Baik");
-      setChoiceValue("fcoGangguanT", gn.fcoT || "Baik");
-      setChoiceValue("laGangguanR", gn.laR || "Baik");
-      setChoiceValue("laGangguanS", gn.laS || "Baik");
-      setChoiceValue("laGangguanT", gn.laT || "Baik");
-
-      const v = d.tegangan || {};
-      setV("v_rn", v.rn); setV("v_sn", v.sn); setV("v_tn", v.tn);
-      setV("v_rs", v.rs); setV("v_st", v.st); setV("v_rt", v.rt);
-      setV("v_body_tanah", v.bodyTanah); setV("v_netral_tanah", v.netralTanah);
-
       setV("hasilDeteksi", d.hasilDeteksi || "Tidak kontak");
       setV("catatan", d.catatan);
 
       const tl = d.tindakLanjut || {};
       setV("statusTindakLanjut", tl.status || "Belum Ditindaklanjuti");
       setV("jenisTindakLanjut", tl.jenis || "");
+
+      const bs = tl.bebanSebelumnya || {};
+      setV("bebanKapasitasRef", bs.kapasitasRef);
+      setV("bebanTeganganRef", bs.teganganRef || "400");
+      setV("bebanTanggalRef", bs.keteranganWaktu);
+      setV("bebanArusR", bs.arusR); setV("bebanArusS", bs.arusS); setV("bebanArusT", bs.arusT); setV("bebanArusN", bs.arusN);
+      setV("bebanKvaHasil", bs.kva); setV("bebanPersenHasil", bs.persen);
+      if (bs.statusPembebanan) {
+        setV("statusPembebanan", bs.statusPembebanan);
+        document.getElementById("statusPembebanan").dataset.manualOverride = "1";
+      }
+
       setV("baruMerk", tl.baruMerk); setV("baruSerial", tl.baruSerial); setV("baruKapasitas", tl.baruKapasitas);
       setV("baruTahun", tl.baruTahun); setV("baruKet", tl.baruKet);
       setV("pengetatanBautKet", tl.pengetatanBaut); setV("tambahMinyakLiter", tl.tambahMinyakLiter); setV("catatanPerbaikan", tl.catatanPerbaikan);
       setV("asalGarduRelokasi", tl.asalGarduRelokasi); setV("spekTrafoRelokasi", tl.spekTrafoRelokasi); setV("alasanManajemen", tl.alasanManajemen);
-      updateTindakPanels();
 
+      updateTindakPanels();
       setChronologyList(d.kronologis || []);
       photosData = Array.isArray(d.foto) ? d.foto : [];
       renderPhotoPreviews();
@@ -1626,29 +1287,25 @@
         if (d.ttd.pemeriksa) setV("ttdPemeriksa", d.ttd.pemeriksa);
         if (d.ttd.mengetahui) setV("ttdMengetahui", d.ttd.mengetahui);
       }
-      runAnomalyAssistant();
+      runMeggerAssistant();
+      computePreviousLoad();
     }
 
     trafoForm.addEventListener("input", saveDraft);
 
-    // Reset form
     document.getElementById("btnResetForm").addEventListener("click", () => {
       if (!confirm("Reset seluruh isian form ke kosong/awal?")) return;
       localStorage.removeItem(STORAGE_DRAFT_KEY);
       trafoForm.reset();
       trafoForm.dataset.editId = "";
+      document.getElementById("statusPembebanan").dataset.manualOverride = "";
       photosData = [];
       renderPhotoPreviews();
       setDefaultDateTime();
       setChronologyList([]);
-      document.querySelectorAll(".choice-row").forEach(group => {
-        group.querySelectorAll(".choice-btn").forEach((b, i) => {
-          b.classList.remove("active-ok", "active-bad");
-          if (i === 0) b.classList.add("active-ok");
-        });
-      });
       updateTindakPanels();
-      runAnomalyAssistant();
+      runMeggerAssistant();
+      computePreviousLoad();
       hideBanner(formStatus);
     });
 
@@ -1656,7 +1313,6 @@
       document.getElementById("configBody").classList.toggle("hidden");
     });
 
-    // Kirim data ke Google Spreadsheet
     async function submitFormToSheet() {
       const payload = collectPayload();
       if (!payload.kodeGardu || !payload.lokasiDesa || !payload.penyulang || !payload.petugas) {
@@ -1672,7 +1328,7 @@
       }
 
       try {
-        showBanner(formStatus, "Mengirim data pengukuran ke Google Spreadsheet...", "warn");
+        showBanner(formStatus, "Mengirim data pengukuran megger ke Google Spreadsheet...", "warn");
         await fetch(url, {
           method: "POST",
           mode: "no-cors",
@@ -1692,7 +1348,6 @@
       submitFormToSheet();
     });
 
-    // Buat Surat / Laporan
     function renderLetter(d) {
       const chronoHtml = (d.kronologis || []).length
         ? d.kronologis.map((k, i) => `<tr><td>${i + 1}</td><td><strong>${esc(k.jam)}</strong></td><td>${esc(k.uraian)}</td></tr>`).join("")
@@ -1705,26 +1360,30 @@
         : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto dilampirkan.</p>`;
 
       const tl = d.tindakLanjut || {};
-      let tlDetailHtml = `<li><strong>Status:</strong> ${esc(tl.status || "-")}</li><li><strong>Jenis Penanganan:</strong> ${esc(tl.jenis || "-")}</li>`;
+      const bs = tl.bebanSebelumnya || {};
+      const loadSummary = (bs.arusR || bs.arusS || bs.arusT || bs.persen || bs.statusPembebanan)
+        ? `R=${esc(bs.arusR || "-")} A, S=${esc(bs.arusS || "-")} A, T=${esc(bs.arusT || "-")} A, N=${esc(bs.arusN || "-")} A | Daya=${esc(bs.kva || "-")} kVA | Beban=${esc(bs.persen || "-")} % | Status: <strong>${esc(bs.statusPembebanan || "-")}</strong>${bs.keteranganWaktu ? ` (${esc(bs.keteranganWaktu)})` : ""}`
+        : "Belum dicatat";
+
+      let tlItems = `
+        <li><strong>Status Tindak Lanjut:</strong> ${esc(tl.status || "-")}</li>
+        <li><strong>Jenis Penanganan:</strong> ${esc(tl.jenis || "-")}</li>
+        <li><strong>Beban Sebelumnya &amp; Status Pembebanan:</strong> ${loadSummary}</li>
+      `;
       if (tl.jenis === "Ganti Trafo Baru") {
-        tlDetailHtml += `<li><strong>Unit Pengganti Baru:</strong> Merk ${esc(tl.baruMerk || "-")}, No. Seri ${esc(tl.baruSerial || "-")}, Kapasitas ${esc(tl.baruKapasitas || "-")} kVA, Tahun ${esc(tl.baruTahun || "-")} (${esc(tl.baruKet || "-")})</li>`;
+        tlItems += `<li><strong>Trafo Baru:</strong> Merk ${esc(tl.baruMerk || "-")}, No. Seri ${esc(tl.baruSerial || "-")}, Kapasitas ${esc(tl.baruKapasitas || "-")} kVA, Tahun ${esc(tl.baruTahun || "-")} (${esc(tl.baruKet || "-")})</li>`;
       } else if (tl.jenis === "Perbaikan (Pengetatan Baut / Penambahan Minyak)") {
-        tlDetailHtml += `<li><strong>Pengetatan Baut:</strong> ${esc(tl.pengetatanBaut || "-")} | <strong>Tambah Minyak:</strong> ${esc(tl.tambahMinyakLiter || "0")} L (${esc(tl.catatanPerbaikan || "-")})</li>`;
+        tlItems += `<li><strong>Perbaikan:</strong> Baut: ${esc(tl.pengetatanBaut || "-")} | Minyak: ${esc(tl.tambahMinyakLiter || "0")} L (${esc(tl.catatanPerbaikan || "-")})</li>`;
       } else if (tl.jenis === "Manajemen Relokasi Trafo Lain") {
-        tlDetailHtml += `<li><strong>Asal Unit Relokasi:</strong> ${esc(tl.asalGarduRelokasi || "-")} | <strong>Spek:</strong> ${esc(tl.spekTrafoRelokasi || "-")} (${esc(tl.alasanManajemen || "-")})</li>`;
+        tlItems += `<li><strong>Manajemen Relokasi:</strong> Asal: ${esc(tl.asalGarduRelokasi || "-")} | Spek: ${esc(tl.spekTrafoRelokasi || "-")} (${esc(tl.alasanManajemen || "-")})</li>`;
       }
 
       const m = d.megger || {};
-      const b = d.beban || {};
-      const f = d.fuse || {};
-      const g = d.grounding || {};
-      const gn = d.gangguan || {};
-      const v = d.tegangan || {};
 
       document.getElementById("letterSheet").innerHTML = `
         <div class="surat-kop">
           <h3>ULP GUNUNGSITOLI</h3>
-          <p>Form Pengukuran Trafo Distribusi (Deteksi Trafo Kontak) &amp; Permohonan Tindak Lanjut</p>
+          <p>Hasil Pengukuran Megger Trafo Distribusi (Deteksi Trafo Kontak) &amp; Tindak Lanjut</p>
         </div>
 
         <table class="ukur-table">
@@ -1768,30 +1427,6 @@
             <th>Sekunder – Sekunder (GΩ)</th>
             <td>r–s: ${esc(m.sekunderSekunder?.rs || "-")} | s–t: ${esc(m.sekunderSekunder?.st || "-")} | r–t: ${esc(m.sekunderSekunder?.rt || "-")} | r–n: ${esc(m.sekunderSekunder?.rn || "-")} | s–n: ${esc(m.sekunderSekunder?.sn || "-")} | t–n: ${esc(m.sekunderSekunder?.tn || "-")}</td>
           </tr>
-        </table>
-
-        <strong>Beban, Rating Fuse, Grounding, FCO/LA &amp; Tegangan</strong>
-        <table class="ukur-table">
-          <tr>
-            <th>Beban (${esc(b.incoming || "-")})</th>
-            <td>R: ${esc(b.arusR || "-")} A | S: ${esc(b.arusS || "-")} A | T: ${esc(b.arusT || "-")} A | N: ${esc(b.arusN || "-")} A | Total: <strong>${esc(b.persen || "-")} % (${esc(b.kva || "-")} kVA)</strong></td>
-          </tr>
-          <tr>
-            <th>Rating FCO / NT Fuse</th>
-            <td>FCO: R=${esc(f.fcoR || "-")}, S=${esc(f.fcoS || "-")}, T=${esc(f.fcoT || "-")} | NT: R=${esc(f.ntR || "-")}, S=${esc(f.ntS || "-")}, T=${esc(f.ntT || "-")}</td>
-          </tr>
-          <tr>
-            <th>Grounding</th>
-            <td>Tahanan (Ω): Body=${esc(g.tahananBody || "-")}, Arester=${esc(g.tahananArester || "-")}, Netral=${esc(g.tahananNetral || "-")} | Sambungan: Body=${esc(g.sambunganBody)}, Arester=${esc(g.sambunganArester)}, Netral=${esc(g.sambunganNetral)} | Arus Kawat (A): Body=${esc(g.arusBody || "-")}, Netral=${esc(g.arusNetral || "-")}</td>
-          </tr>
-          <tr>
-            <th>FCO &amp; LA Saat Gangguan</th>
-            <td>FCO: R=${esc(gn.fcoR)}, S=${esc(gn.fcoS)}, T=${esc(gn.fcoT)} | LA: R=${esc(gn.laR)}, S=${esc(gn.laS)}, T=${esc(gn.laT)}</td>
-          </tr>
-          <tr>
-            <th>Tegangan (V)</th>
-            <td>R–N: ${esc(v.rn || "-")} | S–N: ${esc(v.sn || "-")} | T–N: ${esc(v.tn || "-")} | R–S: ${esc(v.rs || "-")} | S–T: ${esc(v.st || "-")} | R–T: ${esc(v.rt || "-")} | Body–Tanah: <strong>${esc(v.bodyTanah || "-")}</strong> | Netral–Tanah: <strong>${esc(v.netralTanah || "-")}</strong></td>
-          </tr>
           <tr>
             <th>Hasil Deteksi</th>
             <td><strong>${esc(d.hasilDeteksi || "-")}</strong></td>
@@ -1802,8 +1437,8 @@
           </tr>
         </table>
 
-        <strong>Tindak Lanjut</strong>
-        <ul style="margin: 6px 0 14px; padding-left: 18px;">${tlDetailHtml}</ul>
+        <strong>Tindak Lanjut &amp; Beban Sebelum Kontak</strong>
+        <ul style="margin: 6px 0 14px; padding-left: 18px;">${tlItems}</ul>
 
         <strong>Kronologis Berdasarkan Jam</strong>
         <table class="ukur-table">
@@ -1859,7 +1494,7 @@
       }
     });
 
-    // ==================== DASHBOARD & PIN ====================
+    // ==================== DASHBOARD PIN ====================
     const pinModal = document.getElementById("pinModal");
     const pinForm = document.getElementById("pinForm");
     const pinError = document.getElementById("pinError");
@@ -1876,7 +1511,6 @@
     });
 
     document.getElementById("closePinModal").addEventListener("click", () => pinModal.classList.remove("open"));
-
     btnBackToForm.addEventListener("click", showFormView);
     document.getElementById("btnLockDash").addEventListener("click", () => {
       dashboardUnlocked = false;
@@ -1905,13 +1539,11 @@
       e.preventDefault();
       const pinVal = document.getElementById("pinInput").value.trim();
       const url = document.getElementById("scriptUrl").value.trim();
-
       if (!url) {
         pinError.textContent = "URL Google Apps Script belum diisi di bagian atas Form.";
         pinError.classList.remove("hidden");
         return;
       }
-
       try {
         const res = await fetch(`${url}?action=verifyPin&pin=${encodeURIComponent(pinVal)}`);
         const json = await res.json();
@@ -1925,7 +1557,7 @@
           pinError.classList.remove("hidden");
         }
       } catch (err) {
-        pinError.textContent = "Gagal memverifikasi PIN ke Spreadsheet: " + err.message;
+        pinError.textContent = "Gagal memverifikasi PIN: " + err.message;
         pinError.classList.remove("hidden");
       }
     });
@@ -1937,7 +1569,6 @@
         showBanner(dashStatus, "URL Google Apps Script belum diatur.", "warn");
         return;
       }
-
       try {
         showBanner(dashStatus, "Memuat data dari Spreadsheet...", "warn");
         const res = await fetch(`${url}?action=listMeasurements&pin=${encodeURIComponent(currentPinVerified)}`);
@@ -1981,7 +1612,7 @@
         if (dFrom && (!r.tanggal || r.tanggal < dFrom)) return false;
         if (dTo && (!r.tanggal || r.tanggal > dTo)) return false;
         if (q) {
-          const hay = [r.kodeGardu, r.lokasiDesa, r.penyulang, r.nomorSerial, r.merk, r.petugas, r.tindakLanjut?.jenis].join(" ").toLowerCase();
+          const hay = [r.kodeGardu, r.lokasiDesa, r.penyulang, r.nomorSerial, r.merk, r.petugas, r.tindakLanjut?.jenis, r.tindakLanjut?.bebanSebelumnya?.statusPembebanan].join(" ").toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -2013,20 +1644,30 @@
       document.getElementById("kpiSelesai").textContent = rows.filter(r => (r.tindakLanjut?.status || "") === "Selesai").length;
     }
 
+    function loadBadgeClass(st) {
+      if (st === "Overload") return "badge-overload";
+      if (st === "Underload") return "badge-underload";
+      if (st === "Normal") return "badge-normal";
+      return "badge-tindak";
+    }
+
     function renderRecordCards(rows) {
       const list = document.getElementById("dashList");
       if (!rows.length) {
-        list.innerHTML = `<div class="alert-box alert-warn">Tidak ada data pengukuran yang cocok dengan filter.</div>`;
+        list.innerHTML = `<div class="alert-box alert-warn">Tidak ada data pengukuran megger yang cocok dengan filter.</div>`;
         return;
       }
 
-      list.innerHTML = rows.map((r, idx) => {
+      list.innerHTML = rows.map(r => {
         const isKontak = r.hasilDeteksi === "Trafo kontak";
         const badgeDeteksi = isKontak
           ? `<span class="badge badge-kontak">Trafo kontak</span>`
           : `<span class="badge badge-aman">Tidak kontak</span>`;
         const tl = r.tindakLanjut || {};
+        const bs = tl.bebanSebelumnya || {};
         const tlLabel = tl.jenis ? `${tl.status || "-"} • ${tl.jenis}` : (tl.status || "Belum Ditindaklanjuti");
+        const loadText = bs.persen ? `${esc(bs.persen)} %` : "-";
+        const loadStatusText = bs.statusPembebanan || "Belum dihitung";
 
         return `
           <div class="record-card">
@@ -2040,7 +1681,8 @@
               <div>${badgeDeteksi}</div>
             </div>
             <div style="margin-top: 8px; font-size: 0.84rem;">
-              Kapasitas: <strong>${esc(r.kapasitasKva || "-")} kVA</strong> | Beban: <strong>${esc(r.beban?.persen || "-")} %</strong> | Tindak Lanjut: <span class="badge badge-tindak">${esc(tlLabel)}</span>
+              Kapasitas: <strong>${esc(r.kapasitasKva || "-")} kVA</strong> | Tegangan Uji: <strong>${esc(r.teganganUjiKv || "-")} kV</strong><br/>
+              Beban Sebelumnya: <strong>${loadText}</strong> <span class="badge ${loadBadgeClass(bs.statusPembebanan)}">${esc(loadStatusText)}</span> | Tindak Lanjut: <span class="badge badge-tindak">${esc(tlLabel)}</span>
             </div>
             <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
               <button type="button" class="btn-outline btn-sm btn-open-detail" data-rec-id="${escapeAttr(r.id)}">Detail &amp; Tindak Lanjut</button>
@@ -2063,7 +1705,6 @@
       });
     }
 
-    // Detail & Update Tindak Lanjut langsung dari Dashboard
     const detailModal = document.getElementById("detailModal");
     document.getElementById("closeDetailModal").addEventListener("click", () => detailModal.classList.remove("open"));
 
@@ -2071,19 +1712,24 @@
       const r = allRecords.find(x => x.id === recId);
       if (!r) return;
       const tl = r.tindakLanjut || {};
+      const bs = tl.bebanSebelumnya || {};
+      const m = r.megger || {};
 
       document.getElementById("detailModalTitle").textContent = `${r.kodeGardu || ""} — ${r.lokasiDesa || ""}`;
       document.getElementById("detailModalBody").innerHTML = `
         <p style="font-size: 0.85rem; margin-top: 0;">
           <strong>Tanggal/Jam:</strong> ${esc(r.tanggal || "-")} ${esc(r.jamPengukuran || "")} | <strong>Penyulang:</strong> ${esc(r.penyulang || "-")}<br/>
-          <strong>Trafo:</strong> ${esc(r.merk || "-")} (${esc(r.nomorSerial || "-")}), ${esc(r.kapasitasKva || "-")} kVA | <strong>Hasil Deteksi:</strong> <strong>${esc(r.hasilDeteksi || "-")}</strong><br/>
-          <strong>Beban:</strong> ${esc(r.beban?.persen || "-")} % (${esc(r.beban?.kva || "-")} kVA) | <strong>Tegangan Body–Tanah:</strong> ${esc(r.tegangan?.bodyTanah || "-")} V | <strong>Netral–Tanah:</strong> ${esc(r.tegangan?.netralTanah || "-")} V
+          <strong>Trafo:</strong> ${esc(r.merk || "-")} (${esc(r.nomorSerial || "-")}), ${esc(r.kapasitasKva || "-")} kVA | <strong>Tegangan Uji:</strong> ${esc(r.teganganUjiKv || "-")} kV<br/>
+          <strong>Hasil Deteksi:</strong> <strong>${esc(r.hasilDeteksi || "-")}</strong><br/>
+          <strong>Megger Primer–Body (GΩ):</strong> R=${esc(m.primerBody?.r || "-")}, S=${esc(m.primerBody?.s || "-")}, T=${esc(m.primerBody?.t || "-")}<br/>
+          <strong>Megger Primer–Sekunder (GΩ):</strong> R–r=${esc(m.primerSekunder?.rr || "-")}, S–s=${esc(m.primerSekunder?.ss || "-")}, T–t=${esc(m.primerSekunder?.tt || "-")}<br/>
+          <strong>Beban Sebelumnya:</strong> ${esc(bs.persen || "-")} % (${esc(bs.kva || "-")} kVA) — <strong>${esc(bs.statusPembebanan || "-")}</strong>
         </p>
 
         <div class="sub-group">
-          <h3 class="sub-group-title">Perbarui Tindak Lanjut</h3>
+          <h3 class="sub-group-title">Perbarui Tindak Lanjut &amp; Status Pembebanan</h3>
           <form id="modalTlForm">
-            <div class="grid-2 grid-auto">
+            <div class="grid-3 grid-auto">
               <div class="field">
                 <label>Status Tindak Lanjut</label>
                 <select id="mTlStatus">
@@ -2101,20 +1747,29 @@
                   <option value="Manajemen Relokasi Trafo Lain" ${tl.jenis === "Manajemen Relokasi Trafo Lain" ? "selected" : ""}>Manajemen Relokasi Trafo Lain</option>
                 </select>
               </div>
+              <div class="field">
+                <label>Status Pembebanan</label>
+                <select id="mLoadStatus">
+                  <option value="" ${!bs.statusPembebanan ? "selected" : ""}>-- Pilih --</option>
+                  <option value="Underload" ${bs.statusPembebanan === "Underload" ? "selected" : ""}>Underload</option>
+                  <option value="Normal" ${bs.statusPembebanan === "Normal" ? "selected" : ""}>Normal</option>
+                  <option value="Overload" ${bs.statusPembebanan === "Overload" ? "selected" : ""}>Overload</option>
+                </select>
+              </div>
             </div>
             <div class="grid-2 grid-auto" style="margin-top: 10px;">
+              <div class="field">
+                <label>Pembebanan (%)</label>
+                <input id="mLoadPct" type="text" value="${escapeAttr(bs.persen || "")}" placeholder="Contoh: 85.4" />
+              </div>
               <div class="field">
                 <label>Detail / Unit Baru / Perbaikan / Asal Relokasi</label>
                 <input id="mTlDetail" type="text" value="${escapeAttr(tl.baruKet || tl.catatanPerbaikan || tl.alasanManajemen || "")}" placeholder="Isi rincian penanganan" />
               </div>
-              <div class="field">
-                <label>Merk / Seri / KVA / Minyak (L) / Asal Gardu</label>
-                <input id="mTlSpek" type="text" value="${escapeAttr(tl.baruSerial || tl.tambahMinyakLiter || tl.spekTrafoRelokasi || "")}" placeholder="Spesifikasi / volume / unit" />
-              </div>
             </div>
             <div id="mTlStatusBanner" class="status-banner alert-ok"></div>
-            <div style="margin-top: 12px; display: flex; gap: 8px;">
-              <button type="submit" class="btn-primary" style="flex: 1;">Simpan Tindak Lanjut</button>
+            <div style="margin-top: 12px;">
+              <button type="submit" class="btn-primary" style="width: 100%;">Simpan Tindak Lanjut</button>
             </div>
           </form>
         </div>
@@ -2128,24 +1783,23 @@
         const banner = document.getElementById("mTlStatusBanner");
         const jenisVal = document.getElementById("mTlJenis").value;
         const statusVal = document.getElementById("mTlStatus").value;
+        const loadStatusVal = document.getElementById("mLoadStatus").value;
+        const loadPctVal = document.getElementById("mLoadPct").value.trim();
         const detailVal = document.getElementById("mTlDetail").value.trim();
-        const spekVal = document.getElementById("mTlSpek").value.trim();
 
         const updatedTl = {
           ...tl,
           status: statusVal,
-          jenis: jenisVal
+          jenis: jenisVal,
+          bebanSebelumnya: {
+            ...bs,
+            persen: loadPctVal,
+            statusPembebanan: loadStatusVal
+          }
         };
-        if (jenisVal === "Ganti Trafo Baru") {
-          updatedTl.baruKet = detailVal;
-          updatedTl.baruSerial = spekVal;
-        } else if (jenisVal === "Perbaikan (Pengetatan Baut / Penambahan Minyak)") {
-          updatedTl.catatanPerbaikan = detailVal;
-          updatedTl.tambahMinyakLiter = spekVal;
-        } else if (jenisVal === "Manajemen Relokasi Trafo Lain") {
-          updatedTl.alasanManajemen = detailVal;
-          updatedTl.spekTrafoRelokasi = spekVal;
-        }
+        if (jenisVal === "Ganti Trafo Baru") updatedTl.baruKet = detailVal;
+        else if (jenisVal === "Perbaikan (Pengetatan Baut / Penambahan Minyak)") updatedTl.catatanPerbaikan = detailVal;
+        else if (jenisVal === "Manajemen Relokasi Trafo Lain") updatedTl.alasanManajemen = detailVal;
 
         if (!url) {
           showBanner(banner, "URL Apps Script kosong.", "warn");
@@ -2182,11 +1836,12 @@
         .replace(/"/g, "&quot;");
     }
 
+    function escapeHtml(str) { return esc(str); }
+
     function escapeAttr(str) {
       return String(str || "").replace(/"/g, "&quot;");
     }
 
-    // Boot
     loadSavedMetaAndDraft();
   </script>
 </body>
