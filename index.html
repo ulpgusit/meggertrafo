@@ -34,7 +34,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: 84px;
+      padding-bottom: 86px;
     }
 
     .topbar {
@@ -85,6 +85,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
       border-bottom: 1px solid #e2e8f0;
       padding-bottom: 8px;
       margin-bottom: 14px;
@@ -100,7 +101,7 @@
       margin-top: 12px;
     }
 
-    .sub-group-title { margin: 0 0 10px; font-size: 0.88rem; font-weight: 700; color: #1e293b; }
+    .sub-group-title { margin: 0 0 10px; font-size: 0.9rem; font-weight: 700; color: #1e293b; }
 
     .grid-auto { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 600px) {
@@ -130,7 +131,7 @@
       font-weight: 700;
     }
 
-    textarea { min-height: 78px; resize: vertical; }
+    textarea { min-height: 76px; resize: vertical; }
     input:focus, select:focus, textarea:focus {
       outline: 3px solid rgba(15, 76, 129, 0.18);
       border-color: var(--primary);
@@ -160,8 +161,51 @@
       border: 1px solid rgba(255, 255, 255, 0.35);
     }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f8fafc; }
     .btn-danger-soft { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
     .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 0.82rem; }
+
+    /* Item Ukur Megger + Tombol Ukur & Foto */
+    .megger-item-card {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .megger-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .megger-item-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #0f172a;
+    }
+
+    .megger-item-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .megger-item-controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 540px) {
+      .megger-item-controls {
+        grid-template-columns: auto 1fr;
+        align-items: center;
+      }
+    }
 
     .alert-box {
       border-radius: 10px;
@@ -205,9 +249,9 @@
 
     .photo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 8px;
+      margin-top: 8px;
     }
     .photo-card {
       position: relative;
@@ -216,16 +260,25 @@
       overflow: hidden;
       background: #fff;
     }
-    .photo-card img { width: 100%; height: 88px; object-fit: cover; display: block; }
+    .photo-card img { width: 100%; height: 84px; object-fit: cover; display: block; }
+    .photo-caption {
+      font-size: 0.7rem;
+      padding: 3px 5px;
+      color: #334155;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: #f8fafc;
+    }
     .photo-rm {
       position: absolute;
       top: 4px;
       right: 4px;
-      min-height: 26px;
-      padding: 2px 7px;
-      font-size: 0.75rem;
+      min-height: 24px;
+      padding: 1px 6px;
+      font-size: 0.72rem;
       border-radius: 6px;
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.8);
       color: #fff;
     }
 
@@ -313,6 +366,7 @@
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
     }
 
+    /* Surat / Laporan Cetak */
     .surat-sheet {
       border: 1px solid #94a3b8;
       border-radius: 8px;
@@ -343,6 +397,28 @@
     }
     table.ukur-table th { background: #f1f5f9; }
 
+    .lampiran-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 10px;
+      margin: 8px 0 14px;
+    }
+    .lampiran-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px;
+      background: #fafafa;
+      font-size: 0.76rem;
+    }
+    .lampiran-card img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
     .ttd-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -368,7 +444,7 @@
     <div class="topbar-inner">
       <div>
         <h1 class="brand-title">ULP GUNUNGSITOLI — PENGUKURAN MEGGER TRAFO</h1>
-        <p class="brand-sub">Deteksi Trafo Kontak, Tindak Lanjut &amp; Beban Sebelum Kontak</p>
+        <p class="brand-sub">Checklist Dinamis Sheet, Foto Tiap Ukur &amp; Tindak Lanjut</p>
       </div>
       <div class="nav-actions">
         <button type="button" id="btnOpenDashboard" class="btn-light btn-sm">Cek Dashboard 🔒</button>
@@ -385,15 +461,18 @@
       <div class="card">
         <div class="section-head">
           <h2 class="section-title">Koneksi Google Spreadsheet (Apps Script)</h2>
-          <button type="button" id="toggleConfigBtn" class="btn-outline btn-sm">Sembunyikan / Tampil</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnReloadChecklist" class="btn-outline btn-sm">Muat Ulang Daftar Ukur</button>
+            <button type="button" id="toggleConfigBtn" class="btn-outline btn-sm">Sembunyikan / Tampil</button>
+          </div>
         </div>
         <div id="configBody">
           <div class="field">
             <label for="scriptUrl">URL Web App Google Apps Script</label>
             <input id="scriptUrl" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
           </div>
-          <div style="margin-top: 8px; font-size: 0.78rem; color: var(--muted);">
-            Draft otomatis tersimpan di perangkat ini. Nilai pembebanan &amp; statusnya ditempatkan di bagian Tindak Lanjut.
+          <div id="checklistInfo" style="margin-top: 8px; font-size: 0.78rem; color: var(--muted);">
+            Daftar pertanyaan megger bersumber dari sheet <strong>Daftar_Ukur_Megger</strong> (dapat ditambah/dikurangi langsung di Spreadsheet).
           </div>
         </div>
       </div>
@@ -431,10 +510,10 @@
         </div>
       </div>
 
-      <!-- 2. Data Trafo -->
+      <!-- 2. Data Trafo & Foto Nameplate -->
       <div class="card">
         <div class="section-head">
-          <h2 class="section-title">2. Data Trafo</h2>
+          <h2 class="section-title">2. Data Trafo &amp; Foto Nameplate</h2>
         </div>
         <div class="grid-4 grid-auto">
           <div class="field">
@@ -454,78 +533,43 @@
             <input id="tahunPembuatan" type="number" min="1970" max="2099" placeholder="Contoh: 2018" />
           </div>
         </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">Foto Nameplate Trafo</h3>
+          <div class="field">
+            <label for="nameplatePhotoInput">Ambil / Pilih Foto Nameplate Trafo</label>
+            <input id="nameplatePhotoInput" type="file" accept="image/*" capture="environment" multiple />
+            <div id="nameplatePreviewGrid" class="photo-grid"></div>
+          </div>
+        </div>
       </div>
 
-      <!-- 3. Hasil Megger (Fokus Utama) -->
+      <!-- 3. Hasil Megger Dinamis (Per Kategori & Tombol Ukur per Item) -->
       <div class="card">
         <div class="section-head">
-          <h2 class="section-title">3. Hasil Megger (GΩ)</h2>
+          <h2 class="section-title">3. Hasil Pengukuran Megger (Dinamis per Kategori)</h2>
         </div>
-        <div class="grid-2 grid-auto">
+
+        <div class="grid-2 grid-auto" style="margin-bottom: 10px;">
           <div class="field">
             <label for="teganganUjiKv">Tegangan Uji (kV)</label>
             <input id="teganganUjiKv" type="number" step="any" min="0" placeholder="Contoh: 2.5 atau 5" value="2.5" />
           </div>
         </div>
 
-        <div class="sub-group">
-          <h3 class="sub-group-title">1. Sisi Primer – Body (GΩ)</h3>
-          <div class="grid-3 grid-auto">
-            <div class="field"><label for="meg_pb_r">R – Body (GΩ)</label><input id="meg_pb_r" type="number" step="any" class="megger-input" /></div>
-            <div class="field"><label for="meg_pb_s">S – Body (GΩ)</label><input id="meg_pb_s" type="number" step="any" class="megger-input" /></div>
-            <div class="field"><label for="meg_pb_t">T – Body (GΩ)</label><input id="meg_pb_t" type="number" step="any" class="megger-input" /></div>
-          </div>
-        </div>
-
-        <div class="sub-group">
-          <h3 class="sub-group-title">2. Sisi Primer – Primer (GΩ)</h3>
-          <div class="grid-3 grid-auto">
-            <div class="field"><label for="meg_pp_rs">R – S (GΩ)</label><input id="meg_pp_rs" type="number" step="any" class="megger-input" /></div>
-            <div class="field"><label for="meg_pp_rt">R – T (GΩ)</label><input id="meg_pp_rt" type="number" step="any" class="megger-input" /></div>
-            <div class="field"><label for="meg_pp_st">S – T (GΩ)</label><input id="meg_pp_st" type="number" step="any" class="megger-input" /></div>
-          </div>
-        </div>
-
-        <div class="sub-group">
-          <h3 class="sub-group-title">3. Sisi Primer – Sekunder (GΩ)</h3>
-          <div class="grid-3 grid-auto">
-            <div class="field"><label for="meg_ps_rr">R – r (GΩ)</label><input id="meg_ps_rr" type="number" step="any" class="megger-input" /></div>
-            <div class="field"><label for="meg_ps_ss">S – s (GΩ)</label><input id="meg_ps_ss" type="number" step="any" class="megger-input" /></div>
-            <div class="field"><label for="meg_ps_tt">T – t (GΩ)</label><input id="meg_ps_tt" type="number" step="any" class="megger-input" /></div>
-          </div>
-        </div>
-
-        <div class="sub-group">
-          <h3 class="sub-group-title">4. Sisi Sekunder – Body (GΩ)</h3>
-          <div class="grid-4 grid-auto">
-            <div class="field"><label for="meg_sb_r">r – Body (GΩ)</label><input id="meg_sb_r" type="number" step="any" class="megger-input" /></div>
-            <div class="field"><label for="meg_sb_s">s – Body (GΩ)</label><input id="meg_sb_s" type="number" step="any" class="megger-input" /></div>
-            <div class="field"><label for="meg_sb_t">t – Body (GΩ)</label><input id="meg_sb_t" type="number" step="any" class="megger-input" /></div>
-            <div class="field"><label for="meg_sb_n">n – Body (GΩ)</label><input id="meg_sb_n" type="number" step="any" class="megger-input" /></div>
-          </div>
-        </div>
-
-        <div class="sub-group">
-          <h3 class="sub-group-title">5. Sisi Sekunder – Sekunder (GΩ)</h3>
-          <div class="grid-3 grid-auto">
-            <div class="field"><label for="meg_ss_rs">r – s (GΩ)</label><input id="meg_ss_rs" type="number" step="any" class="megger-input" /></div>
-            <div class="field"><label for="meg_ss_st">s – t (GΩ)</label><input id="meg_ss_st" type="number" step="any" class="megger-input" /></div>
-            <div class="field"><label for="meg_ss_rt">r – t (GΩ)</label><input id="meg_ss_rt" type="number" step="any" class="megger-input" /></div>
-            <div class="field"><label for="meg_ss_rn">r – n (GΩ)</label><input id="meg_ss_rn" type="number" step="any" class="megger-input" /></div>
-            <div class="field"><label for="meg_ss_sn">s – n (GΩ)</label><input id="meg_ss_sn" type="number" step="any" class="megger-input" /></div>
-            <div class="field"><label for="meg_ss_tn">t – n (GΩ)</label><input id="meg_ss_tn" type="number" step="any" class="megger-input" /></div>
-          </div>
+        <div id="dynamicMeggerContainer">
+          <div class="alert-box alert-info">Memuat daftar pertanyaan pengukuran megger...</div>
         </div>
       </div>
 
-      <!-- 4. Kesimpulan & Catatan Megger -->
+      <!-- 4. Kesimpulan & Catatan -->
       <div class="card">
         <div class="section-head">
           <h2 class="section-title">4. Kesimpulan &amp; Catatan Pengukuran Megger</h2>
         </div>
 
         <div id="meggerAssistBox" class="alert-box alert-ok">
-          <strong>Evaluasi Awal Megger:</strong> Belum ada nilai megger di bawah ambang waspada (&lt; 1 GΩ). Tetap pastikan hasil ukur sesuai standar sebelum menetapkan kesimpulan.
+          <strong>Evaluasi Awal Megger:</strong> Belum ada nilai megger di bawah 1 GΩ pada input saat ini. Tetap pastikan hasil ukur sesuai standar sebelum menetapkan kesimpulan.
         </div>
 
         <div class="grid-2 grid-auto" style="margin-top: 12px;">
@@ -543,10 +587,10 @@
         </div>
       </div>
 
-      <!-- 5. Tindak Lanjut & Pengukuran Beban Sebelum Kontak -->
+      <!-- 5. Tindak Lanjut, Beban Sebelum Kontak & Foto Trafo Setelah Dipasang -->
       <div class="card">
         <div class="section-head">
-          <h2 class="section-title">5. Tindak Lanjut &amp; Beban Sebelum Kontak</h2>
+          <h2 class="section-title">5. Tindak Lanjut, Beban Sebelum Kontak &amp; Foto Terpasang</h2>
         </div>
 
         <div class="grid-2 grid-auto">
@@ -569,9 +613,9 @@
           </div>
         </div>
 
-        <!-- Panel Beban Sebelum Kontak di dalam Tindak Lanjut -->
+        <!-- Beban Sebelum Kontak -->
         <div class="sub-group">
-          <h3 class="sub-group-title">Pengukuran Beban Sebelumnya (Evaluasi % Pembebanan Sebelum Kontak)</h3>
+          <h3 class="sub-group-title">Pengukuran Beban Sebelumnya (Status % Pembebanan Sebelum Kontak)</h3>
           <div class="grid-3 grid-auto">
             <div class="field">
               <label for="bebanKapasitasRef">Kapasitas Trafo Acuan (kVA)</label>
@@ -583,7 +627,7 @@
             </div>
             <div class="field">
               <label for="bebanTanggalRef">Tanggal / Ket. Beban Sebelumnya</label>
-              <input id="bebanTanggalRef" type="text" placeholder="Contoh: Pengukuran beban terakhir / sebelum gangguan" />
+              <input id="bebanTanggalRef" type="text" placeholder="Contoh: Beban terakhir sebelum kontak" />
             </div>
           </div>
 
@@ -614,11 +658,11 @@
             </div>
           </div>
           <div id="loadStatusBox" class="alert-box alert-info" style="margin-top: 10px;">
-            <strong>Status Pembebanan:</strong> Masukkan arus fasa (R/S/T) dan kapasitas kVA untuk menghitung % pembebanan (Underload &lt; 50%, Normal 50–80%, Overload &gt; 80%).
+            <strong>Status Pembebanan:</strong> Masukkan arus fasa (R/S/T) dan kapasitas kVA untuk menghitung % pembebanan (Underload &lt; 30%, Normal 30–80%, Overload &gt; 80%).
           </div>
         </div>
 
-        <!-- Panel Dinamis: Ganti Trafo Baru -->
+        <!-- Panel Ganti Trafo Baru -->
         <div id="panelGantiBaru" class="sub-group hidden">
           <h3 class="sub-group-title">Detail Ganti Trafo Baru</h3>
           <div class="grid-4 grid-auto">
@@ -633,7 +677,7 @@
           </div>
         </div>
 
-        <!-- Panel Dinamis: Perbaikan (Baut / Minyak) -->
+        <!-- Panel Perbaikan -->
         <div id="panelPerbaikan" class="sub-group hidden">
           <h3 class="sub-group-title">Detail Perbaikan (Pengetatan Baut / Penambahan Minyak)</h3>
           <div class="grid-3 grid-auto">
@@ -652,7 +696,7 @@
           </div>
         </div>
 
-        <!-- Panel Dinamis: Manajemen Relokasi Trafo Lain -->
+        <!-- Panel Manajemen Relokasi -->
         <div id="panelRelokasi" class="sub-group hidden">
           <h3 class="sub-group-title">Detail Manajemen Relokasi Trafo Lain (Stok Sama Tidak Tersedia)</h3>
           <div class="grid-3 grid-auto">
@@ -670,28 +714,31 @@
             </div>
           </div>
         </div>
+
+        <!-- Foto Trafo Setelah Dipasang -->
+        <div class="sub-group">
+          <h3 class="sub-group-title">Foto Trafo Setelah Dipasang / Selesai Tindak Lanjut</h3>
+          <div class="field">
+            <label for="installedPhotoInput">Ambil / Pilih Foto Trafo Setelah Dipasang</label>
+            <input id="installedPhotoInput" type="file" accept="image/*" capture="environment" multiple />
+            <div id="installedPreviewGrid" class="photo-grid"></div>
+          </div>
+        </div>
       </div>
 
-      <!-- 6. Kronologis Per Jam & Foto -->
+      <!-- 6. Kronologis Per Jam -->
       <div class="card">
         <div class="section-head">
-          <h2 class="section-title">6. Kronologis Berdasarkan Jam &amp; Lampiran Foto</h2>
+          <h2 class="section-title">6. Kronologis Berdasarkan Jam</h2>
         </div>
-
         <div id="chronoContainer"></div>
         <button type="button" id="addChronoBtn" class="btn-outline btn-sm">+ Tambah Baris Kronologis</button>
-
-        <div class="field" style="margin-top: 16px;">
-          <label for="photoInput">Lampiran Foto Pengukuran Megger / Kondisi / Tindak Lanjut</label>
-          <input id="photoInput" type="file" accept="image/*" multiple />
-          <div id="photoPreviewGrid" class="photo-grid"></div>
-        </div>
       </div>
 
       <!-- 7. Penandatangan -->
       <div class="card">
         <div class="section-head">
-          <h2 class="section-title">7. Penandatangan Surat / Berita Acara</h2>
+          <h2 class="section-title">7. Penandatangan Surat / Laporan</h2>
         </div>
         <div class="grid-3 grid-auto">
           <div class="field">
@@ -854,13 +901,41 @@
   </div>
 
   <script>
-    const STORAGE_DRAFT_KEY = "ulp_gst_megger_draft_v2";
-    const STORAGE_META_KEY = "ulp_gst_megger_meta_v2";
+    const STORAGE_DRAFT_KEY = "ulp_gst_megger_v3_draft";
+    const STORAGE_META_KEY = "ulp_gst_megger_v3_meta";
+    const STORAGE_CHECKLIST_KEY = "ulp_gst_megger_v3_checklist";
+
+    const DEFAULT_CHECKLIST = [
+      { id: "PB_R", category: "Primer - Body", label: "R - Body", unit: "GΩ", requirePhoto: true, order: 1 },
+      { id: "PB_S", category: "Primer - Body", label: "S - Body", unit: "GΩ", requirePhoto: true, order: 2 },
+      { id: "PB_T", category: "Primer - Body", label: "T - Body", unit: "GΩ", requirePhoto: true, order: 3 },
+      { id: "PP_RS", category: "Primer - Primer", label: "R - S", unit: "GΩ", requirePhoto: true, order: 4 },
+      { id: "PP_RT", category: "Primer - Primer", label: "R - T", unit: "GΩ", requirePhoto: true, order: 5 },
+      { id: "PP_ST", category: "Primer - Primer", label: "S - T", unit: "GΩ", requirePhoto: true, order: 6 },
+      { id: "PS_RR", category: "Primer - Sekunder", label: "R - r", unit: "GΩ", requirePhoto: true, order: 7 },
+      { id: "PS_SS", category: "Primer - Sekunder", label: "S - s", unit: "GΩ", requirePhoto: true, order: 8 },
+      { id: "PS_TT", category: "Primer - Sekunder", label: "T - t", unit: "GΩ", requirePhoto: true, order: 9 },
+      { id: "SB_R", category: "Sekunder - Body", label: "r - Body", unit: "GΩ", requirePhoto: true, order: 10 },
+      { id: "SB_S", category: "Sekunder - Body", label: "s - Body", unit: "GΩ", requirePhoto: true, order: 11 },
+      { id: "SB_T", category: "Sekunder - Body", label: "t - Body", unit: "GΩ", requirePhoto: true, order: 12 },
+      { id: "SB_N", category: "Sekunder - Body", label: "n - Body", unit: "GΩ", requirePhoto: true, order: 13 },
+      { id: "SS_RS", category: "Sekunder - Sekunder", label: "r - s", unit: "GΩ", requirePhoto: true, order: 14 },
+      { id: "SS_ST", category: "Sekunder - Sekunder", label: "s - t", unit: "GΩ", requirePhoto: true, order: 15 },
+      { id: "SS_RT", category: "Sekunder - Sekunder", label: "r - t", unit: "GΩ", requirePhoto: true, order: 16 },
+      { id: "SS_RN", category: "Sekunder - Sekunder", label: "r - n", unit: "GΩ", requirePhoto: true, order: 17 },
+      { id: "SS_SN", category: "Sekunder - Sekunder", label: "s - n", unit: "GΩ", requirePhoto: true, order: 18 },
+      { id: "SS_TN", category: "Sekunder - Sekunder", label: "t - n", unit: "GΩ", requirePhoto: true, order: 19 }
+    ];
+
+    let checklistItems = [...DEFAULT_CHECKLIST];
+    let meggerValues = {}; // { [itemId]: string }
+    let meggerItemPhotos = {}; // { [itemId]: [{ name, dataUrl }] }
+    let nameplatePhotos = []; // [{ name, dataUrl }]
+    let installedPhotos = []; // [{ name, dataUrl }]
 
     let dashboardUnlocked = false;
     let currentPinVerified = "";
     let allRecords = [];
-    let photosData = [];
 
     const formView = document.getElementById("formView");
     const dashboardView = document.getElementById("dashboardView");
@@ -886,6 +961,227 @@
 
     function hideBanner(el) {
       el.className = "status-banner";
+    }
+
+    // Kompresi foto otomatis
+    function compressImage(file, maxDim = 1024, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderSimplePhotoGrid(container, arr, onRemove) {
+      container.innerHTML = "";
+      (arr || []).forEach((p, idx) => {
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        card.innerHTML = `
+          <img src="${p.dataUrl}" alt="${escapeAttr(p.name)}" />
+          <div class="photo-caption">${esc(p.name)}</div>
+          <button type="button" class="photo-rm">✕</button>
+        `;
+        card.querySelector(".photo-rm").addEventListener("click", () => onRemove(idx));
+        container.appendChild(card);
+      });
+    }
+
+    // Foto Nameplate
+    document.getElementById("nameplatePhotoInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) {
+        nameplatePhotos.push({ name: f.name, dataUrl: await compressImage(f) });
+      }
+      renderSimplePhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, idx => {
+        nameplatePhotos.splice(idx, 1);
+        renderSimplePhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, arguments.callee);
+        saveDraft();
+      });
+      e.target.value = "";
+      saveDraft();
+    });
+
+    // Foto Trafo Setelah Dipasang
+    document.getElementById("installedPhotoInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) {
+        installedPhotos.push({ name: f.name, dataUrl: await compressImage(f) });
+      }
+      renderSimplePhotoGrid(document.getElementById("installedPreviewGrid"), installedPhotos, idx => {
+        installedPhotos.splice(idx, 1);
+        renderSimplePhotoGrid(document.getElementById("installedPreviewGrid"), installedPhotos, arguments.callee);
+        saveDraft();
+      });
+      e.target.value = "";
+      saveDraft();
+    });
+
+    // Render daftar ukur megger dinamis per kategori + tombol Ukur per item
+    function renderDynamicMeggerChecklist() {
+      const container = document.getElementById("dynamicMeggerContainer");
+      if (!checklistItems.length) {
+        container.innerHTML = `<div class="alert-box alert-warn">Belum ada item aktif di sheet Daftar_Ukur_Megger.</div>`;
+        return;
+      }
+
+      const grouped = new Map();
+      checklistItems.forEach(item => {
+        const cat = item.category || "Lainnya";
+        if (!grouped.has(cat)) grouped.set(cat, []);
+        grouped.get(cat).push(item);
+      });
+
+      container.innerHTML = "";
+      grouped.forEach((items, category) => {
+        const catBox = document.createElement("div");
+        catBox.className = "sub-group";
+        catBox.innerHTML = `<h3 class="sub-group-title">${esc(category)}</h3>`;
+
+        items.forEach(item => {
+          const val = meggerValues[item.id] !== undefined ? meggerValues[item.id] : "";
+          const pList = Array.isArray(meggerItemPhotos[item.id]) ? meggerItemPhotos[item.id] : [];
+          const reqBadge = item.requirePhoto ? "Wajib Foto" : "Opsional Foto";
+
+          const card = document.createElement("div");
+          card.className = "megger-item-card";
+          card.innerHTML = `
+            <div class="megger-item-head">
+              <div>
+                <div class="megger-item-title">${esc(item.label)} (${esc(item.unit || "GΩ")})</div>
+                <div class="megger-item-meta">Kategori: ${esc(category)} • ${reqBadge} • Foto: <strong class="photo-count-lbl">${pList.length}</strong></div>
+              </div>
+              <button type="button" class="btn-accent btn-sm btn-ukur-item" data-item-id="${escapeAttr(item.id)}">
+                📷 Ukur ${esc(item.label)}
+              </button>
+            </div>
+            <div class="megger-item-controls">
+              <input type="file" accept="image/*" capture="environment" multiple class="hidden item-file-input" data-item-id="${escapeAttr(item.id)}" />
+              <div class="field">
+                <label>Nilai Hasil Ukur (${esc(item.unit || "GΩ")})</label>
+                <input type="number" step="any" class="megger-val-input" data-item-id="${escapeAttr(item.id)}" value="${escapeAttr(val)}" placeholder="Ketik nilai ${esc(item.unit || "GΩ")} setelah jepret foto..." />
+              </div>
+            </div>
+            <div class="photo-grid item-photo-grid" data-item-id="${escapeAttr(item.id)}"></div>
+          `;
+
+          const fileInp = card.querySelector(".item-file-input");
+          const valInp = card.querySelector(".megger-val-input");
+          const btnUkur = card.querySelector(".btn-ukur-item");
+          const gridEl = card.querySelector(".item-photo-grid");
+          const countLbl = card.querySelector(".photo-count-lbl");
+
+          const refreshItemPhotos = () => {
+            const arr = meggerItemPhotos[item.id] || [];
+            countLbl.textContent = arr.length;
+            renderSimplePhotoGrid(gridEl, arr, idx => {
+              meggerItemPhotos[item.id].splice(idx, 1);
+              refreshItemPhotos();
+              saveDraft();
+            });
+          };
+
+          btnUkur.addEventListener("click", () => {
+            fileInp.click();
+          });
+
+          fileInp.addEventListener("change", async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (!files.length) return;
+            if (!meggerItemPhotos[item.id]) meggerItemPhotos[item.id] = [];
+            for (const f of files) {
+              meggerItemPhotos[item.id].push({ name: f.name, dataUrl: await compressImage(f) });
+            }
+            fileInp.value = "";
+            refreshItemPhotos();
+            saveDraft();
+            // Setelah dijepret/dipilih, langsung arahkan pengguna untuk mengetik nilai ukurnya
+            valInp.focus();
+          });
+
+          valInp.addEventListener("input", () => {
+            meggerValues[item.id] = valInp.value;
+            runMeggerAssistant();
+            saveDraft();
+          });
+
+          refreshItemPhotos();
+          catBox.appendChild(card);
+        });
+
+        container.appendChild(catBox);
+      });
+
+      runMeggerAssistant();
+    }
+
+    // Muat daftar pertanyaan dari sheet Daftar_Ukur_Megger via Apps Script
+    async function fetchChecklistFromSheet(showFeedback = false) {
+      const url = document.getElementById("scriptUrl").value.trim();
+      const infoEl = document.getElementById("checklistInfo");
+      if (!url) {
+        if (showFeedback) showBanner(formStatus, "URL Apps Script kosong, menggunakan daftar ukur default.", "warn");
+        return;
+      }
+
+      try {
+        if (showFeedback) showBanner(formStatus, "Mengambil daftar ukur dari sheet Daftar_Ukur_Megger...", "warn");
+        const res = await fetch(`${url}?action=getChecklist`);
+        const json = await res.json();
+        if (json.ok && Array.isArray(json.items) && json.items.length > 0) {
+          checklistItems = json.items;
+          localStorage.setItem(STORAGE_CHECKLIST_KEY, JSON.stringify(checklistItems));
+          infoEl.innerHTML = `Memakai <strong>${checklistItems.length}</strong> item ukur aktif dari sheet <strong>Daftar_Ukur_Megger</strong>.`;
+          renderDynamicMeggerChecklist();
+          if (showFeedback) showBanner(formStatus, "Daftar ukur berhasil dimuat dari Spreadsheet.", "ok");
+        }
+      } catch (e) {
+        if (showFeedback) showBanner(formStatus, "Gagal memuat daftar ukur dari sheet, memakai daftar tersimpan/default.", "warn");
+      }
+    }
+
+    document.getElementById("btnReloadChecklist").addEventListener("click", () => fetchChecklistFromSheet(true));
+
+    // Evaluasi awal nilai megger
+    function runMeggerAssistant() {
+      const low = [];
+      checklistItems.forEach(item => {
+        const num = parseFloat(meggerValues[item.id]);
+        if (!isNaN(num) && num < 1) {
+          low.push(`${item.category} — ${item.label}: <strong>${num} ${escapeHtml(item.unit || "GΩ")}</strong>`);
+        }
+      });
+
+      const box = document.getElementById("meggerAssistBox");
+      if (low.length > 0) {
+        box.className = "alert-box alert-danger";
+        box.innerHTML = `<strong>Nilai Megger Rendah (&lt; 1 GΩ):</strong><br/>• ${low.join("<br/>• ")}`;
+      } else {
+        box.className = "alert-box alert-ok";
+        box.innerHTML = `<strong>Evaluasi Awal Megger:</strong> Belum ada nilai megger di bawah 1 GΩ pada input saat ini. Tetap tetapkan kesimpulan akhir sesuai hasil pengujian.`;
+      }
     }
 
     // Kronologis
@@ -938,7 +1234,7 @@
     function setChronologyList(list) {
       chronoContainer.innerHTML = "";
       if (!list || !list.length) {
-        addChronoRow("08:30", "Persiapan alat megger dan pengukuran tahanan isolasi trafo.");
+        addChronoRow("08:30", "Persiapan alat megger dan pengambilan foto nameplate trafo.");
         return;
       }
       list.forEach(item => addChronoRow(item.jam, item.uraian));
@@ -1023,100 +1319,19 @@
       saveDraft();
     });
 
-    // Evaluasi awal nilai megger
-    function runMeggerAssistant() {
-      const items = Array.from(document.querySelectorAll(".megger-input"))
-        .map(inp => {
-          const lbl = inp.previousElementSibling ? inp.previousElementSibling.textContent : inp.id;
-          return { label: lbl, val: parseFloat(inp.value) };
-        })
-        .filter(x => !isNaN(x.val));
-
-      const low = items.filter(x => x.val < 1);
-      const box = document.getElementById("meggerAssistBox");
-
-      if (low.length > 0) {
-        box.className = "alert-box alert-danger";
-        box.innerHTML = `<strong>Nilai Megger Rendah (&lt; 1 GΩ):</strong><br/>• ${low.map(x => `${escapeHtml(x.label)}: <strong>${x.val} GΩ</strong>`).join("<br/>• ")}`;
-      } else {
-        box.className = "alert-box alert-ok";
-        box.innerHTML = `<strong>Evaluasi Awal Megger:</strong> Belum ada nilai megger di bawah 1 GΩ pada input saat ini. Tetap tetapkan kesimpulan akhir sesuai hasil pengujian.`;
-      }
-    }
-
-    document.querySelectorAll(".megger-input").forEach(inp => {
-      inp.addEventListener("input", () => {
-        runMeggerAssistant();
-        saveDraft();
-      });
-    });
-
-    // Kompresi foto
-    const photoInput = document.getElementById("photoInput");
-    const photoPreviewGrid = document.getElementById("photoPreviewGrid");
-
-    photoInput.addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
-      for (const file of files) {
-        const dataUrl = await compressImage(file, 1024, 0.72);
-        photosData.push({ name: file.name, dataUrl });
-      }
-      renderPhotoPreviews();
-      saveDraft();
-      photoInput.value = "";
-    });
-
-    function compressImage(file, maxDim = 1024, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              if (width > height) {
-                height = Math.round((height * maxDim) / width);
-                width = maxDim;
-              } else {
-                width = Math.round((width * maxDim) / height);
-                height = maxDim;
-              }
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject;
-          img.src = reader.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function renderPhotoPreviews() {
-      photoPreviewGrid.innerHTML = "";
-      photosData.forEach((p, idx) => {
-        const card = document.createElement("div");
-        card.className = "photo-card";
-        card.innerHTML = `
-          <img src="${p.dataUrl}" alt="${escapeAttr(p.name)}" />
-          <button type="button" class="photo-rm" data-idx="${idx}">✕</button>
-        `;
-        card.querySelector(".photo-rm").addEventListener("click", () => {
-          photosData.splice(idx, 1);
-          renderPhotoPreviews();
-          saveDraft();
-        });
-        photoPreviewGrid.appendChild(card);
-      });
-    }
-
-    // Kumpulkan payload
+    // Kumpulkan payload lengkap
     function collectPayload() {
       const val = id => document.getElementById(id).value.trim();
+      const meggerResults = checklistItems.map(item => ({
+        id: item.id,
+        category: item.category,
+        label: item.label,
+        unit: item.unit || "GΩ",
+        value: meggerValues[item.id] !== undefined ? String(meggerValues[item.id]).trim() : "",
+        requirePhoto: !!item.requirePhoto,
+        photos: Array.isArray(meggerItemPhotos[item.id]) ? meggerItemPhotos[item.id] : []
+      }));
+
       return {
         id: document.getElementById("trafoForm").dataset.editId || ("MGR-" + Date.now()),
         timestamp: new Date().toISOString(),
@@ -1132,18 +1347,10 @@
         nomorSerial: val("nomorSerial"),
         kapasitasKva: val("kapasitasKva"),
         tahunPembuatan: val("tahunPembuatan"),
+        fotoNameplate: nameplatePhotos,
 
         teganganUjiKv: val("teganganUjiKv"),
-        megger: {
-          primerBody: { r: val("meg_pb_r"), s: val("meg_pb_s"), t: val("meg_pb_t") },
-          primerPrimer: { rs: val("meg_pp_rs"), rt: val("meg_pp_rt"), st: val("meg_pp_st") },
-          primerSekunder: { rr: val("meg_ps_rr"), ss: val("meg_ps_ss"), tt: val("meg_ps_tt") },
-          sekunderBody: { r: val("meg_sb_r"), s: val("meg_sb_s"), t: val("meg_sb_t"), n: val("meg_sb_n") },
-          sekunderSekunder: {
-            rs: val("meg_ss_rs"), st: val("meg_ss_st"), rt: val("meg_ss_rt"),
-            rn: val("meg_ss_rn"), sn: val("meg_ss_sn"), tn: val("meg_ss_tn")
-          }
-        },
+        meggerResults,
 
         hasilDeteksi: val("hasilDeteksi"),
         catatan: val("catatan"),
@@ -1173,11 +1380,11 @@
           catatanPerbaikan: val("catatanPerbaikan"),
           asalGarduRelokasi: val("asalGarduRelokasi"),
           spekTrafoRelokasi: val("spekTrafoRelokasi"),
-          alasanManajemen: val("alasanManajemen")
+          alasanManajemen: val("alasanManajemen"),
+          fotoSetelahPasang: installedPhotos
         },
 
         kronologis: getChronologyList(),
-        foto: photosData,
 
         ttd: {
           pelaksana: val("ttdPelaksana") || val("petugas"),
@@ -1185,6 +1392,19 @@
           mengetahui: val("ttdMengetahui")
         }
       };
+    }
+
+    // Validasi setiap hasil ukur harus dilampirkan foto
+    function validateItemPhotos(payload) {
+      const missing = [];
+      (payload.meggerResults || []).forEach(item => {
+        const hasVal = item.value !== "";
+        const photoCount = (item.photos || []).length;
+        if ((hasVal || item.requirePhoto) && photoCount === 0) {
+          missing.push(`${item.category} — ${item.label}`);
+        }
+      });
+      return missing;
     }
 
     function saveDraft() {
@@ -1201,6 +1421,14 @@
     }
 
     function loadSavedMetaAndDraft() {
+      const savedChecklist = localStorage.getItem(STORAGE_CHECKLIST_KEY);
+      if (savedChecklist) {
+        try {
+          const parsed = JSON.parse(savedChecklist);
+          if (Array.isArray(parsed) && parsed.length) checklistItems = parsed;
+        } catch (e) {}
+      }
+
       const metaRaw = localStorage.getItem(STORAGE_META_KEY);
       if (metaRaw) {
         try {
@@ -1216,6 +1444,7 @@
       if (!draftRaw) {
         setDefaultDateTime();
         setChronologyList([]);
+        renderDynamicMeggerChecklist();
         return;
       }
 
@@ -1224,6 +1453,7 @@
       } catch (e) {
         setDefaultDateTime();
         setChronologyList([]);
+        renderDynamicMeggerChecklist();
       }
     }
 
@@ -1246,13 +1476,20 @@
       setV("tahunPembuatan", d.tahunPembuatan);
       setV("teganganUjiKv", d.teganganUjiKv || "2.5");
 
-      const m = d.megger || {};
-      setV("meg_pb_r", m.primerBody?.r); setV("meg_pb_s", m.primerBody?.s); setV("meg_pb_t", m.primerBody?.t);
-      setV("meg_pp_rs", m.primerPrimer?.rs); setV("meg_pp_rt", m.primerPrimer?.rt); setV("meg_pp_st", m.primerPrimer?.st);
-      setV("meg_ps_rr", m.primerSekunder?.rr); setV("meg_ps_ss", m.primerSekunder?.ss); setV("meg_ps_tt", m.primerSekunder?.tt);
-      setV("meg_sb_r", m.sekunderBody?.r); setV("meg_sb_s", m.sekunderBody?.s); setV("meg_sb_t", m.sekunderBody?.t); setV("meg_sb_n", m.sekunderBody?.n);
-      setV("meg_ss_rs", m.sekunderSekunder?.rs); setV("meg_ss_st", m.sekunderSekunder?.st); setV("meg_ss_rt", m.sekunderSekunder?.rt);
-      setV("meg_ss_rn", m.sekunderSekunder?.rn); setV("meg_ss_sn", m.sekunderSekunder?.sn); setV("meg_ss_tn", m.sekunderSekunder?.tn);
+      nameplatePhotos = Array.isArray(d.fotoNameplate) ? d.fotoNameplate : [];
+      renderSimplePhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, idx => {
+        nameplatePhotos.splice(idx, 1);
+        renderSimplePhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, arguments.callee);
+        saveDraft();
+      });
+
+      meggerValues = {};
+      meggerItemPhotos = {};
+      (d.meggerResults || []).forEach(item => {
+        meggerValues[item.id] = item.value || "";
+        meggerItemPhotos[item.id] = Array.isArray(item.photos) ? item.photos : [];
+      });
+      renderDynamicMeggerChecklist();
 
       setV("hasilDeteksi", d.hasilDeteksi || "Tidak kontak");
       setV("catatan", d.catatan);
@@ -1277,17 +1514,21 @@
       setV("pengetatanBautKet", tl.pengetatanBaut); setV("tambahMinyakLiter", tl.tambahMinyakLiter); setV("catatanPerbaikan", tl.catatanPerbaikan);
       setV("asalGarduRelokasi", tl.asalGarduRelokasi); setV("spekTrafoRelokasi", tl.spekTrafoRelokasi); setV("alasanManajemen", tl.alasanManajemen);
 
+      installedPhotos = Array.isArray(tl.fotoSetelahPasang) ? tl.fotoSetelahPasang : [];
+      renderSimplePhotoGrid(document.getElementById("installedPreviewGrid"), installedPhotos, idx => {
+        installedPhotos.splice(idx, 1);
+        renderSimplePhotoGrid(document.getElementById("installedPreviewGrid"), installedPhotos, arguments.callee);
+        saveDraft();
+      });
+
       updateTindakPanels();
       setChronologyList(d.kronologis || []);
-      photosData = Array.isArray(d.foto) ? d.foto : [];
-      renderPhotoPreviews();
 
       if (d.ttd) {
         if (d.ttd.pelaksana) setV("ttdPelaksana", d.ttd.pelaksana);
         if (d.ttd.pemeriksa) setV("ttdPemeriksa", d.ttd.pemeriksa);
         if (d.ttd.mengetahui) setV("ttdMengetahui", d.ttd.mengetahui);
       }
-      runMeggerAssistant();
       computePreviousLoad();
     }
 
@@ -1299,12 +1540,16 @@
       trafoForm.reset();
       trafoForm.dataset.editId = "";
       document.getElementById("statusPembebanan").dataset.manualOverride = "";
-      photosData = [];
-      renderPhotoPreviews();
+      meggerValues = {};
+      meggerItemPhotos = {};
+      nameplatePhotos = [];
+      installedPhotos = [];
+      renderSimplePhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, () => {});
+      renderSimplePhotoGrid(document.getElementById("installedPreviewGrid"), installedPhotos, () => {});
       setDefaultDateTime();
       setChronologyList([]);
+      renderDynamicMeggerChecklist();
       updateTindakPanels();
-      runMeggerAssistant();
       computePreviousLoad();
       hideBanner(formStatus);
     });
@@ -1313,10 +1558,21 @@
       document.getElementById("configBody").classList.toggle("hidden");
     });
 
+    // Kirim ke Google Spreadsheet
     async function submitFormToSheet() {
       const payload = collectPayload();
       if (!payload.kodeGardu || !payload.lokasiDesa || !payload.penyulang || !payload.petugas) {
         showBanner(formStatus, "Lengkapi dulu Tanggal, Jam, Kode Gardu, Lokasi (Desa), Penyulang, dan Petugas.", "warn");
+        return;
+      }
+
+      const missingPhotos = validateItemPhotos(payload);
+      if (missingPhotos.length > 0) {
+        showBanner(
+          formStatus,
+          "Setiap hasil ukur harus melampirkan foto. Foto belum ada pada: " + missingPhotos.join(", "),
+          "danger"
+        );
         return;
       }
 
@@ -1328,7 +1584,7 @@
       }
 
       try {
-        showBanner(formStatus, "Mengirim data pengukuran megger ke Google Spreadsheet...", "warn");
+        showBanner(formStatus, "Mengirim data pengukuran & foto ke Google Spreadsheet...", "warn");
         await fetch(url, {
           method: "POST",
           mode: "no-cors",
@@ -1348,16 +1604,61 @@
       submitFormToSheet();
     });
 
+    // Render Surat / Laporan lengkap dengan semua lampiran foto
     function renderLetter(d) {
       const chronoHtml = (d.kronologis || []).length
         ? d.kronologis.map((k, i) => `<tr><td>${i + 1}</td><td><strong>${esc(k.jam)}</strong></td><td>${esc(k.uraian)}</td></tr>`).join("")
         : `<tr><td colspan="3" style="color: var(--muted);">Tidak ada kronologis dicatat.</td></tr>`;
 
-      const photosHtml = (d.foto && d.foto.length)
-        ? `<div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:8px;">
-            ${d.foto.map(p => `<img src="${p.dataUrl}" alt="${esc(p.name)}" style="max-width:190px; max-height:140px; border:1px solid #cbd5e1; border-radius:4px;" />`).join("")}
-           </div>`
-        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto dilampirkan.</p>`;
+      const meggerRowsHtml = (d.meggerResults || []).map((item, i) => {
+        const pCount = (item.photos || []).length;
+        return `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${esc(item.category)}</td>
+            <td><strong>${esc(item.label)}</strong></td>
+            <td><strong>${esc(item.value || "-")}</strong> ${esc(item.unit || "GΩ")}</td>
+            <td>${pCount} foto</td>
+          </tr>
+        `;
+      }).join("");
+
+      const nameplateCardsHtml = (d.fotoNameplate || []).length
+        ? `<div class="lampiran-grid">${d.fotoNameplate.map(p => `
+            <div class="lampiran-card">
+              <img src="${p.dataUrl}" alt="${esc(p.name)}" />
+              <div><strong>Nameplate Trafo</strong></div>
+              <div>${esc(p.name)}</div>
+            </div>
+          `).join("")}</div>`
+        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto nameplate dilampirkan.</p>`;
+
+      const itemPhotoCards = [];
+      (d.meggerResults || []).forEach(item => {
+        (item.photos || []).forEach(p => {
+          itemPhotoCards.push(`
+            <div class="lampiran-card">
+              <img src="${p.dataUrl}" alt="${esc(item.label)}" />
+              <div><strong>${esc(item.category)} — ${esc(item.label)}</strong></div>
+              <div>Nilai: <strong>${esc(item.value || "-")} ${esc(item.unit || "GΩ")}</strong></div>
+            </div>
+          `);
+        });
+      });
+      const meggerPhotosHtml = itemPhotoCards.length
+        ? `<div class="lampiran-grid">${itemPhotoCards.join("")}</div>`
+        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto pengukuran megger dilampirkan.</p>`;
+
+      const installedList = d.tindakLanjut?.fotoSetelahPasang || [];
+      const installedCardsHtml = installedList.length
+        ? `<div class="lampiran-grid">${installedList.map(p => `
+            <div class="lampiran-card">
+              <img src="${p.dataUrl}" alt="${esc(p.name)}" />
+              <div><strong>Trafo Setelah Dipasang</strong></div>
+              <div>${esc(p.name)}</div>
+            </div>
+          `).join("")}</div>`
+        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto trafo setelah dipasang dilampirkan.</p>`;
 
       const tl = d.tindakLanjut || {};
       const bs = tl.bebanSebelumnya || {};
@@ -1378,12 +1679,10 @@
         tlItems += `<li><strong>Manajemen Relokasi:</strong> Asal: ${esc(tl.asalGarduRelokasi || "-")} | Spek: ${esc(tl.spekTrafoRelokasi || "-")} (${esc(tl.alasanManajemen || "-")})</li>`;
       }
 
-      const m = d.megger || {};
-
       document.getElementById("letterSheet").innerHTML = `
         <div class="surat-kop">
           <h3>ULP GUNUNGSITOLI</h3>
-          <p>Hasil Pengukuran Megger Trafo Distribusi (Deteksi Trafo Kontak) &amp; Tindak Lanjut</p>
+          <p>Laporan Pengukuran Megger Trafo Distribusi, Lampiran Foto &amp; Tindak Lanjut</p>
         </div>
 
         <table class="ukur-table">
@@ -1403,38 +1702,27 @@
             <th>Merk / No. Serial</th><td>${esc(d.merk || "-")} / ${esc(d.nomorSerial || "-")}</td>
             <th>Kapasitas / Tahun</th><td>${esc(d.kapasitasKva || "-")} kVA / ${esc(d.tahunPembuatan || "-")}</td>
           </tr>
+          <tr>
+            <th>Tegangan Uji</th><td>${esc(d.teganganUjiKv || "-")} kV</td>
+            <th>Hasil Deteksi</th><td><strong>${esc(d.hasilDeteksi || "-")}</strong></td>
+          </tr>
+          <tr>
+            <th>Catatan</th><td colspan="3">${esc(d.catatan || "-")}</td>
+          </tr>
         </table>
 
-        <strong>Hasil Megger (Tegangan Uji: ${esc(d.teganganUjiKv || "-")} kV)</strong>
+        <strong>Hasil Pengukuran Megger</strong>
         <table class="ukur-table">
-          <tr>
-            <th>Primer – Body (GΩ)</th>
-            <td>R–Body: ${esc(m.primerBody?.r || "-")} | S–Body: ${esc(m.primerBody?.s || "-")} | T–Body: ${esc(m.primerBody?.t || "-")}</td>
-          </tr>
-          <tr>
-            <th>Primer – Primer (GΩ)</th>
-            <td>R–S: ${esc(m.primerPrimer?.rs || "-")} | R–T: ${esc(m.primerPrimer?.rt || "-")} | S–T: ${esc(m.primerPrimer?.st || "-")}</td>
-          </tr>
-          <tr>
-            <th>Primer – Sekunder (GΩ)</th>
-            <td>R–r: ${esc(m.primerSekunder?.rr || "-")} | S–s: ${esc(m.primerSekunder?.ss || "-")} | T–t: ${esc(m.primerSekunder?.tt || "-")}</td>
-          </tr>
-          <tr>
-            <th>Sekunder – Body (GΩ)</th>
-            <td>r–Body: ${esc(m.sekunderBody?.r || "-")} | s–Body: ${esc(m.sekunderBody?.s || "-")} | t–Body: ${esc(m.sekunderBody?.t || "-")} | n–Body: ${esc(m.sekunderBody?.n || "-")}</td>
-          </tr>
-          <tr>
-            <th>Sekunder – Sekunder (GΩ)</th>
-            <td>r–s: ${esc(m.sekunderSekunder?.rs || "-")} | s–t: ${esc(m.sekunderSekunder?.st || "-")} | r–t: ${esc(m.sekunderSekunder?.rt || "-")} | r–n: ${esc(m.sekunderSekunder?.rn || "-")} | s–n: ${esc(m.sekunderSekunder?.sn || "-")} | t–n: ${esc(m.sekunderSekunder?.tn || "-")}</td>
-          </tr>
-          <tr>
-            <th>Hasil Deteksi</th>
-            <td><strong>${esc(d.hasilDeteksi || "-")}</strong></td>
-          </tr>
-          <tr>
-            <th>Catatan</th>
-            <td>${esc(d.catatan || "-")}</td>
-          </tr>
+          <thead>
+            <tr>
+              <th style="width:38px;">No</th>
+              <th>Kategori</th>
+              <th>Item Ukur</th>
+              <th>Hasil Ukur</th>
+              <th>Bukti Foto</th>
+            </tr>
+          </thead>
+          <tbody>${meggerRowsHtml}</tbody>
         </table>
 
         <strong>Tindak Lanjut &amp; Beban Sebelum Kontak</strong>
@@ -1446,8 +1734,14 @@
           <tbody>${chronoHtml}</tbody>
         </table>
 
-        <strong>Lampiran Foto</strong>
-        ${photosHtml}
+        <strong>Lampiran 1: Foto Nameplate Trafo</strong>
+        ${nameplateCardsHtml}
+
+        <strong>Lampiran 2: Foto Tiap Item Pengukuran Megger</strong>
+        ${meggerPhotosHtml}
+
+        <strong>Lampiran 3: Foto Trafo Setelah Dipasang</strong>
+        ${installedCardsHtml}
 
         <div class="ttd-grid">
           <div>
@@ -1713,16 +2007,14 @@
       if (!r) return;
       const tl = r.tindakLanjut || {};
       const bs = tl.bebanSebelumnya || {};
-      const m = r.megger || {};
+      const meggerSummary = (r.meggerResults || []).map(x => `${esc(x.label)}: <strong>${esc(x.value || "-")}</strong> ${esc(x.unit || "GΩ")}`).join(" | ");
 
       document.getElementById("detailModalTitle").textContent = `${r.kodeGardu || ""} — ${r.lokasiDesa || ""}`;
       document.getElementById("detailModalBody").innerHTML = `
         <p style="font-size: 0.85rem; margin-top: 0;">
           <strong>Tanggal/Jam:</strong> ${esc(r.tanggal || "-")} ${esc(r.jamPengukuran || "")} | <strong>Penyulang:</strong> ${esc(r.penyulang || "-")}<br/>
-          <strong>Trafo:</strong> ${esc(r.merk || "-")} (${esc(r.nomorSerial || "-")}), ${esc(r.kapasitasKva || "-")} kVA | <strong>Tegangan Uji:</strong> ${esc(r.teganganUjiKv || "-")} kV<br/>
-          <strong>Hasil Deteksi:</strong> <strong>${esc(r.hasilDeteksi || "-")}</strong><br/>
-          <strong>Megger Primer–Body (GΩ):</strong> R=${esc(m.primerBody?.r || "-")}, S=${esc(m.primerBody?.s || "-")}, T=${esc(m.primerBody?.t || "-")}<br/>
-          <strong>Megger Primer–Sekunder (GΩ):</strong> R–r=${esc(m.primerSekunder?.rr || "-")}, S–s=${esc(m.primerSekunder?.ss || "-")}, T–t=${esc(m.primerSekunder?.tt || "-")}<br/>
+          <strong>Trafo:</strong> ${esc(r.merk || "-")} (${esc(r.nomorSerial || "-")}), ${esc(r.kapasitasKva || "-")} kVA | <strong>Hasil Deteksi:</strong> <strong>${esc(r.hasilDeteksi || "-")}</strong><br/>
+          <strong>Hasil Megger:</strong> ${meggerSummary || "-"}<br/>
           <strong>Beban Sebelumnya:</strong> ${esc(bs.persen || "-")} % (${esc(bs.kva || "-")} kVA) — <strong>${esc(bs.statusPembebanan || "-")}</strong>
         </p>
 
@@ -1842,7 +2134,9 @@
       return String(str || "").replace(/"/g, "&quot;");
     }
 
+    // Boot
     loadSavedMetaAndDraft();
+    fetchChecklistFromSheet(false);
   </script>
 </body>
 </html>
