@@ -776,6 +776,15 @@
         </div>
       </div>
 
+      <div class="section-head" style="margin-top: 20px;">
+        <h2 class="section-title">4. Kronologis Kejadian / Pengukuran (Dapat Diperbarui TL)</h2>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--muted); margin-top: -6px;">
+        Team Leader dapat mengubah jam/uraian, mengurangi (menghapus), atau menambah baris kronologis sebelum disimpan dan dicetak menjadi surat/laporan.
+      </p>
+      <div id="tlChronoContainer"></div>
+      <button type="button" id="tlAddChronoBtn" class="btn-outline btn-sm">+ Tambah Baris Kronologis</button>
+
       <div id="tlSaveBanner" class="status-banner alert-ok"></div>
 
       <div class="grid-2 grid-auto" style="margin-top: 14px;">
@@ -907,10 +916,10 @@
     // =========================================================================
     // KONFIGURASI TERTANAM (Isi URL Web App /exec Anda di bawah ini)
     // =========================================================================
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnJQCZXX8HxwYkMBlBKTA3ZOAisWftA641Om_DEvS0Jc_kzslLuYElhMFhriGteqeB/exec";
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/GANTI_DENGAN_URL_WEB_APP_ANDA/exec";
 
-    const STORAGE_INPUT_DRAFT = "ulp_gst_v4_input_draft";
-    const STORAGE_CHECKLIST = "ulp_gst_v4_checklist";
+    const STORAGE_INPUT_DRAFT = "ulp_gst_v5_input_draft";
+    const STORAGE_CHECKLIST = "ulp_gst_v5_checklist";
 
     const DEFAULT_CHECKLIST = [
       { id: "PB_R", category: "Primer - Body", label: "R - Body", unit: "GΩ", requirePhoto: true, order: 1 },
@@ -940,7 +949,7 @@
     let nameplatePhotos = [];
     let tlInstalledPhotos = [];
 
-    let reportOptions = []; // daftar ringkas untuk dropdown Tindak Lanjut
+    let reportOptions = [];
     let loadedTlRecord = null;
     let dashRecords = [];
     let dashUnlocked = false;
@@ -1115,7 +1124,6 @@
       e.target.value = "";
     });
 
-    // Render checklist dinamis per kategori + tombol Ukur per item
     function renderDynamicMeggerChecklist() {
       const container = document.getElementById("dynamicMeggerContainer");
       if (!checklistItems.length) {
@@ -1247,7 +1255,7 @@
       }
     }
 
-    // Kronologis
+    // Kronologis Halaman 1 (Petugas)
     const chronoContainer = document.getElementById("chronoContainer");
     function addChronoRow(jam = "", uraian = "") {
       const div = document.createElement("div");
@@ -1508,6 +1516,46 @@
     const selectReportId = document.getElementById("selectReportId");
     const tlLoadBanner = document.getElementById("tlLoadBanner");
     const tindakForm = document.getElementById("tindakForm");
+    const tlChronoContainer = document.getElementById("tlChronoContainer");
+
+    function addTlChronoRow(jam = "", uraian = "") {
+      const div = document.createElement("div");
+      div.className = "chrono-item";
+      const now = new Date();
+      const jamDefault = jam || `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      div.innerHTML = `
+        <div class="field"><label>Jam</label><input type="time" class="tl-c-jam" value="${jamDefault}" /></div>
+        <div class="field"><label>Uraian Kronologis</label><input type="text" class="tl-c-uraian" value="${escapeAttr(uraian)}" placeholder="Perbaiki / tambah uraian kronologis..." /></div>
+        <div><button type="button" class="btn-danger-soft btn-sm btn-tl-rm-c" style="width: 100%;">Hapus</button></div>
+      `;
+      div.querySelector(".btn-tl-rm-c").addEventListener("click", () => {
+        div.remove();
+      });
+      tlChronoContainer.appendChild(div);
+    }
+
+    document.getElementById("tlAddChronoBtn").addEventListener("click", () => {
+      addTlChronoRow();
+    });
+
+    function setTlChronology(list) {
+      tlChronoContainer.innerHTML = "";
+      if (!Array.isArray(list) || !list.length) {
+        addTlChronoRow();
+        return;
+      }
+      list.forEach(item => addTlChronoRow(item.jam || "", item.uraian || ""));
+    }
+
+    function getTlChronology() {
+      return Array.from(tlChronoContainer.querySelectorAll(".chrono-item"))
+        .map(r => ({
+          jam: r.querySelector(".tl-c-jam").value || "",
+          uraian: r.querySelector(".tl-c-uraian").value.trim()
+        }))
+        .filter(x => x.jam || x.uraian)
+        .sort((a, b) => a.jam.localeCompare(b.jam));
+    }
 
     async function loadReportDropdown(preselectId = "") {
       const url = getScriptUrl();
@@ -1551,6 +1599,7 @@
         loadedTlRecord = null;
         tindakForm.classList.add("hidden");
         document.getElementById("selectedReportInfo").classList.add("hidden");
+        document.getElementById("tlDocSection").classList.add("hidden");
       }
     });
 
@@ -1625,6 +1674,8 @@
       document.getElementById("tlTtdPelaksana").value = rec.ttd?.pelaksana || rec.petugas || "";
       document.getElementById("tlTtdTeamLeader").value = rec.ttd?.pemeriksa || "";
       document.getElementById("tlTtdMengetahui").value = rec.ttd?.mengetahui || "";
+
+      setTlChronology(rec.kronologis || []);
     }
 
     document.getElementById("tlJenis").addEventListener("change", updateTlPanels);
@@ -1635,7 +1686,6 @@
       document.getElementById("tlPanelRelokasi").classList.toggle("hidden", v !== "Manajemen Relokasi Trafo Lain");
     }
 
-    // Status pembebanan otomatis (Underload < 30%, Normal 30-80%, Overload > 80%)
     function classifyLoad(pct) {
       if (isNaN(pct)) return "";
       if (pct < 30) return "Underload";
@@ -1690,8 +1740,10 @@
     function buildUpdatedRecordFromTl() {
       if (!loadedTlRecord) return null;
       const v = id => document.getElementById(id).value.trim();
+      const updatedChrono = getTlChronology();
       return {
         ...loadedTlRecord,
+        kronologis: updatedChrono,
         tindakLanjut: {
           status: v("tlStatus"),
           jenis: v("tlJenis"),
@@ -1744,7 +1796,7 @@
       }
 
       try {
-        showBanner(banner, `Menyimpan tindak lanjut untuk ${updated.id}...`, "warn");
+        showBanner(banner, `Menyimpan tindak lanjut & kronologis untuk ${updated.id}...`, "warn");
         await fetch(url, {
           method: "POST",
           mode: "no-cors",
@@ -1753,17 +1805,18 @@
             action: "updateFollowUp",
             id: updated.id,
             tindakLanjut: updated.tindakLanjut,
-            ttd: updated.ttd
+            ttd: updated.ttd,
+            kronologis: updated.kronologis
           })
         });
         loadedTlRecord = updated;
-        showBanner(banner, `Tindak lanjut ${updated.id} berhasil disimpan ke Spreadsheet.`, "ok");
+        showBanner(banner, `Tindak lanjut dan kronologis ${updated.id} berhasil disimpan ke Spreadsheet.`, "ok");
       } catch (err) {
         showBanner(banner, "Gagal menyimpan tindak lanjut: " + err.message, "danger");
       }
     });
 
-    // Buat Surat Hasil Ukur & Permohonan (di Halaman Tindak Lanjut & Dashboard)
+    // Buat Surat Hasil Ukur & Permohonan
     function generateLetterHtml(rec) {
       const tl = rec.tindakLanjut || {};
       const bs = tl.bebanSebelumnya || {};
