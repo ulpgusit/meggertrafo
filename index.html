@@ -737,7 +737,10 @@
       <div class="card input-hero-card">
         <div class="section-head">
           <h2 class="section-title">1. Identitas Pengukuran &amp; ID Laporan Otomatis</h2>
-          <button type="button" id="btnReloadMasterData" class="btn-outline btn-sm">Muat Ulang Master Sheet</button>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnReloadMasterData" class="btn-outline btn-sm">Muat Ulang Master Sheet</button>
+            <button type="button" id="btnResetInputForm" class="btn-outline btn-sm" style="color: var(--muted); border-color: #cbd5e1; font-weight: 600;">Reset / Buat Laporan Baru</button>
+          </div>
         </div>
 
         <div class="field" style="margin-bottom: 12px;">
@@ -871,9 +874,7 @@
         </div>
       </div>
 
-      <div class="card">
-        <button type="button" id="btnResetInputForm" class="btn-danger-soft" style="width: 100%;">Reset Form / Buat Laporan Baru</button>
-      </div>
+
     </form>
   </main>
 
@@ -2572,20 +2573,12 @@
       const bs = tl.bebanSebelumnya || {};
       const tegUjiDisplay = rec.teganganUjiVolt ? `${rec.teganganUjiVolt} V` : (rec.teganganUjiKv ? `${rec.teganganUjiKv} kV` : "-");
 
-      let docTitle = "LAPORAN HASIL PENGUKURAN MEGGER & TINDAK LANJUT TRAFO";
-      if (tl.jenis === "Ganti Trafo Baru") {
-        docTitle = "SURAT PERMOHONAN PENGGANTIAN TRAFO BARU & HASIL UKUR MEGGER";
-      } else if (tl.jenis === "Manajemen Relokasi Trafo Lain") {
-        docTitle = "SURAT PERMOHONAN MANAJEMEN / RELOKASI TRAFO & HASIL UKUR MEGGER";
-      }
-
       const meggerRows = (rec.meggerResults || []).map((it, idx) => `
         <tr>
           <td>${idx + 1}</td>
           <td>${esc(it.category)}</td>
           <td><strong>${esc(it.label)}</strong></td>
           <td><strong>${esc(it.value || "-")}</strong> ${esc(it.unit || "GΩ")}</td>
-          <td>${(it.photos || []).length} foto</td>
         </tr>
       `).join("");
 
@@ -2595,11 +2588,17 @@
 
       const loadSummary = (bs.persen || bs.statusPembebanan || bs.arusR || bs.arusS || bs.arusT)
         ? `Arus R/S/T/N: ${esc(bs.arusR || "-")} A / ${esc(bs.arusS || "-")} A / ${esc(bs.arusT || "-")} A / ${esc(bs.arusN || "-")} A • Daya: ${esc(bs.kva || "-")} kVA • Pembebanan: <strong>${esc(bs.persen || "-")} %</strong> • Status: <strong>${esc(bs.statusPembebanan || "-")}</strong>${bs.keteranganWaktu ? ` (${esc(bs.keteranganWaktu)})` : ""}`
-        : "Belum dicatat";
+        : "-";
+
+      const rawStatusTl = String(tl.status || "").trim();
+      const statusTlDisplay = (!rawStatusTl || /^belum/i.test(rawStatusTl)) ? "-" : rawStatusTl;
+
+      const rawJenisTl = String(tl.jenis || "").trim();
+      const jenisTlDisplay = (!rawJenisTl || /^belum/i.test(rawJenisTl)) ? "-" : rawJenisTl;
 
       let tlDetailHtml = `
-        <li><strong>Status Tindak Lanjut:</strong> ${esc(tl.status || "-")}</li>
-        <li><strong>Jenis Penanganan:</strong> ${esc(tl.jenis || "-")}</li>
+        <li><strong>Status Tindak Lanjut:</strong> ${esc(statusTlDisplay)}</li>
+        <li><strong>Jenis Penanganan:</strong> ${esc(jenisTlDisplay)}</li>
         <li><strong>Beban Sebelumnya &amp; Status Pembebanan:</strong> ${loadSummary}</li>
       `;
 
@@ -2704,8 +2703,14 @@
 
       return `
         <div class="surat-kop">
-          <h3>PT PLN (PERSERO) UID SUMATERA UTARA — ULP GUNUNGSITOLI</h3>
-          <p>${esc(docTitle)}</p>
+          <div style="font-size: 0.96rem; font-weight: 700; letter-spacing: 0.3px;">PT PLN (PERSERO) UID SUMATERA UTARA</div>
+          <div style="font-size: 0.94rem; font-weight: 700; margin-top: 2px;">UP3 NIAS</div>
+          <div style="font-size: 1.24rem; font-weight: 900; letter-spacing: 0.5px; margin-top: 3px; color: #052542;">ULP GUNUNGSITOLI</div>
+        </div>
+
+        <div style="margin: 10px 0 12px; line-height: 1.55;">
+          <div><strong>Kepada Yth. Asman Jaringan UP3 Nias.</strong></div>
+          <div>Dengan ini kami sampaikan adanya kerusakan pada salah satu Trafo Distribusi ULP Gunung Sitoli, dengan rincian sebagai berikut:</div>
         </div>
 
         <table class="ukur-table">
@@ -2719,7 +2724,7 @@
 
         <strong>Rincian Hasil Pengukuran Megger</strong>
         <table class="ukur-table">
-          <thead><tr><th style="width:36px;">No</th><th>Kategori</th><th>Titik Ukur</th><th>Hasil Ukur</th><th>Foto</th></tr></thead>
+          <thead><tr><th style="width:36px;">No</th><th>Kategori</th><th>Titik Ukur</th><th>Hasil Ukur</th></tr></thead>
           <tbody>${meggerRows}</tbody>
         </table>
 
