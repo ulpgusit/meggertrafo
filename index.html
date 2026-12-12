@@ -611,13 +611,13 @@
     <div class="topbar-inner">
       <div>
         <h1 class="brand-title">ULP GUNUNGSITOLI — TRAFO DISTRIBUSI</h1>
-        <p class="brand-sub">1. Input Ukur (Petugas) • 2. Tindak Lanjut (Team Leader) • 3. Dashboard PIN</p>
+        <p class="brand-sub">1. Input Ukur (Petugas) • 2. Tindak Lanjut PIN • 3. Dashboard PIN</p>
       </div>
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <span id="netStatusBadge" class="net-pill net-online">● ONLINE</span>
         <nav class="page-tabs" aria-label="Navigasi Halaman">
           <button type="button" id="tabInputBtn" class="btn-light btn-sm active-tab">1. Input Ukur</button>
-          <button type="button" id="tabTindakBtn" class="btn-light btn-sm">2. Tindak Lanjut</button>
+          <button type="button" id="tabTindakBtn" class="btn-light btn-sm">2. Tindak Lanjut 🔒</button>
           <button type="button" id="tabDashBtn" class="btn-light btn-sm">3. Dashboard 🔒</button>
         </nav>
       </div>
@@ -793,210 +793,236 @@
     </div>
   </div>
 
-  <!-- ==================== HALAMAN 2: TINDAK LANJUT (TEAM LEADER) ==================== -->
+  <!-- ==================== HALAMAN 2: TINDAK LANJUT (TEAM LEADER — TERKUNCI PIN) ==================== -->
   <section id="pageTindak" class="container hidden">
-    <div class="card">
+    <div id="tlLockedCard" class="card">
       <div class="section-head">
-        <h2 class="section-title">Tahap Tindak Lanjut (Team Leader)</h2>
-        <button type="button" id="btnRefreshIdList" class="btn-outline btn-sm">Muat Daftar ID Laporan</button>
+        <h2 class="section-title">2. Tindak Lanjut (Terkunci PIN)</h2>
       </div>
-
-      <div class="field">
-        <label for="selectReportId">Pilih ID Laporan (Ditarik dari Laporan Petugas Lapangan)</label>
-        <select id="selectReportId">
-          <option value="">-- Klik "Muat Daftar ID Laporan" atau buka halaman ini --</option>
-        </select>
-      </div>
-
-      <div id="tlLoadBanner" class="status-banner alert-info"></div>
-
-      <div id="selectedReportInfo" class="alert-box alert-info hidden"></div>
-    </div>
-
-    <form id="tindakForm" class="card hidden" novalidate>
-      <div class="section-head">
-        <h2 class="section-title">1. Pengukuran Beban Sebelumnya &amp; Status Pembebanan</h2>
-      </div>
-
-      <div class="grid-3 grid-auto">
-        <div class="field">
-          <label for="tlCapRef">Kapasitas Trafo Acuan (kVA)</label>
-          <input id="tlCapRef" type="number" step="any" min="0" class="tl-load-calc" />
-        </div>
-        <div class="field">
-          <label for="tlVoltRef">Tegangan Acuan (V)</label>
-          <input id="tlVoltRef" type="number" step="any" value="400" class="tl-load-calc" />
-        </div>
-        <div class="field">
-          <label for="tlLoadKet">Keterangan / Waktu Beban Sebelumnya</label>
-          <input id="tlLoadKet" type="text" placeholder="Contoh: Pengukuran beban terakhir sebelum kontak" />
-        </div>
-      </div>
-
-      <div class="grid-4 grid-auto" style="margin-top: 10px;">
-        <div class="field"><label for="tlArusR">Arus Fasa R (A)</label><input id="tlArusR" type="number" step="any" min="0" class="tl-load-calc" /></div>
-        <div class="field"><label for="tlArusS">Arus Fasa S (A)</label><input id="tlArusS" type="number" step="any" min="0" class="tl-load-calc" /></div>
-        <div class="field"><label for="tlArusT">Arus Fasa T (A)</label><input id="tlArusT" type="number" step="any" min="0" class="tl-load-calc" /></div>
-        <div class="field"><label for="tlArusN">Arus Netral N (A)</label><input id="tlArusN" type="number" step="any" min="0" /></div>
-      </div>
-
-      <div class="grid-3 grid-auto" style="margin-top: 10px;">
-        <div class="field">
-          <label for="tlBebanKva">Beban Terhitung (kVA)</label>
-          <input id="tlBebanKva" type="text" readonly placeholder="-" />
-        </div>
-        <div class="field">
-          <label for="tlBebanPersen">Pembebanan (%)</label>
-          <input id="tlBebanPersen" type="text" readonly placeholder="-" />
-        </div>
-        <div class="field">
-          <label for="tlStatusPembebanan">Status Pembebanan (Otomatis)</label>
-          <input id="tlStatusPembebanan" type="text" readonly placeholder="-" />
-        </div>
-      </div>
-
-      <div id="tlLoadBadgeBox" class="alert-box alert-info">
-        <strong>Aturan Pembebanan:</strong> &lt; 30% = Underload • 30% – 80% = Normal • &gt; 80% = Overload.
-      </div>
-
-      <div class="section-head" style="margin-top: 20px;">
-        <h2 class="section-title">2. Penanganan Tindak Lanjut &amp; Data Trafo Baru / Relokasi</h2>
-      </div>
-
-      <div class="grid-2 grid-auto">
-        <div class="field">
-          <label for="tlStatus">Status Tindak Lanjut</label>
-          <select id="tlStatus">
-            <option value="Belum Ditindaklanjuti">Belum Ditindaklanjuti</option>
-            <option value="Dalam Proses">Dalam Proses</option>
-            <option value="Selesai">Selesai</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="tlJenis">Jenis Penanganan</label>
-          <select id="tlJenis">
-            <option value="">-- Pilih Jenis Penanganan --</option>
-            <option value="Ganti Trafo Baru">Ganti Trafo Baru</option>
-            <option value="Perbaikan (Pengetatan Baut / Penambahan Minyak)">Perbaikan (Pengetatan Baut / Penambahan Minyak)</option>
-            <option value="Manajemen Relokasi Trafo Lain">Manajemen Relokasi Trafo Lain</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="tlPanelGantiBaru" class="sub-group hidden">
-        <h3 class="sub-group-title">Detail Gardu &amp; Trafo Baru</h3>
+      <p style="font-size: 0.88rem; color: var(--muted); margin-top: 0;">
+        Masukkan PIN yang sama dengan PIN Dashboard (terdaftar pada sheet <strong>PIN</strong> di Google Spreadsheet) untuk membuka halaman Tindak Lanjut.
+      </p>
+      <form id="tlPinForm">
         <div class="grid-2 grid-auto">
           <div class="field">
-            <label for="tlBaruKodeGardu">Kode Gardu / Lokasi Pemasangan</label>
-            <input id="tlBaruKodeGardu" type="text" placeholder="Otomatis mengikuti kode gardu laporan" />
+            <label for="tlPinInput">Kode PIN</label>
+            <input id="tlPinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Masukkan PIN" required />
           </div>
-          <div class="field">
-            <label for="tlBaruNoSurat">No. Surat Permohonan / Berita Acara</label>
-            <input id="tlBaruNoSurat" type="text" placeholder="Contoh: 012/PERM-TRF/ULP-GST/XII/2026" />
+          <div class="field" style="justify-content: end;">
+            <button type="submit" class="btn-primary">Buka Tindak Lanjut</button>
           </div>
         </div>
+        <div id="tlPinError" class="alert-box alert-danger hidden"></div>
+      </form>
+    </div>
+
+    <div id="tlUnlockedCard" class="hidden">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title">Tahap Tindak Lanjut (Team Leader)</h2>
+          <div class="page-tabs">
+            <button type="button" id="btnRefreshIdList" class="btn-outline btn-sm">Muat Daftar ID Laporan</button>
+            <button type="button" id="btnTlLock" class="btn-danger-soft btn-sm">Kunci PIN</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="selectReportId">Pilih ID Laporan (Ditarik dari Laporan Petugas Lapangan)</label>
+          <select id="selectReportId">
+            <option value="">-- Klik "Muat Daftar ID Laporan" atau buka halaman ini --</option>
+          </select>
+        </div>
+
+        <div id="tlLoadBanner" class="status-banner alert-info"></div>
+
+        <div id="selectedReportInfo" class="alert-box alert-info hidden"></div>
+      </div>
+
+      <form id="tindakForm" class="card hidden" novalidate>
+        <div class="section-head">
+          <h2 class="section-title">1. Pengukuran Beban Sebelumnya &amp; Status Pembebanan</h2>
+        </div>
+
+        <div class="grid-3 grid-auto">
+          <div class="field">
+            <label for="tlCapRef">Kapasitas Trafo Acuan (kVA)</label>
+            <input id="tlCapRef" type="number" step="any" min="0" class="tl-load-calc" />
+          </div>
+          <div class="field">
+            <label for="tlVoltRef">Tegangan Acuan (V)</label>
+            <input id="tlVoltRef" type="number" step="any" value="400" class="tl-load-calc" />
+          </div>
+          <div class="field">
+            <label for="tlLoadKet">Keterangan / Waktu Beban Sebelumnya</label>
+            <input id="tlLoadKet" type="text" placeholder="Contoh: Pengukuran beban terakhir sebelum kontak" />
+          </div>
+        </div>
+
         <div class="grid-4 grid-auto" style="margin-top: 10px;">
-          <div class="field"><label for="tlBaruMerk">Merk Trafo Baru</label><input id="tlBaruMerk" type="text" /></div>
-          <div class="field"><label for="tlBaruSerial">No. Serial Trafo Baru</label><input id="tlBaruSerial" type="text" /></div>
-          <div class="field"><label for="tlBaruKapasitas">Kapasitas Baru (kVA)</label><input id="tlBaruKapasitas" type="number" step="any" /></div>
-          <div class="field"><label for="tlBaruTahun">Tahun Pembuatan</label><input id="tlBaruTahun" type="number" /></div>
+          <div class="field"><label for="tlArusR">Arus Fasa R (A)</label><input id="tlArusR" type="number" step="any" min="0" class="tl-load-calc" /></div>
+          <div class="field"><label for="tlArusS">Arus Fasa S (A)</label><input id="tlArusS" type="number" step="any" min="0" class="tl-load-calc" /></div>
+          <div class="field"><label for="tlArusT">Arus Fasa T (A)</label><input id="tlArusT" type="number" step="any" min="0" class="tl-load-calc" /></div>
+          <div class="field"><label for="tlArusN">Arus Netral N (A)</label><input id="tlArusN" type="number" step="any" min="0" /></div>
         </div>
-        <div class="field" style="margin-top: 10px;">
-          <label for="tlBaruCatatan">Uraian / Alasan Penggantian Trafo Baru</label>
-          <input id="tlBaruCatatan" type="text" placeholder="Ringkasan kondisi &amp; kebutuhan trafo baru" />
-        </div>
-      </div>
 
-      <div id="tlPanelPerbaikan" class="sub-group hidden">
-        <h3 class="sub-group-title">Detail Perbaikan (Pengetatan Baut / Penambahan Minyak)</h3>
+        <div class="grid-3 grid-auto" style="margin-top: 10px;">
+          <div class="field">
+            <label for="tlBebanKva">Beban Terhitung (kVA)</label>
+            <input id="tlBebanKva" type="text" readonly placeholder="-" />
+          </div>
+          <div class="field">
+            <label for="tlBebanPersen">Pembebanan (%)</label>
+            <input id="tlBebanPersen" type="text" readonly placeholder="-" />
+          </div>
+          <div class="field">
+            <label for="tlStatusPembebanan">Status Pembebanan (Otomatis)</label>
+            <input id="tlStatusPembebanan" type="text" readonly placeholder="-" />
+          </div>
+        </div>
+
+        <div id="tlLoadBadgeBox" class="alert-box alert-info">
+          <strong>Aturan Pembebanan:</strong> &lt; 30% = Underload • 30% – 80% = Normal • &gt; 80% = Overload.
+        </div>
+
+        <div class="section-head" style="margin-top: 20px;">
+          <h2 class="section-title">2. Penanganan Tindak Lanjut &amp; Data Trafo Baru / Relokasi</h2>
+        </div>
+
+        <div class="grid-2 grid-auto">
+          <div class="field">
+            <label for="tlStatus">Status Tindak Lanjut</label>
+            <select id="tlStatus">
+              <option value="Belum Ditindaklanjuti">Belum Ditindaklanjuti</option>
+              <option value="Dalam Proses">Dalam Proses</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tlJenis">Jenis Penanganan</label>
+            <select id="tlJenis">
+              <option value="">-- Pilih Jenis Penanganan --</option>
+              <option value="Ganti Trafo Baru">Ganti Trafo Baru</option>
+              <option value="Perbaikan (Pengetatan Baut / Penambahan Minyak)">Perbaikan (Pengetatan Baut / Penambahan Minyak)</option>
+              <option value="Manajemen Relokasi Trafo Lain">Manajemen Relokasi Trafo Lain</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="tlPanelGantiBaru" class="sub-group hidden">
+          <h3 class="sub-group-title">Detail Gardu &amp; Trafo Baru</h3>
+          <div class="grid-2 grid-auto">
+            <div class="field">
+              <label for="tlBaruKodeGardu">Kode Gardu / Lokasi Pemasangan</label>
+              <input id="tlBaruKodeGardu" type="text" placeholder="Otomatis mengikuti kode gardu laporan" />
+            </div>
+            <div class="field">
+              <label for="tlBaruNoSurat">No. Surat Permohonan / Berita Acara</label>
+              <input id="tlBaruNoSurat" type="text" placeholder="Contoh: 012/PERM-TRF/ULP-GST/XII/2026" />
+            </div>
+          </div>
+          <div class="grid-4 grid-auto" style="margin-top: 10px;">
+            <div class="field"><label for="tlBaruMerk">Merk Trafo Baru</label><input id="tlBaruMerk" type="text" /></div>
+            <div class="field"><label for="tlBaruSerial">No. Serial Trafo Baru</label><input id="tlBaruSerial" type="text" /></div>
+            <div class="field"><label for="tlBaruKapasitas">Kapasitas Baru (kVA)</label><input id="tlBaruKapasitas" type="number" step="any" /></div>
+            <div class="field"><label for="tlBaruTahun">Tahun Pembuatan</label><input id="tlBaruTahun" type="number" /></div>
+          </div>
+          <div class="field" style="margin-top: 10px;">
+            <label for="tlBaruCatatan">Uraian / Alasan Penggantian Trafo Baru</label>
+            <input id="tlBaruCatatan" type="text" placeholder="Ringkasan kondisi &amp; kebutuhan trafo baru" />
+          </div>
+        </div>
+
+        <div id="tlPanelPerbaikan" class="sub-group hidden">
+          <h3 class="sub-group-title">Detail Perbaikan (Pengetatan Baut / Penambahan Minyak)</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field">
+              <label for="tlBautKet">Pengetatan Baut</label>
+              <input id="tlBautKet" type="text" placeholder="Contoh: Baut klem bushing &amp; body dikencangkan" />
+            </div>
+            <div class="field">
+              <label for="tlMinyakLiter">Penambahan Fluida Minyak (Liter)</label>
+              <input id="tlMinyakLiter" type="number" step="any" min="0" placeholder="Contoh: 15" />
+            </div>
+            <div class="field">
+              <label for="tlCatatanPerbaikan">Catatan Perbaikan</label>
+              <input id="tlCatatanPerbaikan" type="text" placeholder="Hasil perbaikan / kondisi minyak" />
+            </div>
+          </div>
+        </div>
+
+        <div id="tlPanelRelokasi" class="sub-group hidden">
+          <h3 class="sub-group-title">Detail Manajemen Relokasi Trafo Lain</h3>
+          <div class="grid-3 grid-auto">
+            <div class="field">
+              <label for="tlAsalGardu">Asal Gardu / Lokasi Trafo Lain</label>
+              <input id="tlAsalGardu" type="text" placeholder="Contoh: Gardu cadangan / eks-lokasi ..." />
+            </div>
+            <div class="field">
+              <label for="tlSpekRelokasi">Merk / No. Seri / Kapasitas (kVA)</label>
+              <input id="tlSpekRelokasi" type="text" placeholder="Contoh: Trafindo / SN-88 / 160 kVA" />
+            </div>
+            <div class="field">
+              <label for="tlAlasanRelokasi">Catatan Manajemen Trafo / Beban</label>
+              <input id="tlAlasanRelokasi" type="text" placeholder="Alasan relokasi &amp; pengaturan beban" />
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-group">
+          <h3 class="sub-group-title">Foto Trafo Setelah Dipasang / Selesai Tindak Lanjut</h3>
+          <div class="field">
+            <label for="tlInstalledPhotoInput">Ambil / Pilih Foto Trafo Setelah Dipasang</label>
+            <input id="tlInstalledPhotoInput" type="file" accept="image/*" capture="environment" multiple />
+            <div id="tlInstalledPreviewGrid" class="photo-grid"></div>
+          </div>
+        </div>
+
+        <div class="section-head" style="margin-top: 20px;">
+          <h2 class="section-title">3. Penandatangan Surat Hasil Ukur &amp; Permohonan</h2>
+        </div>
         <div class="grid-3 grid-auto">
           <div class="field">
-            <label for="tlBautKet">Pengetatan Baut</label>
-            <input id="tlBautKet" type="text" placeholder="Contoh: Baut klem bushing &amp; body dikencangkan" />
+            <label for="tlTtdPelaksana">Pelaksana / Petugas</label>
+            <input id="tlTtdPelaksana" type="text" />
           </div>
           <div class="field">
-            <label for="tlMinyakLiter">Penambahan Fluida Minyak (Liter)</label>
-            <input id="tlMinyakLiter" type="number" step="any" min="0" placeholder="Contoh: 15" />
+            <label for="tlTtdTeamLeader">Team Leader / Diperiksa Oleh</label>
+            <input id="tlTtdTeamLeader" type="text" />
           </div>
           <div class="field">
-            <label for="tlCatatanPerbaikan">Catatan Perbaikan</label>
-            <input id="tlCatatanPerbaikan" type="text" placeholder="Hasil perbaikan / kondisi minyak" />
+            <label for="tlTtdMengetahui">Mengetahui (Manager ULP Gunungsitoli)</label>
+            <input id="tlTtdMengetahui" type="text" />
           </div>
         </div>
-      </div>
 
-      <div id="tlPanelRelokasi" class="sub-group hidden">
-        <h3 class="sub-group-title">Detail Manajemen Relokasi Trafo Lain</h3>
-        <div class="grid-3 grid-auto">
-          <div class="field">
-            <label for="tlAsalGardu">Asal Gardu / Lokasi Trafo Lain</label>
-            <input id="tlAsalGardu" type="text" placeholder="Contoh: Gardu cadangan / eks-lokasi ..." />
+        <div class="section-head" style="margin-top: 20px;">
+          <h2 class="section-title">4. Kronologis Kejadian / Pengukuran (Dapat Diperbarui TL)</h2>
+        </div>
+        <p style="font-size: 0.82rem; color: var(--muted); margin-top: -6px;">
+          Team Leader dapat mengubah jam/uraian, mengurangi (menghapus), atau menambah baris kronologis sebelum disimpan dan dicetak menjadi surat/laporan.
+        </p>
+        <div id="tlChronoContainer"></div>
+        <button type="button" id="tlAddChronoBtn" class="btn-outline btn-sm">+ Tambah Baris Kronologis</button>
+
+        <div id="tlSaveBanner" class="status-banner alert-ok"></div>
+
+        <div class="grid-2 grid-auto" style="margin-top: 14px;">
+          <button type="submit" class="btn-primary">Simpan Tindak Lanjut</button>
+          <button type="button" id="btnBuildDocFromTl" class="btn-accent">Buat Surat Hasil Ukur &amp; Permohonan</button>
+        </div>
+      </form>
+
+      <section id="tlDocSection" class="card hidden">
+        <div class="section-head">
+          <h2 class="section-title">Dokumen Hasil Ukur &amp; Surat Permohonan</h2>
+          <div class="page-tabs no-print">
+            <button type="button" id="btnPrintTlDoc" class="btn-primary btn-sm">Cetak / PDF</button>
+            <button type="button" id="btnCopyTlDoc" class="btn-outline btn-sm">Salin Teks</button>
           </div>
-          <div class="field">
-            <label for="tlSpekRelokasi">Merk / No. Seri / Kapasitas (kVA)</label>
-            <input id="tlSpekRelokasi" type="text" placeholder="Contoh: Trafindo / SN-88 / 160 kVA" />
-          </div>
-          <div class="field">
-            <label for="tlAlasanRelokasi">Catatan Manajemen Trafo / Beban</label>
-            <input id="tlAlasanRelokasi" type="text" placeholder="Alasan relokasi &amp; pengaturan beban" />
-          </div>
         </div>
-      </div>
-
-      <div class="sub-group">
-        <h3 class="sub-group-title">Foto Trafo Setelah Dipasang / Selesai Tindak Lanjut</h3>
-        <div class="field">
-          <label for="tlInstalledPhotoInput">Ambil / Pilih Foto Trafo Setelah Dipasang</label>
-          <input id="tlInstalledPhotoInput" type="file" accept="image/*" capture="environment" multiple />
-          <div id="tlInstalledPreviewGrid" class="photo-grid"></div>
-        </div>
-      </div>
-
-      <div class="section-head" style="margin-top: 20px;">
-        <h2 class="section-title">3. Penandatangan Surat Hasil Ukur &amp; Permohonan</h2>
-      </div>
-      <div class="grid-3 grid-auto">
-        <div class="field">
-          <label for="tlTtdPelaksana">Pelaksana / Petugas</label>
-          <input id="tlTtdPelaksana" type="text" />
-        </div>
-        <div class="field">
-          <label for="tlTtdTeamLeader">Team Leader / Diperiksa Oleh</label>
-          <input id="tlTtdTeamLeader" type="text" />
-        </div>
-        <div class="field">
-          <label for="tlTtdMengetahui">Mengetahui (Manager ULP Gunungsitoli)</label>
-          <input id="tlTtdMengetahui" type="text" />
-        </div>
-      </div>
-
-      <div class="section-head" style="margin-top: 20px;">
-        <h2 class="section-title">4. Kronologis Kejadian / Pengukuran (Dapat Diperbarui TL)</h2>
-      </div>
-      <p style="font-size: 0.82rem; color: var(--muted); margin-top: -6px;">
-        Team Leader dapat mengubah jam/uraian, mengurangi (menghapus), atau menambah baris kronologis sebelum disimpan dan dicetak menjadi surat/laporan.
-      </p>
-      <div id="tlChronoContainer"></div>
-      <button type="button" id="tlAddChronoBtn" class="btn-outline btn-sm">+ Tambah Baris Kronologis</button>
-
-      <div id="tlSaveBanner" class="status-banner alert-ok"></div>
-
-      <div class="grid-2 grid-auto" style="margin-top: 14px;">
-        <button type="submit" class="btn-primary">Simpan Tindak Lanjut</button>
-        <button type="button" id="btnBuildDocFromTl" class="btn-accent">Buat Surat Hasil Ukur &amp; Permohonan</button>
-      </div>
-    </form>
-
-    <section id="tlDocSection" class="card hidden">
-      <div class="section-head">
-        <h2 class="section-title">Dokumen Hasil Ukur &amp; Surat Permohonan</h2>
-        <div class="page-tabs no-print">
-          <button type="button" id="btnPrintTlDoc" class="btn-primary btn-sm">Cetak / PDF</button>
-          <button type="button" id="btnCopyTlDoc" class="btn-outline btn-sm">Salin Teks</button>
-        </div>
-      </div>
-      <div id="tlDocSheet" class="surat-sheet"></div>
-    </section>
+        <div id="tlDocSheet" class="surat-sheet"></div>
+      </section>
+    </div>
   </section>
 
   <!-- ==================== HALAMAN 3: DASHBOARD PIN ==================== -->
@@ -1110,10 +1136,10 @@
     // =========================================================================
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnJQCZXX8HxwYkMBlBKTA3ZOAisWftA641Om_DEvS0Jc_kzslLuYElhMFhriGteqeB/exec";
 
-    const STORAGE_INPUT_DRAFT = "ulp_gst_v8_input_draft";
-    const STORAGE_CHECKLIST = "ulp_gst_v8_checklist";
-    const STORAGE_PENYULANG = "ulp_gst_v8_penyulang";
-    const STORAGE_OFFLINE_QUEUE = "ulp_gst_v8_offline_queue";
+    const STORAGE_INPUT_DRAFT = "ulp_gst_v9_input_draft";
+    const STORAGE_CHECKLIST = "ulp_gst_v9_checklist";
+    const STORAGE_PENYULANG = "ulp_gst_v9_penyulang";
+    const STORAGE_OFFLINE_QUEUE = "ulp_gst_v9_offline_queue";
 
     const DEFAULT_PENYULANG = [
       "Penyulang Kota 1",
@@ -1157,14 +1183,50 @@
     let reportOptions = [];
     let loadedTlRecord = null;
     let dashRecords = [];
-    let dashUnlocked = false;
+    let pinUnlocked = false;
     let verifiedPin = "";
+    let pendingTlPreselectId = "";
 
     function getScriptUrl() {
       return DEFAULT_SCRIPT_URL ? DEFAULT_SCRIPT_URL.trim() : "";
     }
 
-    // Normalisasi Kode Gardu ke format baku: 2 huruf besar + spasi + 3 digit angka (misal: gs1 -> GS 001, Gs 12 -> GS 012, HG123 -> HG 123)
+    async function verifyPinAgainstSheet(pinVal) {
+      const url = getScriptUrl();
+      const res = await fetch(`${url}?action=verifyPin&pin=${encodeURIComponent(pinVal)}`);
+      return await res.json();
+    }
+
+    function applyPinUnlockedState(pinVal) {
+      pinUnlocked = true;
+      verifiedPin = pinVal;
+      document.getElementById("tlPinInput").value = pinVal;
+      document.getElementById("dashPinInput").value = pinVal;
+      document.getElementById("tlPinError").classList.add("hidden");
+      document.getElementById("dashPinError").classList.add("hidden");
+      document.getElementById("tlLockedCard").classList.add("hidden");
+      document.getElementById("tlUnlockedCard").classList.remove("hidden");
+      document.getElementById("dashLockedCard").classList.add("hidden");
+      document.getElementById("dashUnlockedCard").classList.remove("hidden");
+    }
+
+    function applyPinLockedState() {
+      pinUnlocked = false;
+      verifiedPin = "";
+      loadedTlRecord = null;
+      document.getElementById("tlPinInput").value = "";
+      document.getElementById("dashPinInput").value = "";
+      document.getElementById("tlUnlockedCard").classList.add("hidden");
+      document.getElementById("tlLockedCard").classList.remove("hidden");
+      document.getElementById("tindakForm").classList.add("hidden");
+      document.getElementById("selectedReportInfo").classList.add("hidden");
+      document.getElementById("tlDocSection").classList.add("hidden");
+      document.getElementById("dashUnlockedCard").classList.add("hidden");
+      document.getElementById("dashLockedCard").classList.remove("hidden");
+      document.getElementById("dashDocSection").classList.add("hidden");
+    }
+
+    // Normalisasi Kode Gardu ke format baku: 2 huruf besar + spasi + 3 digit angka
     function normalizeKodeGardu(raw) {
       const s = String(raw || "").trim().toUpperCase();
       if (!s) return "";
@@ -1487,8 +1549,12 @@
       tabDashBtn.classList.toggle("active-tab", pageName === "dashboard");
 
       if (pageName === "tindak") {
-        loadReportDropdown(preselectId);
-      } else if (pageName === "dashboard" && dashUnlocked) {
+        pendingTlPreselectId = preselectId || pendingTlPreselectId;
+        if (pinUnlocked) {
+          loadReportDropdown(pendingTlPreselectId);
+          pendingTlPreselectId = "";
+        }
+      } else if (pageName === "dashboard" && pinUnlocked) {
         loadDashboardData();
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2025,11 +2091,37 @@
       switchPage("tindak", id);
     });
 
-    // ==================== HALAMAN 2: TINDAK LANJUT (TEAM LEADER) ====================
+    // ==================== HALAMAN 2: TINDAK LANJUT (TEAM LEADER — PIN) ====================
     const selectReportId = document.getElementById("selectReportId");
     const tlLoadBanner = document.getElementById("tlLoadBanner");
     const tindakForm = document.getElementById("tindakForm");
     const tlChronoContainer = document.getElementById("tlChronoContainer");
+
+    document.getElementById("tlPinForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pinVal = document.getElementById("tlPinInput").value.trim();
+      const errBox = document.getElementById("tlPinError");
+      try {
+        const json = await verifyPinAgainstSheet(pinVal);
+        if (json.valid) {
+          applyPinUnlockedState(pinVal);
+          const preId = pendingTlPreselectId;
+          pendingTlPreselectId = "";
+          await loadReportDropdown(preId);
+        } else {
+          errBox.textContent = json.message || "PIN tidak valid.";
+          errBox.classList.remove("hidden");
+        }
+      } catch (err) {
+        errBox.textContent = "Gagal verifikasi PIN: " + err.message;
+        errBox.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btnTlLock").addEventListener("click", () => {
+      applyPinLockedState();
+      showToast("Halaman Tindak Lanjut & Dashboard dikunci kembali.", "info");
+    });
 
     function addTlChronoRow(jam = "", uraian = "") {
       const div = document.createElement("div");
@@ -2071,6 +2163,7 @@
     }
 
     async function loadReportDropdown(preselectId = "") {
+      if (!pinUnlocked) return;
       const url = getScriptUrl();
       try {
         showBanner(tlLoadBanner, "Mengambil daftar ID Laporan dari Spreadsheet...", "warn");
@@ -2113,6 +2206,7 @@
     });
 
     async function loadSelectedReportDetail(reportId) {
+      if (!pinUnlocked) return;
       const url = getScriptUrl();
       if (!reportId) return;
       try {
@@ -2294,6 +2388,10 @@
 
     tindakForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!pinUnlocked) {
+        showToast("Sesi PIN terkunci. Masukkan PIN terlebih dahulu.", "warn");
+        return;
+      }
       const banner = document.getElementById("tlSaveBanner");
       const updated = buildUpdatedRecordFromTl();
       if (!updated) return;
@@ -2465,16 +2563,10 @@
       e.preventDefault();
       const pinVal = document.getElementById("dashPinInput").value.trim();
       const errBox = document.getElementById("dashPinError");
-      const url = getScriptUrl();
       try {
-        const res = await fetch(`${url}?action=verifyPin&pin=${encodeURIComponent(pinVal)}`);
-        const json = await res.json();
+        const json = await verifyPinAgainstSheet(pinVal);
         if (json.valid) {
-          dashUnlocked = true;
-          verifiedPin = pinVal;
-          errBox.classList.add("hidden");
-          document.getElementById("dashLockedCard").classList.add("hidden");
-          document.getElementById("dashUnlockedCard").classList.remove("hidden");
+          applyPinUnlockedState(pinVal);
           loadDashboardData();
         } else {
           errBox.textContent = json.message || "PIN tidak valid.";
@@ -2487,15 +2579,12 @@
     });
 
     document.getElementById("btnDashLock").addEventListener("click", () => {
-      dashUnlocked = false;
-      verifiedPin = "";
-      document.getElementById("dashPinInput").value = "";
-      document.getElementById("dashUnlockedCard").classList.add("hidden");
-      document.getElementById("dashLockedCard").classList.remove("hidden");
-      document.getElementById("dashDocSection").classList.add("hidden");
+      applyPinLockedState();
+      showToast("Dashboard & Tindak Lanjut dikunci kembali.", "info");
     });
 
     async function loadDashboardData() {
+      if (!pinUnlocked) return;
       const url = getScriptUrl();
       const banner = document.getElementById("dashBanner");
       try {
