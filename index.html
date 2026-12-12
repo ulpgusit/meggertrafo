@@ -656,7 +656,7 @@
 
         <div class="grid-3 grid-auto">
           <div class="field">
-            <label for="kodeGardu">Kode Gardu *</label>
+            <label for="kodeGardu">Kode Gardu * (2 Huruf + 3 Angka)</label>
             <input id="kodeGardu" type="text" class="id-trigger" placeholder="Contoh: GS 012" required />
           </div>
           <div class="field">
@@ -1110,10 +1110,10 @@
     // =========================================================================
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnJQCZXX8HxwYkMBlBKTA3ZOAisWftA641Om_DEvS0Jc_kzslLuYElhMFhriGteqeB/exec";
 
-    const STORAGE_INPUT_DRAFT = "ulp_gst_v7_input_draft";
-    const STORAGE_CHECKLIST = "ulp_gst_v7_checklist";
-    const STORAGE_PENYULANG = "ulp_gst_v7_penyulang";
-    const STORAGE_OFFLINE_QUEUE = "ulp_gst_v7_offline_queue";
+    const STORAGE_INPUT_DRAFT = "ulp_gst_v8_input_draft";
+    const STORAGE_CHECKLIST = "ulp_gst_v8_checklist";
+    const STORAGE_PENYULANG = "ulp_gst_v8_penyulang";
+    const STORAGE_OFFLINE_QUEUE = "ulp_gst_v8_offline_queue";
 
     const DEFAULT_PENYULANG = [
       "Penyulang Kota 1",
@@ -1161,11 +1161,35 @@
     let verifiedPin = "";
 
     function getScriptUrl() {
-      if (DEFAULT_SCRIPT_URL && !DEFAULT_SCRIPT_URL.includes("GANTI_DENGAN_URL_WEB_APP_ANDA")) {
-        return DEFAULT_SCRIPT_URL.trim();
-      }
-      return "";
+      return DEFAULT_SCRIPT_URL ? DEFAULT_SCRIPT_URL.trim() : "";
     }
+
+    // Normalisasi Kode Gardu ke format baku: 2 huruf besar + spasi + 3 digit angka (misal: gs1 -> GS 001, Gs 12 -> GS 012, HG123 -> HG 123)
+    function normalizeKodeGardu(raw) {
+      const s = String(raw || "").trim().toUpperCase();
+      if (!s) return "";
+      const lettersMatch = s.match(/[A-Z]+/g);
+      const digitsMatch = s.match(/\d+/g);
+      const letters = (lettersMatch ? lettersMatch.join("") : "").slice(0, 2);
+      const digitsRaw = (digitsMatch ? digitsMatch.join("") : "").slice(0, 3);
+
+      if (!letters && !digitsRaw) return "";
+      if (letters && !digitsRaw) return letters;
+      if (!letters && digitsRaw) return digitsRaw.padStart(3, "0");
+      return `${letters} ${digitsRaw.padStart(3, "0")}`;
+    }
+
+    const kodeGarduInput = document.getElementById("kodeGardu");
+    function applyKodeGarduFormat() {
+      const formatted = normalizeKodeGardu(kodeGarduInput.value);
+      if (formatted && kodeGarduInput.value !== formatted) {
+        kodeGarduInput.value = formatted;
+      }
+      refreshIdPreview();
+      saveInputDraft();
+    }
+    kodeGarduInput.addEventListener("change", applyKodeGarduFormat);
+    kodeGarduInput.addEventListener("blur", applyKodeGarduFormat);
 
     // Notifikasi Toast Mengambang
     function showToast(message, type = "info", durationMs = 4800) {
@@ -1309,6 +1333,7 @@
     }
 
     function saveCurrentProgressToOfflineQueue() {
+      applyKodeGarduFormat();
       const payload = collectInputPayload();
       const nowStr = new Date().toLocaleString("id-ID");
       const existingIdx = offlineQueue.findIndex(x => x.payload && x.payload.id === payload.id);
@@ -1334,10 +1359,6 @@
       }
 
       const url = getScriptUrl();
-      if (!url) {
-        showToast("URL Web App Apps Script belum ditanamkan di kode.", "danger", 6000);
-        return false;
-      }
       if (!navigator.onLine) {
         showToast(`Gagal kirim ${entry.payload.id}: Perangkat masih OFFLINE.`, "warn", 5500);
         return false;
@@ -1372,12 +1393,8 @@
         showToast("Gagal mengirim antrean: Perangkat masih OFFLINE.", "warn", 5500);
         return;
       }
-      const url = getScriptUrl();
-      if (!url) {
-        showToast("URL Web App Apps Script belum ditanamkan.", "danger", 6000);
-        return;
-      }
 
+      const url = getScriptUrl();
       let sent = 0;
       let skippedIncomplete = 0;
       const snapshot = [...offlineQueue];
@@ -1425,7 +1442,8 @@
     }
 
     function buildReportId(kodeGardu, kapasitasKva, isoDate) {
-      const g = sanitizeIdPart(kodeGardu) || "GS000";
+      const normGardu = normalizeKodeGardu(kodeGardu);
+      const g = sanitizeIdPart(normGardu || kodeGardu) || "GS000";
       const k = sanitizeIdPart(kapasitasKva) || "0KVA";
       const d = formatDDMMYYYY(isoDate) || "00000000";
       return `MEG-${g}-${k}${d}`;
@@ -1433,7 +1451,7 @@
 
     function refreshIdPreview() {
       const id = buildReportId(
-        document.getElementById("kodeGardu").value,
+        kodeGarduInput.value,
         document.getElementById("kapasitasKva").value,
         document.getElementById("tanggal").value
       );
@@ -1685,10 +1703,6 @@
 
     async function fetchMasterData(showToastMsg = false) {
       const url = getScriptUrl();
-      if (!url) {
-        if (showToastMsg) showToast("URL Apps Script belum ditanamkan, memakai daftar lokal.", "warn");
-        return;
-      }
       if (!navigator.onLine) {
         if (showToastMsg) showToast("Sedang offline; memakai daftar master tersimpan lokal.", "warn");
         return;
@@ -1778,6 +1792,7 @@
 
     function collectInputPayload() {
       const v = id => document.getElementById(id).value.trim();
+      const formattedGardu = normalizeKodeGardu(kodeGarduInput.value) || kodeGarduInput.value.trim();
       const id = refreshIdPreview();
       const meggerResults = checklistItems.map(item => ({
         id: item.id,
@@ -1793,7 +1808,7 @@
         id,
         timestamp: new Date().toISOString(),
         unit: "ULP GUNUNGSITOLI",
-        kodeGardu: v("kodeGardu"),
+        kodeGardu: formattedGardu,
         tanggal: v("tanggal"),
         jamPengukuran: v("jamPengukuran"),
         lokasiDesa: v("lokasiDesa"),
@@ -1826,7 +1841,7 @@
         const el = document.getElementById(id);
         if (el && val !== undefined && val !== null) el.value = val;
       };
-      setV("kodeGardu", d.kodeGardu);
+      setV("kodeGardu", normalizeKodeGardu(d.kodeGardu) || d.kodeGardu);
       setV("tanggal", d.tanggal);
       setV("jamPengukuran", d.jamPengukuran);
       setV("lokasiDesa", d.lokasiDesa);
@@ -1935,6 +1950,7 @@
     });
 
     document.getElementById("btnSaveAndShare").addEventListener("click", async () => {
+      applyKodeGarduFormat();
       const statusEl = document.getElementById("inputStatus");
       const payload = collectInputPayload();
 
@@ -1953,25 +1969,21 @@
       }
 
       const url = getScriptUrl();
-      if (!url) {
-        showToast("URL Web App Apps Script belum ditanamkan di kode.", "warn", 6000);
-      } else {
-        try {
-          showBanner(statusEl, `Menyimpan laporan ${payload.id} ke Spreadsheet...`, "warn");
-          await fetch(url, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "saveMeasurement", payload })
-          });
-          showBanner(statusEl, `Laporan ${payload.id} berhasil dikirim ke Spreadsheet.`, "ok");
-          showToast(`Laporan ${payload.id} berhasil disimpan ke Spreadsheet!`, "ok");
-        } catch (err) {
-          offlineQueue.unshift({ savedAt: new Date().toLocaleString("id-ID"), payload });
-          persistOfflineQueue();
-          showToast(`Gagal kirim online (${err.message}). Laporan ${payload.id} dimasukkan ke Antrean Offline.`, "danger", 6500);
-          return;
-        }
+      try {
+        showBanner(statusEl, `Menyimpan laporan ${payload.id} ke Spreadsheet...`, "warn");
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "saveMeasurement", payload })
+        });
+        showBanner(statusEl, `Laporan ${payload.id} berhasil dikirim ke Spreadsheet.`, "ok");
+        showToast(`Laporan ${payload.id} berhasil disimpan ke Spreadsheet!`, "ok");
+      } catch (err) {
+        offlineQueue.unshift({ savedAt: new Date().toLocaleString("id-ID"), payload });
+        persistOfflineQueue();
+        showToast(`Gagal kirim online (${err.message}). Laporan ${payload.id} dimasukkan ke Antrean Offline.`, "danger", 6500);
+        return;
       }
 
       const meggerLines = (payload.meggerResults || [])
@@ -2060,10 +2072,6 @@
 
     async function loadReportDropdown(preselectId = "") {
       const url = getScriptUrl();
-      if (!url) {
-        showBanner(tlLoadBanner, "URL Web App Apps Script belum ditanamkan.", "warn");
-        return;
-      }
       try {
         showBanner(tlLoadBanner, "Mengambil daftar ID Laporan dari Spreadsheet...", "warn");
         const res = await fetch(`${url}?action=listReportOptions`);
@@ -2106,7 +2114,7 @@
 
     async function loadSelectedReportDetail(reportId) {
       const url = getScriptUrl();
-      if (!url || !reportId) return;
+      if (!reportId) return;
       try {
         showBanner(tlLoadBanner, `Memuat data laporan ${reportId}...`, "warn");
         const res = await fetch(`${url}?action=getReportById&id=${encodeURIComponent(reportId)}`);
@@ -2291,11 +2299,6 @@
       if (!updated) return;
 
       const url = getScriptUrl();
-      if (!url) {
-        showToast("URL Web App Apps Script belum ditanamkan.", "warn");
-        return;
-      }
-
       try {
         showBanner(banner, `Menyimpan tindak lanjut & kronologis untuk ${updated.id}...`, "warn");
         await fetch(url, {
@@ -2463,11 +2466,6 @@
       const pinVal = document.getElementById("dashPinInput").value.trim();
       const errBox = document.getElementById("dashPinError");
       const url = getScriptUrl();
-      if (!url) {
-        errBox.textContent = "URL Web App Apps Script belum ditanamkan.";
-        errBox.classList.remove("hidden");
-        return;
-      }
       try {
         const res = await fetch(`${url}?action=verifyPin&pin=${encodeURIComponent(pinVal)}`);
         const json = await res.json();
