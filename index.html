@@ -365,7 +365,7 @@
 
     .photo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
       gap: 8px;
       margin-top: 8px;
     }
@@ -376,7 +376,14 @@
       overflow: hidden;
       background: #fff;
     }
-    .photo-card img { width: 100%; height: 84px; object-fit: cover; display: block; }
+    .photo-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      height: auto;
+      object-fit: contain;
+      background: #f1f5f9;
+      display: block;
+    }
     .photo-caption {
       font-size: 0.7rem;
       padding: 3px 5px;
@@ -562,7 +569,7 @@
 
     .lampiran-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
       gap: 10px;
       margin: 8px 0 14px;
     }
@@ -618,6 +625,20 @@
       padding: 6px 10px;
       font-size: 0.9rem;
     }
+
+    .ttd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.82rem;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .hidden { display: none !important; }
+
     @media print {
       body,
       body.printing-doc #pageTindak,
@@ -657,7 +678,8 @@
         padding: 0 !important;
       }
       body.printing-doc tr,
-      body.printing-doc .lampiran-card {
+      body.printing-doc .lampiran-card,
+      body.printing-doc .ttd-grid {
         break-inside: avoid;
         page-break-inside: avoid;
       }
@@ -1068,7 +1090,7 @@
           <h2 class="section-title">4. Kronologis Kejadian / Pengukuran (Dapat Diperbarui TL)</h2>
         </div>
         <p style="font-size: 0.82rem; color: var(--muted); margin-top: -6px;">
-          Team Leader dapat mengubah jam/uraian, mengurangi (menghapus), atau menambah baris kronologis sebelum disimpan dan dicetak menjadi surat/laporan.
+          Team Leader dapat mengubah jam/uraian, mengurangi (menghapus), atau menambah baris kronologis sebelum disimpan dan dibuat laporan.
         </p>
         <div id="tlChronoContainer"></div>
         <button type="button" id="tlAddChronoBtn" class="btn-outline btn-sm">+ Tambah Baris Kronologis</button>
@@ -1197,7 +1219,6 @@
         </div>
         <div id="dashDocSheet" class="surat-sheet"></div>
       </section>
-      </section>
     </div>
   </section>
 
@@ -1268,6 +1289,8 @@
     let pinUnlocked = false;
     let verifiedPin = "";
     let pendingTlPreselectId = "";
+    let activeTlDocRecord = null;
+    let activeDashDocRecord = null;
 
     function getScriptUrl() {
       return DEFAULT_SCRIPT_URL ? DEFAULT_SCRIPT_URL.trim() : "";
@@ -1296,6 +1319,8 @@
       pinUnlocked = false;
       verifiedPin = "";
       loadedTlRecord = null;
+      activeTlDocRecord = null;
+      activeDashDocRecord = null;
       document.getElementById("tlPinInput").value = "";
       document.getElementById("dashPinInput").value = "";
       document.getElementById("tlUnlockedCard").classList.add("hidden");
@@ -2502,7 +2527,7 @@
       }
     });
 
-function extractDriveFileId(str) {
+    function extractDriveFileId(str) {
       if (!str) return "";
       const s = String(str);
       const m1 = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
@@ -2537,12 +2562,8 @@ function extractDriveFileId(str) {
       if (["r - body", "s - body", "t - body"].includes(cleanLabel)) return "Primer - Body";
       if (["r - s", "r - t", "s - t"].includes(cleanLabel)) return "Primer - Primer";
       if (["r - r", "s - s", "t - t"].includes(cleanLabel)) return "Primer - Sekunder";
-      if (["r - body", "s - body", "t - body", "n - body"].some(x => x === cleanLabel && cleanLabel.startsWith("r ") || cleanLabel.startsWith("s ") || cleanLabel.startsWith("t ") || cleanLabel.startsWith("n "))) {
-        return "Sekunder - Body";
-      }
-      if (["r - s", "s - t", "r - t", "r - n", "s - n", "t - n"].some(x => x === cleanLabel && cleanLabel.startsWith("r ") || cleanLabel.startsWith("s ") || cleanLabel.startsWith("t "))) {
-        return "Sekunder - Sekunder";
-      }
+      if (["r - body", "s - body", "t - body", "n - body"].includes(cleanLabel)) return "Sekunder - Body";
+      if (["r - s", "s - t", "r - t", "r - n", "s - n", "t - n"].includes(cleanLabel)) return "Sekunder - Sekunder";
       return "Lainnya";
     }
 
@@ -2600,14 +2621,12 @@ function extractDriveFileId(str) {
         `;
       }
 
-      // Kumpulkan foto nameplate (dari array fotoNameplate atau fallback dari photoDriveLinks)
       const npList = [];
       (rec.fotoNameplate || []).forEach(p => {
         const src = getPhotoSrc(p);
         if (src) npList.push({ name: p.name || "Nameplate", src });
       });
 
-      // Kumpulkan foto pengukuran megger per kategori
       const groupedMeggerPhotos = new Map();
       const addToCatGroup = (catName, cardHtml) => {
         const key = catName || "Lainnya";
@@ -2626,14 +2645,12 @@ function extractDriveFileId(str) {
         });
       });
 
-      // Kumpulkan foto setelah dipasang
       const instList = [];
       (tl.fotoSetelahPasang || []).forEach(p => {
         const src = getPhotoSrc(p);
         if (src) instList.push({ name: p.name || "Setelah Pasang", src });
       });
 
-      // Fallback dari photoDriveLinks (untuk data yang sudah tersimpan sebelumnya)
       const driveLines = Array.isArray(rec.photoDriveLinks) ? rec.photoDriveLinks : [];
       driveLines.forEach(line => {
         const colonIdx = String(line).indexOf(":");
@@ -2732,14 +2749,11 @@ function extractDriveFileId(str) {
       `;
     }
 
-    let activeTlDocRecord = null;
-    let activeDashDocRecord = null;
-
     function sanitizeReportFileName(rawName, fallbackId) {
       const cleaned = String(rawName || fallbackId || "Laporan_Megger")
         .trim()
         .replace(/\.pdf$/i, "")
-        .replace(/[\\/:*?"<>|]+/g, "_");
+        .replace(/[\/:*?"<>|]+/g, "_");
       return cleaned || "Laporan_Megger";
     }
 
@@ -2851,8 +2865,6 @@ function extractDriveFileId(str) {
       }
     });
 
-    document.getElementById("btnPrintTlDoc") && document.getElementById("btnPrintTlDoc").remove();
-    document.getElementById("btnCopyTlDoc") && document.getElementById("btnCopyTlDoc").remove();
     // ==================== HALAMAN 3: DASHBOARD PIN ====================
     document.getElementById("dashPinForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -2998,7 +3010,7 @@ function extractDriveFileId(str) {
             <div style="margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;">
               <button type="button" class="btn-outline btn-sm btn-dash-detail" data-id="${escapeAttr(r.id)}">Detail</button>
               <button type="button" class="btn-outline btn-sm btn-dash-tl" data-id="${escapeAttr(r.id)}">Buka Tindak Lanjut</button>
-              <button type="button" class="btn-accent btn-sm btn-dash-print" data-id="${escapeAttr(r.id)}">Print Surat / Laporan</button>
+              <button type="button" class="btn-accent btn-sm btn-dash-print" data-id="${escapeAttr(r.id)}">Buka Laporan</button>
             </div>
           </div>
         `;
@@ -3014,6 +3026,9 @@ function extractDriveFileId(str) {
         btn.addEventListener("click", () => {
           const rec = dashRecords.find(x => x.id === btn.dataset.id);
           if (!rec) return;
+          activeDashDocRecord = rec;
+          const nameInp = document.getElementById("dashDocFileName");
+          if (nameInp) nameInp.value = sanitizeReportFileName(rec.id, rec.id);
           const sec = document.getElementById("dashDocSection");
           document.getElementById("dashDocSheet").innerHTML = generateLetterHtml(rec);
           sec.classList.remove("hidden");
