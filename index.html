@@ -2530,26 +2530,66 @@
 
     function extractDriveFileId(str) {
       if (!str) return "";
-      const s = String(str);
+      const s = String(str).trim();
       const m1 = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
       if (m1 && m1[1]) return m1[1];
       const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
       if (m2 && m2[1]) return m2[1];
+      const m3 = s.match(/googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+      if (m3 && m3[1]) return m3[1];
+      if (/^[a-zA-Z0-9_-]{25,}$/.test(s)) return s;
       return "";
     }
 
     function driveIdToImgSrc(fileId) {
       if (!fileId) return "";
+      return `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=s1000`;
+    }
+
+    function driveIdToThumbSrc(fileId) {
+      if (!fileId) return "";
       return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w1000`;
+    }
+
+    function driveIdToViewSrc(fileId) {
+      if (!fileId) return "";
+      return `https://drive.google.com/uc?export=view&id=${encodeURIComponent(fileId)}`;
     }
 
     function getPhotoSrc(p) {
       if (!p) return "";
-      const raw = typeof p === "string" ? p : (p.dataUrl || p.url || p.driveUrl || "");
+      const raw = typeof p === "string" ? p : (p.dataUrl || p.url || p.driveUrl || p.fileId || "");
       if (!raw) return "";
       if (raw.startsWith("data:image/")) return raw;
-      const fid = p.fileId || extractDriveFileId(raw);
+      const fid = (typeof p === "object" && p.fileId) ? p.fileId : extractDriveFileId(raw);
       return fid ? driveIdToImgSrc(fid) : raw;
+    }
+
+    function handleDriveImgError(imgEl) {
+      const step = Number(imgEl.dataset.errStep || "0");
+      const fid = imgEl.dataset.fid || "";
+      if (fid && step === 0) {
+        imgEl.dataset.errStep = "1";
+        imgEl.src = driveIdToThumbSrc(fid);
+        return;
+      }
+      if (fid && step === 1) {
+        imgEl.dataset.errStep = "2";
+        imgEl.src = driveIdToViewSrc(fid);
+        return;
+      }
+      imgEl.style.display = "none";
+      const fallbackLink = imgEl.parentElement && imgEl.parentElement.querySelector(".drive-fallback-link");
+      if (fallbackLink) fallbackLink.classList.remove("hidden");
+    }
+
+    function renderImgTag(src, altText, pObj) {
+      const fid = (pObj && pObj.fileId) || extractDriveFileId(src);
+      const openUrl = fid ? `https://drive.google.com/file/d/${encodeURIComponent(fid)}/view` : src;
+      const fallbackHtml = fid
+        ? `<a class="drive-fallback-link hidden no-print" href="${escapeAttr(openUrl)}" target="_blank" rel="noopener" style="display:inline-block;margin:8px 0;padding:6px 10px;border-radius:6px;background:#e0f2fe;color:#0369a1;font-weight:700;text-decoration:none;font-size:0.75rem;">Buka Foto di Drive ↗</a>`
+        : "";
+      return `<img src="${escapeAttr(src)}" alt="${escapeAttr(altText)}" data-fid="${escapeAttr(fid)}" referrerpolicy="no-referrer" onerror="handleDriveImgError(this)" />${fallbackHtml}`;
     }
 
     function findCategoryByLabel(rec, labelText) {
@@ -2623,7 +2663,7 @@
       const npList = [];
       (rec.fotoNameplate || []).forEach(p => {
         const src = getPhotoSrc(p);
-        if (src) npList.push({ name: p.name || "Nameplate", src });
+        if (src) npList.push({ name: p.name || "Nameplate", src, fileId: p.fileId || "" });
       });
 
       const groupedMeggerPhotos = new Map();
@@ -2639,7 +2679,7 @@
           if (!src) return;
           addToCatGroup(
             it.category || "Lainnya",
-            `<div class="lampiran-card"><img src="${escapeAttr(src)}" alt="${esc(it.label)}" /><div><strong>${esc(it.label)}</strong></div><div>Nilai: <strong>${esc(it.value || "-")} ${esc(it.unit || "GΩ")}</strong></div></div>`
+            `<div class="lampiran-card">${renderImgTag(src, it.label, p)}<div><strong>${esc(it.label)}</strong></div><div>Nilai: <strong>${esc(it.value || "-")} ${esc(it.unit || "GΩ")}</strong></div></div>`
           );
         });
       });
@@ -2647,7 +2687,7 @@
       const instList = [];
       (tl.fotoSetelahPasang || []).forEach(p => {
         const src = getPhotoSrc(p);
-        if (src) instList.push({ name: p.name || "Setelah Pasang", src });
+        if (src) instList.push({ name: p.name || "Setelah Pasang", src, fileId: p.fileId || "" });
       });
 
       const driveLines = Array.isArray(rec.photoDriveLinks) ? rec.photoDriveLinks : [];
@@ -2662,11 +2702,11 @@
 
         if (/nameplate/i.test(prefix)) {
           if (!npList.some(x => x.src === imgSrc)) {
-            npList.push({ name: prefix, src: imgSrc });
+            npList.push({ name: prefix, src: imgSrc, fileId: fid });
           }
         } else if (/setelah\s*pasang/i.test(prefix)) {
           if (!instList.some(x => x.src === imgSrc)) {
-            instList.push({ name: prefix, src: imgSrc });
+            instList.push({ name: prefix, src: imgSrc, fileId: fid });
           }
         } else {
           const cat = findCategoryByLabel(rec, prefix);
@@ -2674,13 +2714,13 @@
           const valInfo = hit ? `<div>Nilai: <strong>${esc(hit.value || "-")} ${esc(hit.unit || "GΩ")}</strong></div>` : "";
           addToCatGroup(
             cat,
-            `<div class="lampiran-card"><img src="${escapeAttr(imgSrc)}" alt="${esc(prefix)}" /><div><strong>${esc(prefix)}</strong></div>${valInfo}</div>`
+            `<div class="lampiran-card">${renderImgTag(imgSrc, prefix, { fileId: fid })}<div><strong>${esc(prefix)}</strong></div>${valInfo}</div>`
           );
         }
       });
 
       const npCards = npList.length
-        ? `<div class="lampiran-grid">${npList.map(p => `<div class="lampiran-card"><img src="${escapeAttr(p.src)}" alt="${esc(p.name)}" /><div><strong>${esc(p.name)}</strong></div></div>`).join("")}</div>`
+        ? `<div class="lampiran-grid">${npList.map(p => `<div class="lampiran-card">${renderImgTag(p.src, p.name, p)}<div><strong>${esc(p.name)}</strong></div></div>`).join("")}</div>`
         : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto nameplate.</p>`;
 
       let meggerPhotoBlock = `<p style="color: var(--muted); font-style: italic;">Tidak ada foto item megger.</p>`;
@@ -2698,7 +2738,7 @@
       }
 
       const instBlock = instList.length
-        ? `<div class="lampiran-grid">${instList.map(p => `<div class="lampiran-card"><img src="${escapeAttr(p.src)}" alt="${esc(p.name)}" /><div><strong>${esc(p.name)}</strong></div></div>`).join("")}</div>`
+        ? `<div class="lampiran-grid">${instList.map(p => `<div class="lampiran-card">${renderImgTag(p.src, p.name, p)}<div><strong>${esc(p.name)}</strong></div></div>`).join("")}</div>`
         : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto setelah dipasang.</p>`;
 
       return `
