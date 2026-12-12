@@ -2420,6 +2420,12 @@
       }
     });
 
+function getPhotoSrc(p) {
+      if (!p) return "";
+      if (typeof p === "string") return p;
+      return p.dataUrl || p.url || p.driveUrl || "";
+    }
+
     function generateLetterHtml(rec) {
       const tl = rec.tindakLanjut || {};
       const bs = tl.bebanSebelumnya || {};
@@ -2474,24 +2480,32 @@
         `;
       }
 
-      const npCards = (rec.fotoNameplate || []).length
-        ? `<div class="lampiran-grid">${rec.fotoNameplate.map(p => `<div class="lampiran-card"><img src="${p.dataUrl}" alt="${esc(p.name)}" /><div><strong>Nameplate</strong></div><div>${esc(p.name)}</div></div>`).join("")}</div>`
+      const validNp = (rec.fotoNameplate || []).filter(p => !!getPhotoSrc(p));
+      const npCards = validNp.length
+        ? `<div class="lampiran-grid">${validNp.map(p => `<div class="lampiran-card"><img src="${escapeAttr(getPhotoSrc(p))}" alt="${esc(p.name || "Nameplate")}" /><div><strong>Nameplate</strong></div><div>${esc(p.name || "")}</div></div>`).join("")}</div>`
         : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto nameplate.</p>`;
 
       const itemCards = [];
       (rec.meggerResults || []).forEach(it => {
         (it.photos || []).forEach(p => {
-          itemCards.push(`<div class="lampiran-card"><img src="${p.dataUrl}" alt="${esc(it.label)}" /><div><strong>${esc(it.category)} — ${esc(it.label)}</strong></div><div>Nilai: <strong>${esc(it.value || "-")} ${esc(it.unit || "GΩ")}</strong></div></div>`);
+          const src = getPhotoSrc(p);
+          if (!src) return;
+          itemCards.push(`<div class="lampiran-card"><img src="${escapeAttr(src)}" alt="${esc(it.label)}" /><div><strong>${esc(it.category)} — ${esc(it.label)}</strong></div><div>Nilai: <strong>${esc(it.value || "-")} ${esc(it.unit || "GΩ")}</strong></div></div>`);
         });
       });
       const meggerPhotoBlock = itemCards.length
         ? `<div class="lampiran-grid">${itemCards.join("")}</div>`
         : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto item megger.</p>`;
 
-      const instList = tl.fotoSetelahPasang || [];
-      const instBlock = instList.length
-        ? `<div class="lampiran-grid">${instList.map(p => `<div class="lampiran-card"><img src="${p.dataUrl}" alt="${esc(p.name)}" /><div><strong>Setelah Dipasang</strong></div><div>${esc(p.name)}</div></div>`).join("")}</div>`
+      const validInst = (tl.fotoSetelahPasang || []).filter(p => !!getPhotoSrc(p));
+      const instBlock = validInst.length
+        ? `<div class="lampiran-grid">${validInst.map(p => `<div class="lampiran-card"><img src="${escapeAttr(getPhotoSrc(p))}" alt="${esc(p.name || "Setelah Pasang")}" /><div><strong>Setelah Dipasang</strong></div><div>${esc(p.name || "")}</div></div>`).join("")}</div>`
         : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto setelah dipasang.</p>`;
+
+      const driveLinksList = Array.isArray(rec.photoDriveLinks) ? rec.photoDriveLinks.filter(Boolean) : [];
+      const driveLinksBlock = driveLinksList.length
+        ? `<div style="margin: 8px 0 14px; font-size: 0.78rem; color: #334155;"><strong>Tautan Arsip Google Drive:</strong><br/>${driveLinksList.map(line => esc(line)).join("<br/>")}</div>`
+        : "";
 
       return `
         <div class="surat-kop">
@@ -2531,6 +2545,8 @@
 
         <strong>Lampiran Foto Trafo Setelah Dipasang</strong>
         ${instBlock}
+
+        ${driveLinksBlock}
 
         <div class="ttd-grid">
           <div><div>Pelaksana / Petugas</div><div style="height:54px;"></div><div><strong><u>${esc(rec.ttd?.pelaksana || rec.petugas || "( .................... )")}</u></strong></div></div>
