@@ -145,37 +145,37 @@
     .cat-theme-0 { background: #eff6ff; border: 2.5px solid #1d4ed8; }
     .cat-theme-0 .cat-header { background: #1d4ed8; color: #ffffff; }
     .cat-theme-0 .cat-badge { background: #dbeafe; color: #1e3a8a; border: 1.5px solid #93c5fd; }
-    .cat-theme-0 .btn-ukur-item { background: #1d4ed8; color: #ffffff; }
+    .cat-theme-0 .btn-ukur-item { background: #1d4ed8; color: #ffffff; border: 2px solid #1e3a8a; }
     .cat-theme-0 .btn-ukur-item:hover { background: #1e40af; }
 
     .cat-theme-1 { background: #ecfdf5; border: 2.5px solid #047857; }
     .cat-theme-1 .cat-header { background: #047857; color: #ffffff; }
     .cat-theme-1 .cat-badge { background: #d1fae5; color: #064e3b; border: 1.5px solid #6ee7b7; }
-    .cat-theme-1 .btn-ukur-item { background: #047857; color: #ffffff; }
+    .cat-theme-1 .btn-ukur-item { background: #047857; color: #ffffff; border: 2px solid #064e3b; }
     .cat-theme-1 .btn-ukur-item:hover { background: #065f46; }
 
     .cat-theme-2 { background: #fffbeb; border: 2.5px solid #b45309; }
     .cat-theme-2 .cat-header { background: #b45309; color: #ffffff; }
     .cat-theme-2 .cat-badge { background: #fef3c7; color: #78350f; border: 1.5px solid #fcd34d; }
-    .cat-theme-2 .btn-ukur-item { background: #b45309; color: #ffffff; }
+    .cat-theme-2 .btn-ukur-item { background: #b45309; color: #ffffff; border: 2px solid #78350f; }
     .cat-theme-2 .btn-ukur-item:hover { background: #92400e; }
 
     .cat-theme-3 { background: #f5f3ff; border: 2.5px solid #6d28d9; }
     .cat-theme-3 .cat-header { background: #6d28d9; color: #ffffff; }
     .cat-theme-3 .cat-badge { background: #ede9fe; color: #4c1d95; border: 1.5px solid #c4b5fd; }
-    .cat-theme-3 .btn-ukur-item { background: #6d28d9; color: #ffffff; }
+    .cat-theme-3 .btn-ukur-item { background: #6d28d9; color: #ffffff; border: 2px solid #4c1d95; }
     .cat-theme-3 .btn-ukur-item:hover { background: #5b21b6; }
 
     .cat-theme-4 { background: #fdf2f8; border: 2.5px solid #be185d; }
     .cat-theme-4 .cat-header { background: #be185d; color: #ffffff; }
     .cat-theme-4 .cat-badge { background: #fce7f3; color: #831843; border: 1.5px solid #f9a8d4; }
-    .cat-theme-4 .btn-ukur-item { background: #be185d; color: #ffffff; }
+    .cat-theme-4 .btn-ukur-item { background: #be185d; color: #ffffff; border: 2px solid #831843; }
     .cat-theme-4 .btn-ukur-item:hover { background: #9d174d; }
 
     .cat-theme-5 { background: #ecfeff; border: 2.5px solid #0e7490; }
     .cat-theme-5 .cat-header { background: #0e7490; color: #ffffff; }
     .cat-theme-5 .cat-badge { background: #cffafe; color: #164e63; border: 1.5px solid #67e8f9; }
-    .cat-theme-5 .btn-ukur-item { background: #0e7490; color: #ffffff; }
+    .cat-theme-5 .btn-ukur-item { background: #0e7490; color: #ffffff; border: 2px solid #164e63; }
     .cat-theme-5 .btn-ukur-item:hover { background: #155e75; }
 
     .cat-box {
@@ -251,7 +251,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
       transition: 0.15s ease;
     }
 
@@ -277,27 +277,38 @@
     .btn-danger-soft { background: var(--danger-bg); color: var(--danger); border: 2px solid #ef4444; }
     .btn-sm { min-height: 38px; padding: 6px 11px; font-size: 0.82rem; }
 
+    /* Tombol Kamera Besar untuk Tiap Nilai Ukur Megger */
+    .btn-ukur-item {
+      min-height: 54px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      border-radius: 12px;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
+      width: 100%;
+    }
+    @media (min-width: 540px) {
+      .btn-ukur-item { width: auto; min-width: 215px; }
+    }
+
     .megger-item-card {
       background: #ffffff;
       border: 2px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 11px;
-      margin-bottom: 10px;
+      border-radius: 12px;
+      padding: 13px;
+      margin-bottom: 11px;
     }
     .megger-item-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
-    .megger-item-title { font-weight: 800; font-size: 0.95rem; color: #0f172a; }
-    .megger-item-meta { font-size: 0.77rem; color: var(--muted); font-weight: 600; }
+    .megger-item-title { font-weight: 800; font-size: 1rem; color: #0f172a; }
+    .megger-item-meta { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
     .megger-item-controls { display: grid; grid-template-columns: 1fr; gap: 8px; }
-    @media (min-width: 540px) {
-      .megger-item-controls { grid-template-columns: auto 1fr; align-items: center; }
-    }
 
     .alert-box {
       border-radius: 10px;
@@ -418,6 +429,51 @@
       display: none;
     }
     .status-banner.show { display: block; }
+
+    /* Notifikasi Toast Mengambang */
+    .toast-container {
+      position: fixed;
+      top: 74px;
+      right: 14px;
+      left: 14px;
+      max-width: 440px;
+      margin-left: auto;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      padding: 13px 15px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.28);
+      border: 2px solid transparent;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      animation: toastSlideIn 0.22s ease-out;
+    }
+    .toast-danger { background: #fef2f2; border-color: #dc2626; color: #7f1d1d; }
+    .toast-warn { background: #fffbeb; border-color: #d97706; color: #78350f; }
+    .toast-ok { background: #f0fdf4; border-color: #16a34a; color: #14532d; }
+    .toast-info { background: #eff6ff; border-color: #2563eb; color: #1e3a8a; }
+    .toast-close {
+      min-height: 24px;
+      padding: 0 6px;
+      font-size: 0.85rem;
+      background: transparent;
+      color: inherit;
+      border: none;
+    }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .kpi-grid {
       display: grid;
@@ -547,6 +603,9 @@
 </head>
 <body>
 
+  <!-- Container Notifikasi Toast -->
+  <div id="toastContainer" class="toast-container no-print" aria-live="polite"></div>
+
   <!-- Navigasi Utama 3 Halaman -->
   <header class="topbar no-print">
     <div class="topbar-inner">
@@ -579,7 +638,7 @@
           </div>
         </div>
         <p style="font-size: 0.83rem; margin: 0 0 8px; color: #78350f; font-weight: 600;">
-          Progres draft tersimpan otomatis di perangkat ini. Anda juga bisa memasukkan laporan ke <strong>Antrean Offline</strong> saat tidak ada sinyal, lalu mengirimnya ke Spreadsheet saat jaringan kembali tersedia.
+          Progres draft tersimpan otomatis di perangkat ini. Anda juga bisa menyimpan progres ke <strong>Antrean Offline</strong> saat tidak ada sinyal, lalu mengirimnya ke Spreadsheet saat jaringan kembali tersedia.
         </p>
         <div id="offlineQueueList"></div>
       </div>
@@ -587,21 +646,19 @@
       <div class="card input-hero-card">
         <div class="section-head">
           <h2 class="section-title">1. Identitas Pengukuran &amp; ID Laporan Otomatis</h2>
-          <button type="button" id="btnReloadChecklist" class="btn-outline btn-sm">Muat Ulang Daftar Ukur</button>
+          <button type="button" id="btnReloadMasterData" class="btn-outline btn-sm">Muat Ulang Master Sheet</button>
         </div>
 
-        <div class="grid-2 grid-auto" style="margin-bottom: 12px;">
-          <div class="field">
-            <label for="idLaporanPreview">ID Laporan Otomatis (MEG-{KODEGARDU}-{KAPASITAS}{DDMMYYYY})</label>
-            <input id="idLaporanPreview" type="text" readonly />
-          </div>
-          <div class="field">
-            <label for="scriptUrlOverride">Endpoint Apps Script (Tertanam Otomatis)</label>
-            <input id="scriptUrlOverride" type="url" placeholder="Menggunakan URL tertanam" />
-          </div>
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="idLaporanPreview">ID Laporan Otomatis (MEG-{KODEGARDU}-{KAPASITAS}{DDMMYYYY})</label>
+          <input id="idLaporanPreview" type="text" readonly />
         </div>
 
         <div class="grid-3 grid-auto">
+          <div class="field">
+            <label for="kodeGardu">Kode Gardu *</label>
+            <input id="kodeGardu" type="text" class="id-trigger" placeholder="Contoh: GS 012" required />
+          </div>
           <div class="field">
             <label for="tanggal">Tanggal *</label>
             <input id="tanggal" type="date" class="id-trigger" required />
@@ -611,16 +668,14 @@
             <input id="jamPengukuran" type="time" required />
           </div>
           <div class="field">
-            <label for="kodeGardu">Kode Gardu *</label>
-            <input id="kodeGardu" type="text" class="id-trigger" placeholder="Contoh: GD-GST-015" required />
-          </div>
-          <div class="field">
             <label for="lokasiDesa">Lokasi Trafo (Desa) *</label>
             <input id="lokasiDesa" type="text" placeholder="Contoh: Desa Hilina'a" required />
           </div>
           <div class="field">
             <label for="penyulang">Penyulang *</label>
-            <input id="penyulang" type="text" placeholder="Contoh: Penyulang Saombo" required />
+            <select id="penyulang" required>
+              <option value="">-- Pilih Penyulang --</option>
+            </select>
           </div>
           <div class="field">
             <label for="petugas">Petugas *</label>
@@ -635,16 +690,16 @@
         </div>
         <div class="grid-4 grid-auto">
           <div class="field">
+            <label for="kapasitasKva">Kapasitas (kVA) *</label>
+            <input id="kapasitasKva" type="number" step="any" min="0" class="id-trigger" placeholder="Contoh: 160" />
+          </div>
+          <div class="field">
             <label for="merk">Merk</label>
             <input id="merk" type="text" placeholder="Contoh: Schneider / Trafindo" />
           </div>
           <div class="field">
             <label for="nomorSerial">Nomor Serial Trafo</label>
             <input id="nomorSerial" type="text" placeholder="No. seri unit" />
-          </div>
-          <div class="field">
-            <label for="kapasitasKva">Kapasitas (kVA) *</label>
-            <input id="kapasitasKva" type="number" step="any" min="0" class="id-trigger" placeholder="Contoh: 160" />
           </div>
           <div class="field">
             <label for="tahunPembuatan">Tahun Pembuatan</label>
@@ -654,11 +709,13 @@
 
         <div class="sub-group">
           <h3 class="sub-group-title">Foto Nameplate Trafo</h3>
-          <div class="field">
-            <label for="nameplatePhotoInput">Ambil / Pilih Foto Nameplate Trafo</label>
-            <input id="nameplatePhotoInput" type="file" accept="image/*" capture="environment" multiple />
-            <div id="nameplatePreviewGrid" class="photo-grid"></div>
+          <input id="nameplateCameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+          <input id="nameplateGalleryInput" type="file" accept="image/*" multiple class="hidden" />
+          <div class="grid-2 grid-auto">
+            <button type="button" id="btnNameplateCamera" class="btn-primary">📷 Ambil Foto Nameplate</button>
+            <button type="button" id="btnNameplateGallery" class="btn-outline">🖼️ Pilih dari Galeri</button>
           </div>
+          <div id="nameplatePreviewGrid" class="photo-grid"></div>
         </div>
       </div>
 
@@ -668,8 +725,12 @@
         </div>
         <div class="grid-2 grid-auto" style="margin-bottom: 10px;">
           <div class="field">
-            <label for="teganganUjiKv">Tegangan Uji (kV)</label>
-            <input id="teganganUjiKv" type="number" step="any" min="0" value="2.5" />
+            <label for="teganganUjiVolt">Tegangan Uji (Volt) *</label>
+            <select id="teganganUjiVolt">
+              <option value="2500">2500 V</option>
+              <option value="5000" selected>5000 V</option>
+              <option value="10000">10000 V</option>
+            </select>
           </div>
         </div>
         <div id="dynamicMeggerContainer">
@@ -1044,11 +1105,24 @@
   </div>
 
   <script>
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnJQCZXX8HxwYkMBlBKTA3ZOAisWftA641Om_DEvS0Jc_kzslLuYElhMFhriGteqeB/exec";
+    // =========================================================================
+    // ENDPOINT APPS SCRIPT TERTANAM OTOMATIS KE SEMUA HALAMAN
+    // =========================================================================
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/GANTI_DENGAN_URL_WEB_APP_ANDA/exec";
 
-    const STORAGE_INPUT_DRAFT = "ulp_gst_v6_input_draft";
-    const STORAGE_CHECKLIST = "ulp_gst_v6_checklist";
-    const STORAGE_OFFLINE_QUEUE = "ulp_gst_v6_offline_queue";
+    const STORAGE_INPUT_DRAFT = "ulp_gst_v7_input_draft";
+    const STORAGE_CHECKLIST = "ulp_gst_v7_checklist";
+    const STORAGE_PENYULANG = "ulp_gst_v7_penyulang";
+    const STORAGE_OFFLINE_QUEUE = "ulp_gst_v7_offline_queue";
+
+    const DEFAULT_PENYULANG = [
+      "Penyulang Kota 1",
+      "Penyulang Kota 2",
+      "Penyulang Saombo",
+      "Penyulang Idanoi",
+      "Penyulang Afia",
+      "Penyulang Alo'oa"
+    ];
 
     const DEFAULT_CHECKLIST = [
       { id: "PB_R", category: "Primer - Body", label: "R - Body", unit: "GΩ", requirePhoto: true, order: 1 },
@@ -1073,6 +1147,7 @@
     ];
 
     let checklistItems = [...DEFAULT_CHECKLIST];
+    let penyulangList = [...DEFAULT_PENYULANG];
     let meggerValues = {};
     let meggerItemPhotos = {};
     let nameplatePhotos = [];
@@ -1086,12 +1161,42 @@
     let verifiedPin = "";
 
     function getScriptUrl() {
-      const ov = document.getElementById("scriptUrlOverride").value.trim();
-      if (ov) return ov;
       if (DEFAULT_SCRIPT_URL && !DEFAULT_SCRIPT_URL.includes("GANTI_DENGAN_URL_WEB_APP_ANDA")) {
         return DEFAULT_SCRIPT_URL.trim();
       }
       return "";
+    }
+
+    // Notifikasi Toast Mengambang
+    function showToast(message, type = "info", durationMs = 4800) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+      toast.innerHTML = `
+        <span>${esc(message)}</span>
+        <button type="button" class="toast-close" aria-label="Tutup">✕</button>
+      `;
+      const removeToast = () => {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      };
+      toast.querySelector(".toast-close").addEventListener("click", removeToast);
+      container.appendChild(toast);
+      if (durationMs > 0) {
+        setTimeout(removeToast, durationMs);
+      }
+    }
+
+    // Dropdown Penyulang Dinamis
+    function renderPenyulangDropdown(selectedVal = "") {
+      const sel = document.getElementById("penyulang");
+      const current = selectedVal || sel.value;
+      const items = [...penyulangList];
+      if (current && !items.includes(current)) {
+        items.unshift(current);
+      }
+      sel.innerHTML = `<option value="">-- Pilih Penyulang --</option>` +
+        items.map(p => `<option value="${escapeAttr(p)}">${esc(p)}</option>`).join("");
+      if (current) sel.value = current;
     }
 
     // Status Jaringan & Antrean Offline
@@ -1104,15 +1209,16 @@
 
     window.addEventListener("online", () => {
       updateNetworkBadge();
-      const statusEl = document.getElementById("inputStatus");
       if (offlineQueue.length > 0) {
-        showBanner(statusEl, `Jaringan kembali ONLINE! Ada ${offlineQueue.length} laporan di antrean offline. Klik "Kirim Semua Antrean" untuk mengirim.`, "ok");
+        showToast(`Jaringan kembali ONLINE! Ada ${offlineQueue.length} laporan di antrean offline yang siap dikirim.`, "ok", 6000);
+      } else {
+        showToast("Koneksi jaringan kembali ONLINE.", "ok", 3000);
       }
     });
 
     window.addEventListener("offline", () => {
       updateNetworkBadge();
-      showBanner(document.getElementById("inputStatus"), "Perangkat sedang OFFLINE. Gunakan tombol Simpan Offline agar progres aman di perangkat.", "warn");
+      showToast("Perangkat sedang OFFLINE. Gunakan Simpan Offline agar progres tersimpan aman.", "warn", 5500);
     });
 
     function loadOfflineQueue() {
@@ -1130,9 +1236,20 @@
       try {
         localStorage.setItem(STORAGE_OFFLINE_QUEUE, JSON.stringify(offlineQueue));
       } catch (e) {
-        showBanner(document.getElementById("inputStatus"), "Penyimpanan lokal penuh; kurangi jumlah/ukuran foto.", "danger");
+        showToast("Penyimpanan lokal penuh; kurangi jumlah atau ukuran foto.", "danger", 6000);
       }
       renderOfflineQueue();
+    }
+
+    function validatePayloadForSend(payload) {
+      if (!payload.kodeGardu || !payload.tanggal || !payload.jamPengukuran || !payload.lokasiDesa || !payload.penyulang || !payload.petugas) {
+        return "Data identitas belum lengkap (Kode Gardu, Tanggal, Jam, Lokasi Desa, Penyulang, dan Petugas wajib diisi).";
+      }
+      const missingPhotos = validateMeggerPhotos(payload);
+      if (missingPhotos.length > 0) {
+        return `Foto pengukuran belum lengkap pada: ${missingPhotos.slice(0, 3).join(", ")}${missingPhotos.length > 3 ? ` (+${missingPhotos.length - 3} lainnya)` : ""}.`;
+      }
+      return "";
     }
 
     function renderOfflineQueue() {
@@ -1143,26 +1260,32 @@
         return;
       }
 
-      listEl.innerHTML = offlineQueue.map((item, idx) => `
-        <div class="queue-item">
-          <div style="font-size:0.84rem;">
-            <strong>${esc(item.payload?.id || "Tanpa ID")}</strong> • Gardu: <strong>${esc(item.payload?.kodeGardu || "-")}</strong> (${esc(item.payload?.lokasiDesa || "-")})<br/>
-            <span style="font-size:0.76rem; color:#78350f;">Disimpan offline: ${esc(item.savedAt || "-")} • Deteksi: ${esc(item.payload?.hasilDeteksi || "-")}</span>
+      listEl.innerHTML = offlineQueue.map((item, idx) => {
+        const errHint = validatePayloadForSend(item.payload || {});
+        const badgeHtml = errHint
+          ? `<span class="badge badge-kontak">Belum Lengkap</span>`
+          : `<span class="badge badge-aman">Siap Kirim</span>`;
+        return `
+          <div class="queue-item">
+            <div style="font-size:0.84rem;">
+              <strong>${esc(item.payload?.id || "Tanpa ID")}</strong> • Gardu: <strong>${esc(item.payload?.kodeGardu || "-")}</strong> (${esc(item.payload?.lokasiDesa || "-")}) ${badgeHtml}<br/>
+              <span style="font-size:0.76rem; color:#78350f;">Disimpan offline: ${esc(item.savedAt || "-")} • Penyulang: ${esc(item.payload?.penyulang || "-")}</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-outline btn-sm btn-q-load" data-idx="${idx}">Muat ke Form</button>
+              <button type="button" class="btn-accent btn-sm btn-q-send" data-idx="${idx}">Kirim</button>
+              <button type="button" class="btn-danger-soft btn-sm btn-q-del" data-idx="${idx}">Hapus</button>
+            </div>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn-outline btn-sm btn-q-load" data-idx="${idx}">Muat ke Form</button>
-            <button type="button" class="btn-accent btn-sm btn-q-send" data-idx="${idx}">Kirim</button>
-            <button type="button" class="btn-danger-soft btn-sm btn-q-del" data-idx="${idx}">Hapus</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
 
       listEl.querySelectorAll(".btn-q-load").forEach(btn => {
         btn.addEventListener("click", () => {
           const entry = offlineQueue[Number(btn.dataset.idx)];
           if (entry && entry.payload) {
             applyPayloadToInputForm(entry.payload);
-            showBanner(document.getElementById("inputStatus"), `Progres ${entry.payload.id} dimuat kembali ke form.`, "info");
+            showToast(`Progres ${entry.payload.id} dimuat ke form untuk dilanjutkan.`, "info");
           }
         });
       });
@@ -1180,6 +1303,7 @@
           if (!confirm(`Hapus ${id} dari antrean offline?`)) return;
           offlineQueue.splice(i, 1);
           persistOfflineQueue();
+          showToast(`Item ${id} dihapus dari antrean offline.`, "info");
         });
       });
     }
@@ -1196,30 +1320,30 @@
       }
       persistOfflineQueue();
       saveInputDraft();
-      showBanner(
-        document.getElementById("inputStatus"),
-        `Progres laporan ${payload.id} tersimpan ke Antrean Offline (${nowStr}). Anda dapat melanjutkannya atau mengirimnya saat ada jaringan.`,
-        "ok"
-      );
+      showToast(`Progres ${payload.id} tersimpan ke Antrean Offline (${nowStr}).`, "ok");
     }
 
     async function sendSingleQueueItem(idx) {
-      const statusEl = document.getElementById("inputStatus");
       const entry = offlineQueue[idx];
-      if (!entry || !entry.payload) return;
+      if (!entry || !entry.payload) return false;
+
+      const validationErr = validatePayloadForSend(entry.payload);
+      if (validationErr) {
+        showToast(`Gagal kirim ${entry.payload.id}: ${validationErr} Klik "Muat ke Form" untuk melengkapi.`, "danger", 6500);
+        return false;
+      }
 
       const url = getScriptUrl();
       if (!url) {
-        showBanner(statusEl, "URL Web App Apps Script belum diisi/ditanamkan.", "warn");
+        showToast("URL Web App Apps Script belum ditanamkan di kode.", "danger", 6000);
         return false;
       }
       if (!navigator.onLine) {
-        showBanner(statusEl, "Masih OFFLINE. Data tetap aman di antrean hingga jaringan tersedia.", "warn");
+        showToast(`Gagal kirim ${entry.payload.id}: Perangkat masih OFFLINE.`, "warn", 5500);
         return false;
       }
 
       try {
-        showBanner(statusEl, `Mengirim ${entry.payload.id} ke Spreadsheet...`, "warn");
         await fetch(url, {
           method: "POST",
           mode: "no-cors",
@@ -1228,10 +1352,10 @@
         });
         offlineQueue.splice(idx, 1);
         persistOfflineQueue();
-        showBanner(statusEl, `Laporan ${entry.payload.id} berhasil dikirim dan dihapus dari antrean offline.`, "ok");
+        showToast(`Laporan ${entry.payload.id} berhasil dikirim ke Spreadsheet.`, "ok");
         return true;
       } catch (err) {
-        showBanner(statusEl, `Gagal mengirim ${entry.payload.id}: ${err.message}`, "danger");
+        showToast(`Gagal kirim ${entry.payload.id}: ${err.message}`, "danger", 6000);
         return false;
       }
     }
@@ -1240,26 +1364,32 @@
     document.getElementById("btnSaveOfflineSticky").addEventListener("click", saveCurrentProgressToOfflineQueue);
 
     document.getElementById("btnSyncOfflineQueue").addEventListener("click", async () => {
-      const statusEl = document.getElementById("inputStatus");
       if (!offlineQueue.length) {
-        showBanner(statusEl, "Tidak ada laporan dalam antrean offline.", "info");
+        showToast("Tidak ada laporan dalam antrean offline.", "info");
         return;
       }
       if (!navigator.onLine) {
-        showBanner(statusEl, "Perangkat sedang OFFLINE. Sambungkan ke internet/jaringan lalu coba lagi.", "warn");
+        showToast("Gagal mengirim antrean: Perangkat masih OFFLINE.", "warn", 5500);
         return;
       }
       const url = getScriptUrl();
       if (!url) {
-        showBanner(statusEl, "URL Web App Apps Script belum diisi/ditanamkan.", "warn");
+        showToast("URL Web App Apps Script belum ditanamkan.", "danger", 6000);
         return;
       }
 
       let sent = 0;
+      let skippedIncomplete = 0;
       const snapshot = [...offlineQueue];
+
       for (const item of snapshot) {
+        const errMsg = validatePayloadForSend(item.payload || {});
+        if (errMsg) {
+          skippedIncomplete++;
+          showToast(`Gagal kirim ${item.payload?.id || "laporan"}: ${errMsg}`, "danger", 6500);
+          continue;
+        }
         try {
-          showBanner(statusEl, `Mengirim antrean (${sent + 1}/${snapshot.length}): ${item.payload.id}...`, "warn");
           await fetch(url, {
             method: "POST",
             mode: "no-cors",
@@ -1270,15 +1400,16 @@
           if (remIdx !== -1) offlineQueue.splice(remIdx, 1);
           sent++;
         } catch (err) {
+          showToast(`Gagal kirim ${item.payload?.id || ""}: ${err.message}`, "danger", 6000);
           break;
         }
       }
       persistOfflineQueue();
-      showBanner(
-        statusEl,
-        `Selesai sinkronisasi: ${sent} dari ${snapshot.length} laporan offline terkirim ke Spreadsheet.`,
-        sent === snapshot.length ? "ok" : "warn"
-      );
+      if (sent > 0 && skippedIncomplete === 0) {
+        showToast(`Semua (${sent}) laporan antrean offline berhasil terkirim!`, "ok");
+      } else if (sent > 0 && skippedIncomplete > 0) {
+        showToast(`${sent} terkirim, ${skippedIncomplete} tertahan karena data/foto belum lengkap.`, "warn", 6000);
+      }
     });
 
     // Format ID: MEG-{KODEGARDU}-{KAPASITAS}{DDMMYYYY}
@@ -1294,7 +1425,7 @@
     }
 
     function buildReportId(kodeGardu, kapasitasKva, isoDate) {
-      const g = sanitizeIdPart(kodeGardu) || "GARDU";
+      const g = sanitizeIdPart(kodeGardu) || "GS000";
       const k = sanitizeIdPart(kapasitasKva) || "0KVA";
       const d = formatDDMMYYYY(isoDate) || "00000000";
       return `MEG-${g}-${k}${d}`;
@@ -1413,7 +1544,14 @@
       });
     }
 
-    document.getElementById("nameplatePhotoInput").addEventListener("change", async (e) => {
+    // 2 Tombol Terpisah Foto Nameplate (Kamera & Galeri)
+    const nameplateCameraInput = document.getElementById("nameplateCameraInput");
+    const nameplateGalleryInput = document.getElementById("nameplateGalleryInput");
+
+    document.getElementById("btnNameplateCamera").addEventListener("click", () => nameplateCameraInput.click());
+    document.getElementById("btnNameplateGallery").addEventListener("click", () => nameplateGalleryInput.click());
+
+    async function handleNameplateFiles(e) {
       const files = Array.from(e.target.files || []);
       for (const f of files) {
         nameplatePhotos.push({ name: f.name, dataUrl: await compressImage(f) });
@@ -1426,7 +1564,10 @@
       redraw();
       e.target.value = "";
       saveInputDraft();
-    });
+    }
+
+    nameplateCameraInput.addEventListener("change", handleNameplateFiles);
+    nameplateGalleryInput.addEventListener("change", handleNameplateFiles);
 
     document.getElementById("tlInstalledPhotoInput").addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
@@ -1441,7 +1582,7 @@
       e.target.value = "";
     });
 
-    // Warna Tema Berbeda per Kategori Pengukuran Megger
+    // Warna Tema Berbeda per Kategori Pengukuran Megger & Tombol Kamera Besar
     function renderDynamicMeggerChecklist() {
       const container = document.getElementById("dynamicMeggerContainer");
       if (!checklistItems.length) {
@@ -1482,9 +1623,9 @@
             <div class="megger-item-head">
               <div>
                 <div class="megger-item-title">${esc(item.label)} (${esc(item.unit || "GΩ")})</div>
-                <div class="megger-item-meta">${esc(category)} • ${reqLabel} • Foto: <strong class="p-count">${pList.length}</strong></div>
+                <div class="megger-item-meta">${esc(category)} • ${reqLabel} • Foto terlampir: <strong class="p-count">${pList.length}</strong></div>
               </div>
-              <button type="button" class="btn-sm btn-ukur-item">📷 Ukur ${esc(item.label)}</button>
+              <button type="button" class="btn-ukur-item">📷 Ukur ${esc(item.label)}</button>
             </div>
             <div class="megger-item-controls">
               <input type="file" accept="image/*" capture="environment" multiple class="hidden item-file" />
@@ -1542,31 +1683,38 @@
       runMeggerAssistant();
     }
 
-    async function fetchChecklist(showToast = false) {
+    async function fetchMasterData(showToastMsg = false) {
       const url = getScriptUrl();
       if (!url) {
-        if (showToast) showBanner(document.getElementById("inputStatus"), "URL Apps Script belum diisi, memakai daftar ukur default.", "warn");
+        if (showToastMsg) showToast("URL Apps Script belum ditanamkan, memakai daftar lokal.", "warn");
         return;
       }
       if (!navigator.onLine) {
-        if (showToast) showBanner(document.getElementById("inputStatus"), "Sedang offline; memakai daftar ukur tersimpan lokal.", "warn");
+        if (showToastMsg) showToast("Sedang offline; memakai daftar master tersimpan lokal.", "warn");
         return;
       }
       try {
-        const res = await fetch(`${url}?action=getChecklist`);
+        const res = await fetch(`${url}?action=getMasterData`);
         const json = await res.json();
-        if (json.ok && Array.isArray(json.items) && json.items.length > 0) {
-          checklistItems = json.items;
-          localStorage.setItem(STORAGE_CHECKLIST, JSON.stringify(checklistItems));
-          renderDynamicMeggerChecklist();
-          if (showToast) showBanner(document.getElementById("inputStatus"), "Daftar ukur dimuat dari sheet Daftar_Ukur_Megger.", "ok");
+        if (json.ok) {
+          if (Array.isArray(json.items) && json.items.length > 0) {
+            checklistItems = json.items;
+            localStorage.setItem(STORAGE_CHECKLIST, JSON.stringify(checklistItems));
+            renderDynamicMeggerChecklist();
+          }
+          if (Array.isArray(json.penyulang) && json.penyulang.length > 0) {
+            penyulangList = json.penyulang;
+            localStorage.setItem(STORAGE_PENYULANG, JSON.stringify(penyulangList));
+            renderPenyulangDropdown();
+          }
+          if (showToastMsg) showToast("Daftar Ukur & Daftar Penyulang berhasil dimuat dari Spreadsheet.", "ok");
         }
       } catch (e) {
-        if (showToast) showBanner(document.getElementById("inputStatus"), "Gagal memuat daftar ukur dari sheet.", "warn");
+        if (showToastMsg) showToast("Gagal memuat master data dari Spreadsheet.", "warn");
       }
     }
 
-    document.getElementById("btnReloadChecklist").addEventListener("click", () => fetchChecklist(true));
+    document.getElementById("btnReloadMasterData").addEventListener("click", () => fetchMasterData(true));
 
     function runMeggerAssistant() {
       const low = [];
@@ -1645,18 +1793,18 @@
         id,
         timestamp: new Date().toISOString(),
         unit: "ULP GUNUNGSITOLI",
+        kodeGardu: v("kodeGardu"),
         tanggal: v("tanggal"),
         jamPengukuran: v("jamPengukuran"),
-        kodeGardu: v("kodeGardu"),
         lokasiDesa: v("lokasiDesa"),
         penyulang: v("penyulang"),
         petugas: v("petugas"),
+        kapasitasKva: v("kapasitasKva"),
         merk: v("merk"),
         nomorSerial: v("nomorSerial"),
-        kapasitasKva: v("kapasitasKva"),
         tahunPembuatan: v("tahunPembuatan"),
         fotoNameplate: nameplatePhotos,
-        teganganUjiKv: v("teganganUjiKv"),
+        teganganUjiVolt: v("teganganUjiVolt") || "5000",
         meggerResults,
         hasilDeteksi: v("hasilDeteksi"),
         catatan: v("catatan"),
@@ -1678,17 +1826,17 @@
         const el = document.getElementById(id);
         if (el && val !== undefined && val !== null) el.value = val;
       };
+      setV("kodeGardu", d.kodeGardu);
       setV("tanggal", d.tanggal);
       setV("jamPengukuran", d.jamPengukuran);
-      setV("kodeGardu", d.kodeGardu);
       setV("lokasiDesa", d.lokasiDesa);
-      setV("penyulang", d.penyulang);
+      renderPenyulangDropdown(d.penyulang || "");
       setV("petugas", d.petugas);
+      setV("kapasitasKva", d.kapasitasKva);
       setV("merk", d.merk);
       setV("nomorSerial", d.nomorSerial);
-      setV("kapasitasKva", d.kapasitasKva);
       setV("tahunPembuatan", d.tahunPembuatan);
-      setV("teganganUjiKv", d.teganganUjiKv || "2.5");
+      setV("teganganUjiVolt", d.teganganUjiVolt || "5000");
       setV("hasilDeteksi", d.hasilDeteksi || "Tidak kontak");
       setV("catatan", d.catatan);
 
@@ -1739,6 +1887,15 @@
         } catch (e) {}
       }
 
+      const savedPyl = localStorage.getItem(STORAGE_PENYULANG);
+      if (savedPyl) {
+        try {
+          const arrP = JSON.parse(savedPyl);
+          if (Array.isArray(arrP) && arrP.length) penyulangList = arrP;
+        } catch (e) {}
+      }
+      renderPenyulangDropdown();
+
       const raw = localStorage.getItem(STORAGE_INPUT_DRAFT);
       if (!raw) {
         setDefaultDateTime();
@@ -1757,11 +1914,14 @@
     }
 
     document.getElementById("inputForm").addEventListener("input", saveInputDraft);
+    document.getElementById("inputForm").addEventListener("change", saveInputDraft);
 
     document.getElementById("btnResetInputForm").addEventListener("click", () => {
       if (!confirm("Reset form input untuk laporan pengukuran baru?")) return;
       localStorage.removeItem(STORAGE_INPUT_DRAFT);
       document.getElementById("inputForm").reset();
+      document.getElementById("teganganUjiVolt").value = "5000";
+      renderPenyulangDropdown("");
       meggerValues = {};
       meggerItemPhotos = {};
       nameplatePhotos = [];
@@ -1771,37 +1931,30 @@
       renderDynamicMeggerChecklist();
       document.getElementById("shareSummaryCard").classList.add("hidden");
       hideBanner(document.getElementById("inputStatus"));
+      showToast("Form berhasil direset untuk laporan baru.", "info");
     });
 
     document.getElementById("btnSaveAndShare").addEventListener("click", async () => {
       const statusEl = document.getElementById("inputStatus");
       const payload = collectInputPayload();
 
-      if (!payload.tanggal || !payload.jamPengukuran || !payload.kodeGardu || !payload.lokasiDesa || !payload.penyulang || !payload.petugas) {
-        showBanner(statusEl, "Lengkapi Tanggal, Jam, Kode Gardu, Lokasi (Desa), Penyulang, dan Petugas.", "warn");
-        return;
-      }
-
-      const missing = validateMeggerPhotos(payload);
-      if (missing.length > 0) {
-        showBanner(statusEl, "Setiap hasil ukur harus melampirkan foto. Belum ada foto pada: " + missing.join(", "), "danger");
+      const errValidation = validatePayloadForSend(payload);
+      if (errValidation) {
+        showToast(errValidation, "danger", 6000);
+        showBanner(statusEl, errValidation, "danger");
         return;
       }
 
       if (!navigator.onLine) {
         offlineQueue.unshift({ savedAt: new Date().toLocaleString("id-ID"), payload });
         persistOfflineQueue();
-        showBanner(
-          statusEl,
-          `Perangkat sedang OFFLINE. Laporan ${payload.id} otomatis dimasukkan ke Antrean Offline dan akan siap dikirim saat ada jaringan.`,
-          "warn"
-        );
+        showToast(`Sedang OFFLINE. Laporan ${payload.id} disimpan ke Antrean Offline.`, "warn", 6000);
         return;
       }
 
       const url = getScriptUrl();
       if (!url) {
-        showBanner(statusEl, "URL Web App Apps Script belum diisi/ditanamkan. Ringkasan tetap disiapkan.", "warn");
+        showToast("URL Web App Apps Script belum ditanamkan di kode.", "warn", 6000);
       } else {
         try {
           showBanner(statusEl, `Menyimpan laporan ${payload.id} ke Spreadsheet...`, "warn");
@@ -1812,10 +1965,11 @@
             body: JSON.stringify({ action: "saveMeasurement", payload })
           });
           showBanner(statusEl, `Laporan ${payload.id} berhasil dikirim ke Spreadsheet.`, "ok");
+          showToast(`Laporan ${payload.id} berhasil disimpan ke Spreadsheet!`, "ok");
         } catch (err) {
           offlineQueue.unshift({ savedAt: new Date().toLocaleString("id-ID"), payload });
           persistOfflineQueue();
-          showBanner(statusEl, `Gagal kirim online (${err.message}). Laporan ${payload.id} disimpan otomatis ke Antrean Offline.`, "warn");
+          showToast(`Gagal kirim online (${err.message}). Laporan ${payload.id} dimasukkan ke Antrean Offline.`, "danger", 6500);
           return;
         }
       }
@@ -1827,11 +1981,11 @@
       const summary = [
         `*LAPORAN PENGUKURAN MEGGER — ULP GUNUNGSITOLI*`,
         `ID Laporan: *${payload.id}*`,
-        `Tanggal / Jam: ${payload.tanggal} ${payload.jamPengukuran}`,
         `Kode Gardu: ${payload.kodeGardu} (${payload.lokasiDesa})`,
+        `Tanggal / Jam: ${payload.tanggal} ${payload.jamPengukuran}`,
         `Penyulang: ${payload.penyulang}`,
-        `Trafo: ${payload.merk || "-"} | SN: ${payload.nomorSerial || "-"} | ${payload.kapasitasKva || "-"} kVA`,
-        `Tegangan Uji: ${payload.teganganUjiKv || "-"} kV`,
+        `Trafo: ${payload.kapasitasKva || "-"} kVA | ${payload.merk || "-"} | SN: ${payload.nomorSerial || "-"}`,
+        `Tegangan Uji: ${payload.teganganUjiVolt || "5000"} V`,
         `Hasil Deteksi: *${payload.hasilDeteksi}*`,
         `Petugas: ${payload.petugas}`,
         `Rincian Megger:\n${meggerLines}`,
@@ -1848,9 +2002,9 @@
     document.getElementById("btnCopyShare").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(document.getElementById("shareSummaryText").textContent);
-        showBanner(document.getElementById("inputStatus"), "Ringkasan laporan berhasil disalin ke clipboard.", "ok");
+        showToast("Ringkasan laporan berhasil disalin ke clipboard.", "ok");
       } catch (e) {
-        showBanner(document.getElementById("inputStatus"), "Gagal menyalin otomatis.", "warn");
+        showToast("Gagal menyalin otomatis.", "warn");
       }
     });
 
@@ -1907,7 +2061,7 @@
     async function loadReportDropdown(preselectId = "") {
       const url = getScriptUrl();
       if (!url) {
-        showBanner(tlLoadBanner, "URL Web App Apps Script belum diisi/ditanamkan.", "warn");
+        showBanner(tlLoadBanner, "URL Web App Apps Script belum ditanamkan.", "warn");
         return;
       }
       try {
@@ -2138,7 +2292,7 @@
 
       const url = getScriptUrl();
       if (!url) {
-        showBanner(banner, "URL Web App Apps Script belum diisi.", "warn");
+        showToast("URL Web App Apps Script belum ditanamkan.", "warn");
         return;
       }
 
@@ -2158,14 +2312,17 @@
         });
         loadedTlRecord = updated;
         showBanner(banner, `Tindak lanjut dan kronologis ${updated.id} berhasil disimpan ke Spreadsheet.`, "ok");
+        showToast(`Tindak lanjut ${updated.id} berhasil disimpan.`, "ok");
       } catch (err) {
         showBanner(banner, "Gagal menyimpan tindak lanjut: " + err.message, "danger");
+        showToast("Gagal menyimpan tindak lanjut: " + err.message, "danger");
       }
     });
 
     function generateLetterHtml(rec) {
       const tl = rec.tindakLanjut || {};
       const bs = tl.bebanSebelumnya || {};
+      const tegUjiDisplay = rec.teganganUjiVolt ? `${rec.teganganUjiVolt} V` : (rec.teganganUjiKv ? `${rec.teganganUjiKv} kV` : "-");
 
       let docTitle = "LAPORAN HASIL PENGUKURAN MEGGER & TINDAK LANJUT TRAFO";
       if (tl.jenis === "Ganti Trafo Baru") {
@@ -2245,8 +2402,8 @@
           <tr><th>ID Laporan</th><td><strong>${esc(rec.id || "-")}</strong></td><th>Tanggal / Jam</th><td>${esc(rec.tanggal || "-")} / ${esc(rec.jamPengukuran || "-")}</td></tr>
           <tr><th>Kode Gardu</th><td><strong>${esc(rec.kodeGardu || "-")}</strong></td><th>Lokasi Trafo (Desa)</th><td>${esc(rec.lokasiDesa || "-")}</td></tr>
           <tr><th>Penyulang</th><td>${esc(rec.penyulang || "-")}</td><th>Petugas Ukur</th><td>${esc(rec.petugas || "-")}</td></tr>
-          <tr><th>Merk / No. Serial</th><td>${esc(rec.merk || "-")} / ${esc(rec.nomorSerial || "-")}</td><th>Kapasitas / Tahun</th><td>${esc(rec.kapasitasKva || "-")} kVA / ${esc(rec.tahunPembuatan || "-")}</td></tr>
-          <tr><th>Tegangan Uji</th><td>${esc(rec.teganganUjiKv || "-")} kV</td><th>Hasil Deteksi</th><td><strong>${esc(rec.hasilDeteksi || "-")}</strong></td></tr>
+          <tr><th>Kapasitas / Tahun</th><td>${esc(rec.kapasitasKva || "-")} kVA / ${esc(rec.tahunPembuatan || "-")}</td><th>Merk / No. Serial</th><td>${esc(rec.merk || "-")} / ${esc(rec.nomorSerial || "-")}</td></tr>
+          <tr><th>Tegangan Uji</th><td>${esc(tegUjiDisplay)}</td><th>Hasil Deteksi</th><td><strong>${esc(rec.hasilDeteksi || "-")}</strong></td></tr>
           <tr><th>Catatan Ukur</th><td colspan="3">${esc(rec.catatan || "-")}</td></tr>
         </table>
 
@@ -2296,7 +2453,7 @@
     document.getElementById("btnCopyTlDoc").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(document.getElementById("tlDocSheet").innerText);
-        showBanner(document.getElementById("tlSaveBanner"), "Teks surat/laporan berhasil disalin.", "ok");
+        showToast("Teks surat/laporan berhasil disalin.", "ok");
       } catch (e) {}
     });
 
@@ -2307,7 +2464,7 @@
       const errBox = document.getElementById("dashPinError");
       const url = getScriptUrl();
       if (!url) {
-        errBox.textContent = "URL Web App Apps Script belum diisi/ditanamkan.";
+        errBox.textContent = "URL Web App Apps Script belum ditanamkan.";
         errBox.classList.remove("hidden");
         return;
       }
@@ -2365,7 +2522,7 @@
     function populateDashPenyulang() {
       const sel = document.getElementById("fPenyulang");
       const cur = sel.value;
-      const setP = new Set(dashRecords.map(r => r.penyulang).filter(Boolean));
+      const setP = new Set([...penyulangList, ...dashRecords.map(r => r.penyulang).filter(Boolean)]);
       sel.innerHTML = `<option value="ALL">Semua Penyulang</option>` + Array.from(setP).sort().map(p => `<option value="${escapeAttr(p)}">${esc(p)}</option>`).join("");
       if (Array.from(setP).includes(cur)) sel.value = cur;
     }
@@ -2487,7 +2644,7 @@
     document.getElementById("btnCopyDashDoc").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(document.getElementById("dashDocSheet").innerText);
-        showBanner(document.getElementById("dashBanner"), "Teks surat laporan berhasil disalin.", "ok");
+        showToast("Teks surat laporan berhasil disalin.", "ok");
       } catch (e) {}
     });
 
@@ -2506,7 +2663,7 @@
         <p style="font-size: 0.85rem; margin-top: 0;">
           <strong>Lokasi:</strong> ${esc(r.lokasiDesa || "-")} • <strong>Penyulang:</strong> ${esc(r.penyulang || "-")}<br/>
           <strong>Tanggal/Jam:</strong> ${esc(r.tanggal || "-")} ${esc(r.jamPengukuran || "")} • <strong>Petugas:</strong> ${esc(r.petugas || "-")}<br/>
-          <strong>Trafo:</strong> ${esc(r.merk || "-")} (${esc(r.nomorSerial || "-")}), ${esc(r.kapasitasKva || "-")} kVA • <strong>Deteksi:</strong> <strong>${esc(r.hasilDeteksi || "-")}</strong><br/>
+          <strong>Trafo:</strong> ${esc(r.kapasitasKva || "-")} kVA, ${esc(r.merk || "-")} (${esc(r.nomorSerial || "-")}) • <strong>Deteksi:</strong> <strong>${esc(r.hasilDeteksi || "-")}</strong><br/>
           <strong>Hasil Megger:</strong> ${megSummary || "-"}<br/>
           <strong>Beban Sebelumnya:</strong> ${esc(bs.persen || "-")} % (${esc(bs.kva || "-")} kVA) — <strong>${esc(bs.statusPembebanan || "-")}</strong><br/>
           <strong>Tindak Lanjut:</strong> ${esc(tl.status || "-")} (${esc(tl.jenis || "-")})
@@ -2529,7 +2686,7 @@
     updateNetworkBadge();
     loadOfflineQueue();
     loadInputDraft();
-    fetchChecklist(false);
+    fetchMasterData(false);
   </script>
 </body>
 </html>
