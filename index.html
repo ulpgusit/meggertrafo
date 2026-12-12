@@ -568,36 +568,105 @@
     }
     .lampiran-card {
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 6px;
-      background: #fafafa;
-      font-size: 0.75rem;
+      border-radius: 8px;
+      padding: 8px;
+      background: #ffffff;
+      font-size: 0.78rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
     .lampiran-card img {
-      width: 100%;
-      height: 115px;
-      object-fit: cover;
-      border-radius: 4px;
+      width: 140px;
+      height: 140px;
+      object-fit: contain;
+      background: #f1f5f9;
+      border-radius: 6px;
       display: block;
-      margin-bottom: 4px;
+      margin: 0 auto 6px;
     }
 
-    .ttd-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 16px;
-      margin-top: 22px;
-      text-align: center;
-      font-size: 0.82rem;
+    .doc-action-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
     }
-
-    .hidden { display: none !important; }
-
+    .doc-filename-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .doc-filename-row label {
+      margin: 0;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+    .doc-filename-row input {
+      flex: 1;
+      min-width: 200px;
+      min-height: 40px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+    }
     @media print {
-      body { background: #fff; padding: 0; }
-      .no-print { display: none !important; }
-      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
-      .surat-sheet { border: none; padding: 0; }
+      body,
+      body.printing-doc #pageTindak,
+      body.printing-doc #pageDashboard {
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body.printing-doc .topbar,
+      body.printing-doc .sticky-footer,
+      body.printing-doc .toast-container,
+      body.printing-doc .no-print,
+      body.printing-doc #tlLockedCard,
+      body.printing-doc #tlUnlockedCard > .card,
+      body.printing-doc #tindakForm,
+      body.printing-doc #dashLockedCard,
+      body.printing-doc #dashUnlockedCard > .card,
+      body.printing-doc #dashDetailModal {
+        display: none !important;
+      }
+      body.printing-doc #pageTindak,
+      body.printing-doc #pageDashboard {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      body.printing-doc #tlDocSection:not(.hidden),
+      body.printing-doc #dashDocSection:not(.hidden) {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      body.printing-doc .surat-sheet {
+        border: none !important;
+        padding: 0 !important;
+      }
+      body.printing-doc tr,
+      body.printing-doc .lampiran-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      body.printing-doc .lampiran-card img {
+        width: 140px !important;
+        height: 140px !important;
+        object-fit: contain !important;
+        background: #f8fafc !important;
+      }
     }
   </style>
 </head>
@@ -1015,10 +1084,16 @@
       <section id="tlDocSection" class="card hidden">
         <div class="section-head">
           <h2 class="section-title">Dokumen Hasil Ukur &amp; Surat Permohonan</h2>
-          <div class="page-tabs no-print">
-            <button type="button" id="btnPrintTlDoc" class="btn-primary btn-sm">Cetak / PDF</button>
-            <button type="button" id="btnCopyTlDoc" class="btn-outline btn-sm">Salin Teks</button>
+          <div class="doc-action-bar no-print">
+            <button type="button" id="btnTlDocSave" class="btn-primary btn-sm">Simpan</button>
+            <button type="button" id="btnTlDocSharePdf" class="btn-accent btn-sm">Bagikan (PDF)</button>
+            <button type="button" id="btnTlDocCopyWa" class="btn-outline btn-sm">Salin Teks ke WA</button>
           </div>
+        </div>
+        <div class="doc-filename-row no-print">
+          <label for="tlDocFileName">Nama File (bisa diubah):</label>
+          <input id="tlDocFileName" type="text" placeholder="Nama file laporan" />
+          <span style="font-size:0.82rem; font-weight:700; color:var(--muted);">.pdf</span>
         </div>
         <div id="tlDocSheet" class="surat-sheet"></div>
       </section>
@@ -1108,13 +1183,20 @@
 
       <section id="dashDocSection" class="card hidden">
         <div class="section-head">
-          <h2 class="section-title">Cetak Surat Laporan &amp; Permohonan (Dashboard)</h2>
-          <div class="page-tabs no-print">
-            <button type="button" id="btnPrintDashDoc" class="btn-primary btn-sm">Cetak / PDF</button>
-            <button type="button" id="btnCopyDashDoc" class="btn-outline btn-sm">Salin Teks</button>
+          <h2 class="section-title">Laporan Hasil Ukur &amp; Tindak Lanjut (Dashboard)</h2>
+          <div class="doc-action-bar no-print">
+            <button type="button" id="btnDashDocSave" class="btn-primary btn-sm">Simpan</button>
+            <button type="button" id="btnDashDocSharePdf" class="btn-accent btn-sm">Bagikan (PDF)</button>
+            <button type="button" id="btnDashDocCopyWa" class="btn-outline btn-sm">Salin Teks ke WA</button>
           </div>
         </div>
+        <div class="doc-filename-row no-print">
+          <label for="dashDocFileName">Nama File (bisa diubah):</label>
+          <input id="dashDocFileName" type="text" placeholder="Nama file laporan" />
+          <span style="font-size:0.82rem; font-weight:700; color:var(--muted);">.pdf</span>
+        </div>
         <div id="dashDocSheet" class="surat-sheet"></div>
+      </section>
       </section>
     </div>
   </section>
@@ -2650,9 +2732,95 @@ function extractDriveFileId(str) {
       `;
     }
 
+    let activeTlDocRecord = null;
+    let activeDashDocRecord = null;
+
+    function sanitizeReportFileName(rawName, fallbackId) {
+      const cleaned = String(rawName || fallbackId || "Laporan_Megger")
+        .trim()
+        .replace(/\.pdf$/i, "")
+        .replace(/[\\/:*?"<>|]+/g, "_");
+      return cleaned || "Laporan_Megger";
+    }
+
+    function buildWhatsAppGroupText(rec) {
+      if (!rec) return "";
+      const tl = rec.tindakLanjut || {};
+      const bs = tl.bebanSebelumnya || {};
+      const tegUjiDisplay = rec.teganganUjiVolt ? `${rec.teganganUjiVolt} V` : (rec.teganganUjiKv ? `${rec.teganganUjiKv} kV` : "-");
+
+      const meggerLines = (rec.meggerResults || [])
+        .map(it => `- ${it.category ? it.category + " | " : ""}${it.label}: *${it.value || "-"}* ${it.unit || "GΩ"}`)
+        .join("\n");
+
+      const chronoLines = (rec.kronologis || [])
+        .map(k => `- ${k.jam || "-"}: ${k.uraian || "-"}`)
+        .join("\n");
+
+      const bebanInfo = (bs.persen || bs.statusPembebanan || bs.kva)
+        ? `${bs.persen || "-"}% (${bs.kva || "-"} kVA) - *${bs.statusPembebanan || "-"}*`
+        : "-";
+
+      return [
+        `*LAPORAN PENGUKURAN MEGGER & TINDAK LANJUT*`,
+        `*ULP GUNUNGSITOLI*`,
+        ``,
+        `ID Laporan: *${rec.id || "-"}*`,
+        `Tanggal / Jam: ${rec.tanggal || "-"} ${rec.jamPengukuran || ""}`,
+        `Kode Gardu: *${rec.kodeGardu || "-"}*`,
+        `Lokasi (Desa): ${rec.lokasiDesa || "-"}`,
+        `Penyulang: ${rec.penyulang || "-"}`,
+        `Petugas: ${rec.petugas || "-"}`,
+        `Trafo: ${rec.kapasitasKva || "-"} kVA | Merk: ${rec.merk || "-"} | SN: ${rec.nomorSerial || "-"} | Thn: ${rec.tahunPembuatan || "-"}`,
+        `Tegangan Uji: ${tegUjiDisplay}`,
+        `Hasil Deteksi: *${rec.hasilDeteksi || "-"}*`,
+        `Catatan: ${rec.catatan || "-"}`,
+        ``,
+        `*Rincian Hasil Megger:*`,
+        meggerLines || "-",
+        ``,
+        `*Tindak Lanjut:*`,
+        `Status: *${tl.status || "Belum Ditindaklanjuti"}*`,
+        `Jenis: ${tl.jenis || "-"}`,
+        `Beban Sebelumnya: ${bebanInfo}`,
+        ``,
+        `*Kronologis:*`,
+        chronoLines || "-"
+      ].join("\n");
+    }
+
+    function openPdfDialogWithReportName(rec, fileInputId, modeLabel = "Simpan PDF") {
+      if (!rec) {
+        showToast("Belum ada laporan yang dimuat.", "warn");
+        return;
+      }
+      const inputEl = document.getElementById(fileInputId);
+      const baseName = sanitizeReportFileName(inputEl ? inputEl.value : "", rec.id);
+      if (inputEl) inputEl.value = baseName;
+
+      const prevTitle = document.title;
+      document.title = baseName;
+      document.body.classList.add("printing-doc");
+
+      showToast(`Membuka dialog ${modeLabel} dengan nama file: ${baseName}.pdf`, "info", 4000);
+
+      const cleanupAfterPrint = () => {
+        document.body.classList.remove("printing-doc");
+        document.title = prevTitle;
+        window.removeEventListener("afterprint", cleanupAfterPrint);
+      };
+      window.addEventListener("afterprint", cleanupAfterPrint);
+
+      window.print();
+      setTimeout(cleanupAfterPrint, 1200);
+    }
+
     document.getElementById("btnBuildDocFromTl").addEventListener("click", () => {
       const updated = buildUpdatedRecordFromTl();
       if (!updated) return;
+      activeTlDocRecord = updated;
+      const nameInp = document.getElementById("tlDocFileName");
+      if (nameInp) nameInp.value = sanitizeReportFileName(updated.id, updated.id);
       const sheet = document.getElementById("tlDocSheet");
       const sec = document.getElementById("tlDocSection");
       sheet.innerHTML = generateLetterHtml(updated);
@@ -2660,14 +2828,31 @@ function extractDriveFileId(str) {
       sec.scrollIntoView({ behavior: "smooth" });
     });
 
-    document.getElementById("btnPrintTlDoc").addEventListener("click", () => window.print());
-    document.getElementById("btnCopyTlDoc").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(document.getElementById("tlDocSheet").innerText);
-        showToast("Teks surat/laporan berhasil disalin.", "ok");
-      } catch (e) {}
+    document.getElementById("btnTlDocSave").addEventListener("click", () => {
+      const rec = buildUpdatedRecordFromTl() || activeTlDocRecord;
+      activeTlDocRecord = rec;
+      openPdfDialogWithReportName(rec, "tlDocFileName", "Simpan PDF");
     });
 
+    document.getElementById("btnTlDocSharePdf").addEventListener("click", () => {
+      const rec = buildUpdatedRecordFromTl() || activeTlDocRecord;
+      activeTlDocRecord = rec;
+      openPdfDialogWithReportName(rec, "tlDocFileName", "Bagikan PDF");
+    });
+
+    document.getElementById("btnTlDocCopyWa").addEventListener("click", async () => {
+      const rec = buildUpdatedRecordFromTl() || activeTlDocRecord;
+      if (!rec) return;
+      try {
+        await navigator.clipboard.writeText(buildWhatsAppGroupText(rec));
+        showToast("Teks laporan siap tempel ke grup WA berhasil disalin.", "ok");
+      } catch (e) {
+        showToast("Gagal menyalin teks ke clipboard.", "warn");
+      }
+    });
+
+    document.getElementById("btnPrintTlDoc") && document.getElementById("btnPrintTlDoc").remove();
+    document.getElementById("btnCopyTlDoc") && document.getElementById("btnCopyTlDoc").remove();
     // ==================== HALAMAN 3: DASHBOARD PIN ====================
     document.getElementById("dashPinForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -2837,12 +3022,22 @@ function extractDriveFileId(str) {
       });
     }
 
-    document.getElementById("btnPrintDashDoc").addEventListener("click", () => window.print());
-    document.getElementById("btnCopyDashDoc").addEventListener("click", async () => {
+    document.getElementById("btnDashDocSave").addEventListener("click", () => {
+      openPdfDialogWithReportName(activeDashDocRecord, "dashDocFileName", "Simpan PDF");
+    });
+
+    document.getElementById("btnDashDocSharePdf").addEventListener("click", () => {
+      openPdfDialogWithReportName(activeDashDocRecord, "dashDocFileName", "Bagikan PDF");
+    });
+
+    document.getElementById("btnDashDocCopyWa").addEventListener("click", async () => {
+      if (!activeDashDocRecord) return;
       try {
-        await navigator.clipboard.writeText(document.getElementById("dashDocSheet").innerText);
-        showToast("Teks surat laporan berhasil disalin.", "ok");
-      } catch (e) {}
+        await navigator.clipboard.writeText(buildWhatsAppGroupText(activeDashDocRecord));
+        showToast("Teks laporan siap tempel ke grup WA berhasil disalin.", "ok");
+      } catch (e) {
+        showToast("Gagal menyalin teks ke clipboard.", "warn");
+      }
     });
 
     const dashDetailModal = document.getElementById("dashDetailModal");
