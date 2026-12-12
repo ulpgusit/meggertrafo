@@ -2420,10 +2420,48 @@
       }
     });
 
-function getPhotoSrc(p) {
+function extractDriveFileId(str) {
+      if (!str) return "";
+      const s = String(str);
+      const m1 = s.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1 && m1[1]) return m1[1];
+      const m2 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2 && m2[1]) return m2[1];
+      return "";
+    }
+
+    function driveIdToImgSrc(fileId) {
+      if (!fileId) return "";
+      return `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w1000`;
+    }
+
+    function getPhotoSrc(p) {
       if (!p) return "";
-      if (typeof p === "string") return p;
-      return p.dataUrl || p.url || p.driveUrl || "";
+      const raw = typeof p === "string" ? p : (p.dataUrl || p.url || p.driveUrl || "");
+      if (!raw) return "";
+      if (raw.startsWith("data:image/")) return raw;
+      const fid = p.fileId || extractDriveFileId(raw);
+      return fid ? driveIdToImgSrc(fid) : raw;
+    }
+
+    function findCategoryByLabel(rec, labelText) {
+      const cleanLabel = String(labelText || "").trim().toLowerCase();
+      const hit = (rec.meggerResults || []).find(it =>
+        String(it.label || "").trim().toLowerCase() === cleanLabel ||
+        String(it.id || "").trim().toLowerCase() === cleanLabel
+      );
+      if (hit && hit.category) return hit.category;
+
+      if (["r - body", "s - body", "t - body"].includes(cleanLabel)) return "Primer - Body";
+      if (["r - s", "r - t", "s - t"].includes(cleanLabel)) return "Primer - Primer";
+      if (["r - r", "s - s", "t - t"].includes(cleanLabel)) return "Primer - Sekunder";
+      if (["r - body", "s - body", "t - body", "n - body"].some(x => x === cleanLabel && cleanLabel.startsWith("r ") || cleanLabel.startsWith("s ") || cleanLabel.startsWith("t ") || cleanLabel.startsWith("n "))) {
+        return "Sekunder - Body";
+      }
+      if (["r - s", "s - t", "r - t", "r - n", "s - n", "t - n"].some(x => x === cleanLabel && cleanLabel.startsWith("r ") || cleanLabel.startsWith("s ") || cleanLabel.startsWith("t "))) {
+        return "Sekunder - Sekunder";
+      }
+      return "Lainnya";
     }
 
     function generateLetterHtml(rec) {
@@ -2480,32 +2518,90 @@ function getPhotoSrc(p) {
         `;
       }
 
-      const validNp = (rec.fotoNameplate || []).filter(p => !!getPhotoSrc(p));
-      const npCards = validNp.length
-        ? `<div class="lampiran-grid">${validNp.map(p => `<div class="lampiran-card"><img src="${escapeAttr(getPhotoSrc(p))}" alt="${esc(p.name || "Nameplate")}" /><div><strong>Nameplate</strong></div><div>${esc(p.name || "")}</div></div>`).join("")}</div>`
-        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto nameplate.</p>`;
+      // Kumpulkan foto nameplate (dari array fotoNameplate atau fallback dari photoDriveLinks)
+      const npList = [];
+      (rec.fotoNameplate || []).forEach(p => {
+        const src = getPhotoSrc(p);
+        if (src) npList.push({ name: p.name || "Nameplate", src });
+      });
 
-      const itemCards = [];
+      // Kumpulkan foto pengukuran megger per kategori
+      const groupedMeggerPhotos = new Map();
+      const addToCatGroup = (catName, cardHtml) => {
+        const key = catName || "Lainnya";
+        if (!groupedMeggerPhotos.has(key)) groupedMeggerPhotos.set(key, []);
+        groupedMeggerPhotos.get(key).push(cardHtml);
+      };
+
       (rec.meggerResults || []).forEach(it => {
         (it.photos || []).forEach(p => {
           const src = getPhotoSrc(p);
           if (!src) return;
-          itemCards.push(`<div class="lampiran-card"><img src="${escapeAttr(src)}" alt="${esc(it.label)}" /><div><strong>${esc(it.category)} — ${esc(it.label)}</strong></div><div>Nilai: <strong>${esc(it.value || "-")} ${esc(it.unit || "GΩ")}</strong></div></div>`);
+          addToCatGroup(
+            it.category || "Lainnya",
+            `<div class="lampiran-card"><img src="${escapeAttr(src)}" alt="${esc(it.label)}" /><div><strong>${esc(it.label)}</strong></div><div>Nilai: <strong>${esc(it.value || "-")} ${esc(it.unit || "GΩ")}</strong></div></div>`
+          );
         });
       });
-      const meggerPhotoBlock = itemCards.length
-        ? `<div class="lampiran-grid">${itemCards.join("")}</div>`
-        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto item megger.</p>`;
 
-      const validInst = (tl.fotoSetelahPasang || []).filter(p => !!getPhotoSrc(p));
-      const instBlock = validInst.length
-        ? `<div class="lampiran-grid">${validInst.map(p => `<div class="lampiran-card"><img src="${escapeAttr(getPhotoSrc(p))}" alt="${esc(p.name || "Setelah Pasang")}" /><div><strong>Setelah Dipasang</strong></div><div>${esc(p.name || "")}</div></div>`).join("")}</div>`
+      // Kumpulkan foto setelah dipasang
+      const instList = [];
+      (tl.fotoSetelahPasang || []).forEach(p => {
+        const src = getPhotoSrc(p);
+        if (src) instList.push({ name: p.name || "Setelah Pasang", src });
+      });
+
+      // Fallback dari photoDriveLinks (untuk data yang sudah tersimpan sebelumnya)
+      const driveLines = Array.isArray(rec.photoDriveLinks) ? rec.photoDriveLinks : [];
+      driveLines.forEach(line => {
+        const colonIdx = String(line).indexOf(":");
+        if (colonIdx === -1) return;
+        const prefix = String(line).slice(0, colonIdx).trim();
+        const rawUrl = String(line).slice(colonIdx + 1).trim();
+        const fid = extractDriveFileId(rawUrl);
+        if (!fid) return;
+        const imgSrc = driveIdToImgSrc(fid);
+
+        if (/nameplate/i.test(prefix)) {
+          if (!npList.some(x => x.src === imgSrc)) {
+            npList.push({ name: prefix, src: imgSrc });
+          }
+        } else if (/setelah\s*pasang/i.test(prefix)) {
+          if (!instList.some(x => x.src === imgSrc)) {
+            instList.push({ name: prefix, src: imgSrc });
+          }
+        } else {
+          const cat = findCategoryByLabel(rec, prefix);
+          const hit = (rec.meggerResults || []).find(it => String(it.label || "").trim().toLowerCase() === prefix.toLowerCase());
+          const valInfo = hit ? `<div>Nilai: <strong>${esc(hit.value || "-")} ${esc(hit.unit || "GΩ")}</strong></div>` : "";
+          addToCatGroup(
+            cat,
+            `<div class="lampiran-card"><img src="${escapeAttr(imgSrc)}" alt="${esc(prefix)}" /><div><strong>${esc(prefix)}</strong></div>${valInfo}</div>`
+          );
+        }
+      });
+
+      const npCards = npList.length
+        ? `<div class="lampiran-grid">${npList.map(p => `<div class="lampiran-card"><img src="${escapeAttr(p.src)}" alt="${esc(p.name)}" /><div><strong>${esc(p.name)}</strong></div></div>`).join("")}</div>`
+        : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto nameplate.</p>`;
+
+      let meggerPhotoBlock = `<p style="color: var(--muted); font-style: italic;">Tidak ada foto item megger.</p>`;
+      if (groupedMeggerPhotos.size > 0) {
+        const sections = [];
+        groupedMeggerPhotos.forEach((cards, catName) => {
+          sections.push(`
+            <div style="margin-top: 10px;">
+              <div style="font-weight: 800; font-size: 0.85rem; margin-bottom: 4px; color: #0f172a;">Kategori: ${esc(catName)}</div>
+              <div class="lampiran-grid">${cards.join("")}</div>
+            </div>
+          `);
+        });
+        meggerPhotoBlock = sections.join("");
+      }
+
+      const instBlock = instList.length
+        ? `<div class="lampiran-grid">${instList.map(p => `<div class="lampiran-card"><img src="${escapeAttr(p.src)}" alt="${esc(p.name)}" /><div><strong>${esc(p.name)}</strong></div></div>`).join("")}</div>`
         : `<p style="color: var(--muted); font-style: italic;">Tidak ada foto setelah dipasang.</p>`;
-
-      const driveLinksList = Array.isArray(rec.photoDriveLinks) ? rec.photoDriveLinks.filter(Boolean) : [];
-      const driveLinksBlock = driveLinksList.length
-        ? `<div style="margin: 8px 0 14px; font-size: 0.78rem; color: #334155;"><strong>Tautan Arsip Google Drive:</strong><br/>${driveLinksList.map(line => esc(line)).join("<br/>")}</div>`
-        : "";
 
       return `
         <div class="surat-kop">
@@ -2540,13 +2636,11 @@ function getPhotoSrc(p) {
         <strong>Lampiran Foto Nameplate Trafo</strong>
         ${npCards}
 
-        <strong>Lampiran Foto Tiap Item Pengukuran Megger</strong>
+        <strong>Lampiran Foto Tiap Item Pengukuran Megger (Berdasarkan Kategori)</strong>
         ${meggerPhotoBlock}
 
         <strong>Lampiran Foto Trafo Setelah Dipasang</strong>
         ${instBlock}
-
-        ${driveLinksBlock}
 
         <div class="ttd-grid">
           <div><div>Pelaksana / Petugas</div><div style="height:54px;"></div><div><strong><u>${esc(rec.ttd?.pelaksana || rec.petugas || "( .................... )")}</u></strong></div></div>
