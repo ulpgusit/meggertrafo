@@ -6,24 +6,27 @@
   <title>ULP Gunungsitoli — Pengukuran Megger, Tindak Lanjut &amp; Dashboard</title>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #e2e8f0;
       --card: #ffffff;
-      --primary: #0f4c81;
-      --primary-dark: #0a355b;
-      --accent: #0d9488;
-      --danger: #dc2626;
-      --danger-bg: #fef2f2;
-      --warn: #d97706;
-      --warn-bg: #fffbeb;
+      --primary: #093b68;
+      --primary-dark: #052542;
+      --accent: #047857;
+      --accent-dark: #065f46;
+      --offline-btn: #b45309;
+      --offline-btn-dark: #92400e;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
       --ok: #15803d;
-      --ok-bg: #f0fdf4;
+      --ok-bg: #dcfce7;
       --info: #1d4ed8;
-      --info-bg: #eff6ff;
+      --info-bg: #dbeafe;
       --text: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --radius: 12px;
-      --tap: 44px;
+      --muted: #475569;
+      --border: #94a3b8;
+      --radius: 14px;
+      --tap: 48px;
     }
 
     * { box-sizing: border-box; }
@@ -34,17 +37,18 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: 84px;
+      padding-bottom: 102px;
     }
 
     .topbar {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: var(--primary);
+      background: linear-gradient(135deg, #052542 0%, #093b68 60%, #0c4f8a 100%);
       color: #fff;
-      padding: 10px 14px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+      padding: 12px 14px;
+      box-shadow: 0 4px 14px rgba(5, 37, 66, 0.28);
+      border-bottom: 3px solid #f59e0b;
     }
 
     .topbar-inner {
@@ -57,8 +61,21 @@
       flex-wrap: wrap;
     }
 
-    .brand-title { font-size: 0.96rem; font-weight: 700; margin: 0; }
-    .brand-sub { font-size: 0.75rem; opacity: 0.9; margin: 2px 0 0; }
+    .brand-title { font-size: 1rem; font-weight: 800; margin: 0; letter-spacing: 0.2px; }
+    .brand-sub { font-size: 0.76rem; opacity: 0.94; margin: 2px 0 0; }
+
+    .net-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+    }
+    .net-online { background: #16a34a; color: #fff; }
+    .net-offline { background: #dc2626; color: #fff; }
 
     .page-tabs {
       display: flex;
@@ -75,15 +92,20 @@
 
     .card {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
       border-radius: var(--radius);
       padding: 16px 14px;
       margin-bottom: 14px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
     }
 
     @media (min-width: 640px) {
       .card { padding: 20px; }
+    }
+
+    .input-hero-card {
+      border-width: 2.5px;
+      border-color: #093b68;
     }
 
     .section-head {
@@ -92,22 +114,96 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 8px;
+      border-bottom: 2px solid #cbd5e1;
+      padding-bottom: 9px;
       margin-bottom: 14px;
     }
 
-    .section-title { margin: 0; font-size: 1rem; font-weight: 700; color: var(--primary); }
+    .section-title {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
 
     .sub-group {
       background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 13px;
       margin-top: 12px;
     }
 
-    .sub-group-title { margin: 0 0 10px; font-size: 0.9rem; font-weight: 700; color: #1e293b; }
+    .sub-group-title {
+      margin: 0 0 10px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    /* Warna Tema Berbeda per Kategori Pengukuran Megger */
+    .cat-theme-0 { background: #eff6ff; border: 2.5px solid #1d4ed8; }
+    .cat-theme-0 .cat-header { background: #1d4ed8; color: #ffffff; }
+    .cat-theme-0 .cat-badge { background: #dbeafe; color: #1e3a8a; border: 1.5px solid #93c5fd; }
+    .cat-theme-0 .btn-ukur-item { background: #1d4ed8; color: #ffffff; }
+    .cat-theme-0 .btn-ukur-item:hover { background: #1e40af; }
+
+    .cat-theme-1 { background: #ecfdf5; border: 2.5px solid #047857; }
+    .cat-theme-1 .cat-header { background: #047857; color: #ffffff; }
+    .cat-theme-1 .cat-badge { background: #d1fae5; color: #064e3b; border: 1.5px solid #6ee7b7; }
+    .cat-theme-1 .btn-ukur-item { background: #047857; color: #ffffff; }
+    .cat-theme-1 .btn-ukur-item:hover { background: #065f46; }
+
+    .cat-theme-2 { background: #fffbeb; border: 2.5px solid #b45309; }
+    .cat-theme-2 .cat-header { background: #b45309; color: #ffffff; }
+    .cat-theme-2 .cat-badge { background: #fef3c7; color: #78350f; border: 1.5px solid #fcd34d; }
+    .cat-theme-2 .btn-ukur-item { background: #b45309; color: #ffffff; }
+    .cat-theme-2 .btn-ukur-item:hover { background: #92400e; }
+
+    .cat-theme-3 { background: #f5f3ff; border: 2.5px solid #6d28d9; }
+    .cat-theme-3 .cat-header { background: #6d28d9; color: #ffffff; }
+    .cat-theme-3 .cat-badge { background: #ede9fe; color: #4c1d95; border: 1.5px solid #c4b5fd; }
+    .cat-theme-3 .btn-ukur-item { background: #6d28d9; color: #ffffff; }
+    .cat-theme-3 .btn-ukur-item:hover { background: #5b21b6; }
+
+    .cat-theme-4 { background: #fdf2f8; border: 2.5px solid #be185d; }
+    .cat-theme-4 .cat-header { background: #be185d; color: #ffffff; }
+    .cat-theme-4 .cat-badge { background: #fce7f3; color: #831843; border: 1.5px solid #f9a8d4; }
+    .cat-theme-4 .btn-ukur-item { background: #be185d; color: #ffffff; }
+    .cat-theme-4 .btn-ukur-item:hover { background: #9d174d; }
+
+    .cat-theme-5 { background: #ecfeff; border: 2.5px solid #0e7490; }
+    .cat-theme-5 .cat-header { background: #0e7490; color: #ffffff; }
+    .cat-theme-5 .cat-badge { background: #cffafe; color: #164e63; border: 1.5px solid #67e8f9; }
+    .cat-theme-5 .btn-ukur-item { background: #0e7490; color: #ffffff; }
+    .cat-theme-5 .btn-ukur-item:hover { background: #155e75; }
+
+    .cat-box {
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 14px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .cat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 9px;
+      margin-bottom: 11px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .cat-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
 
     .grid-auto { display: grid; grid-template-columns: 1fr; gap: 12px; }
     @media (min-width: 600px) {
@@ -117,39 +213,40 @@
     }
 
     .field { display: flex; flex-direction: column; gap: 5px; }
-    label { font-size: 0.84rem; font-weight: 600; color: #1e293b; }
+    label { font-size: 0.85rem; font-weight: 700; color: #0f172a; }
 
     input, select, textarea {
       width: 100%;
       min-height: var(--tap);
       padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      font-size: 0.95rem;
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      font-size: 0.96rem;
       font-family: inherit;
       background: #fff;
       color: var(--text);
     }
 
     input[readonly] {
-      background: #f1f5f9;
-      color: #0f172a;
-      font-weight: 700;
+      background: #e2e8f0;
+      color: #052542;
+      font-weight: 800;
+      border-color: #64748b;
     }
 
     textarea { min-height: 76px; resize: vertical; }
     input:focus, select:focus, textarea:focus {
-      outline: 3px solid rgba(15, 76, 129, 0.18);
+      outline: 3px solid rgba(9, 59, 104, 0.25);
       border-color: var(--primary);
     }
 
     button {
       min-height: var(--tap);
       border: none;
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 10px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -158,27 +255,31 @@
       transition: 0.15s ease;
     }
 
-    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; border: 2px solid var(--primary-dark); }
     .btn-primary:hover { background: var(--primary-dark); }
-    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; border: 2px solid var(--accent-dark); }
+    .btn-accent:hover { background: var(--accent-dark); }
+    .btn-offline { background: var(--offline-btn); color: #fff; border: 2px solid var(--offline-btn-dark); }
+    .btn-offline:hover { background: var(--offline-btn-dark); }
     .btn-light {
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.16);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
     }
     .btn-light.active-tab {
-      background: #fff;
-      color: var(--primary);
-      border-color: #fff;
+      background: #f59e0b;
+      color: #052542;
+      border-color: #fef3c7;
+      font-weight: 800;
     }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-outline:hover { background: #f8fafc; }
-    .btn-danger-soft { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
-    .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-outline { background: #fff; color: var(--text); border: 2px solid #64748b; }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger-soft { background: var(--danger-bg); color: var(--danger); border: 2px solid #ef4444; }
+    .btn-sm { min-height: 38px; padding: 6px 11px; font-size: 0.82rem; }
 
     .megger-item-card {
-      background: #fff;
-      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
       border-radius: 10px;
       padding: 11px;
       margin-bottom: 10px;
@@ -191,8 +292,8 @@
       flex-wrap: wrap;
       margin-bottom: 8px;
     }
-    .megger-item-title { font-weight: 700; font-size: 0.92rem; }
-    .megger-item-meta { font-size: 0.75rem; color: var(--muted); }
+    .megger-item-title { font-weight: 800; font-size: 0.95rem; color: #0f172a; }
+    .megger-item-meta { font-size: 0.77rem; color: var(--muted); font-weight: 600; }
     .megger-item-controls { display: grid; grid-template-columns: 1fr; gap: 8px; }
     @media (min-width: 540px) {
       .megger-item-controls { grid-template-columns: auto 1fr; align-items: center; }
@@ -200,32 +301,32 @@
 
     .alert-box {
       border-radius: 10px;
-      padding: 12px;
-      font-size: 0.88rem;
+      padding: 12px 14px;
+      font-size: 0.89rem;
       margin-top: 10px;
-      border: 1px solid transparent;
+      border: 2px solid transparent;
     }
-    .alert-danger { background: var(--danger-bg); border-color: #fecaca; color: #991b1b; }
-    .alert-warn { background: var(--warn-bg); border-color: #fde68a; color: #92400e; }
-    .alert-ok { background: var(--ok-bg); border-color: #bbf7d0; color: #166534; }
-    .alert-info { background: var(--info-bg); border-color: #bfdbfe; color: #1e40af; }
+    .alert-danger { background: var(--danger-bg); border-color: #dc2626; color: #7f1d1d; }
+    .alert-warn { background: var(--warn-bg); border-color: #d97706; color: #78350f; }
+    .alert-ok { background: var(--ok-bg); border-color: #16a34a; color: #14532d; }
+    .alert-info { background: var(--info-bg); border-color: #2563eb; color: #1e3a8a; }
 
     .badge {
       display: inline-block;
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 0.75rem;
-      font-weight: 700;
+      font-weight: 800;
     }
-    .badge-kontak { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
-    .badge-aman { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
-    .badge-tindak { background: var(--info-bg); color: var(--info); border: 1px solid #bfdbfe; }
-    .badge-overload { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
-    .badge-normal { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
-    .badge-underload { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+    .badge-kontak { background: var(--danger-bg); color: var(--danger); border: 1.5px solid #dc2626; }
+    .badge-aman { background: var(--ok-bg); color: var(--ok); border: 1.5px solid #16a34a; }
+    .badge-tindak { background: var(--info-bg); color: var(--info); border: 1.5px solid #2563eb; }
+    .badge-overload { background: var(--danger-bg); color: var(--danger); border: 1.5px solid #dc2626; }
+    .badge-normal { background: var(--ok-bg); color: var(--ok); border: 1.5px solid #16a34a; }
+    .badge-underload { background: var(--warn-bg); color: var(--warn); border: 1.5px solid #d97706; }
 
     .chrono-item {
-      border: 1px solid #e2e8f0;
+      border: 2px solid #94a3b8;
       background: #f8fafc;
       border-radius: 10px;
       padding: 10px;
@@ -238,6 +339,19 @@
       .chrono-item { grid-template-columns: 140px 1fr auto; align-items: end; }
     }
 
+    .queue-item {
+      border: 2px solid #d97706;
+      background: #fffbeb;
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .photo-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
@@ -246,8 +360,8 @@
     }
     .photo-card {
       position: relative;
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      border: 2px solid #94a3b8;
+      border-radius: 9px;
       overflow: hidden;
       background: #fff;
     }
@@ -255,21 +369,22 @@
     .photo-caption {
       font-size: 0.7rem;
       padding: 3px 5px;
-      color: #334155;
+      color: #0f172a;
+      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      background: #f8fafc;
+      background: #f1f5f9;
     }
     .photo-rm {
       position: absolute;
       top: 4px;
       right: 4px;
-      min-height: 24px;
-      padding: 1px 6px;
-      font-size: 0.72rem;
+      min-height: 26px;
+      padding: 1px 7px;
+      font-size: 0.74rem;
       border-radius: 6px;
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.88);
       color: #fff;
     }
 
@@ -278,26 +393,28 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(6px);
-      border-top: 1px solid var(--border);
+      border-top: 2.5px solid #093b68;
       padding: 10px 12px;
       z-index: 35;
+      box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.12);
     }
     .sticky-footer-inner {
       max-width: 1040px;
       margin: 0 auto;
       display: flex;
       gap: 8px;
+      flex-wrap: wrap;
     }
-    .sticky-footer-inner > button { flex: 1; }
+    .sticky-footer-inner > button { flex: 1; min-width: 150px; }
 
     .status-banner {
       margin-top: 10px;
       padding: 11px 13px;
-      border-radius: 9px;
-      font-size: 0.88rem;
-      font-weight: 500;
+      border-radius: 10px;
+      font-size: 0.89rem;
+      font-weight: 600;
       display: none;
     }
     .status-banner.show { display: block; }
@@ -313,15 +430,15 @@
     }
     .kpi-card {
       background: var(--card);
-      border: 1px solid var(--border);
+      border: 2px solid #94a3b8;
       border-radius: 10px;
       padding: 12px;
     }
-    .kpi-label { font-size: 0.78rem; color: var(--muted); }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
     .kpi-val { font-size: 1.45rem; font-weight: 800; margin-top: 2px; }
 
     .record-card {
-      border: 1px solid var(--border);
+      border: 2px solid #94a3b8;
       border-radius: 10px;
       padding: 13px;
       background: #fff;
@@ -437,11 +554,14 @@
         <h1 class="brand-title">ULP GUNUNGSITOLI — TRAFO DISTRIBUSI</h1>
         <p class="brand-sub">1. Input Ukur (Petugas) • 2. Tindak Lanjut (Team Leader) • 3. Dashboard PIN</p>
       </div>
-      <nav class="page-tabs" aria-label="Navigasi Halaman">
-        <button type="button" id="tabInputBtn" class="btn-light btn-sm active-tab">1. Input Ukur</button>
-        <button type="button" id="tabTindakBtn" class="btn-light btn-sm">2. Tindak Lanjut</button>
-        <button type="button" id="tabDashBtn" class="btn-light btn-sm">3. Dashboard 🔒</button>
-      </nav>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span id="netStatusBadge" class="net-pill net-online">● ONLINE</span>
+        <nav class="page-tabs" aria-label="Navigasi Halaman">
+          <button type="button" id="tabInputBtn" class="btn-light btn-sm active-tab">1. Input Ukur</button>
+          <button type="button" id="tabTindakBtn" class="btn-light btn-sm">2. Tindak Lanjut</button>
+          <button type="button" id="tabDashBtn" class="btn-light btn-sm">3. Dashboard 🔒</button>
+        </nav>
+      </div>
     </div>
   </header>
 
@@ -449,7 +569,22 @@
   <main id="pageInput" class="container">
     <form id="inputForm" novalidate>
 
-      <div class="card">
+      <!-- Panel Antrean Simpan Offline & Kirim Saat Ada Jaringan -->
+      <div id="offlineQueueCard" class="card alert-warn">
+        <div class="section-head" style="border-bottom-color: #d97706; margin-bottom: 10px;">
+          <h2 class="section-title" style="color: #78350f;">Mode Offline &amp; Antrean Kirim (<span id="queueCountLabel">0</span> Tersimpan)</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" id="btnSaveOfflineProgress" class="btn-offline btn-sm">💾 Simpan Progres Offline</button>
+            <button type="button" id="btnSyncOfflineQueue" class="btn-accent btn-sm">📡 Kirim Semua Antrean</button>
+          </div>
+        </div>
+        <p style="font-size: 0.83rem; margin: 0 0 8px; color: #78350f; font-weight: 600;">
+          Progres draft tersimpan otomatis di perangkat ini. Anda juga bisa memasukkan laporan ke <strong>Antrean Offline</strong> saat tidak ada sinyal, lalu mengirimnya ke Spreadsheet saat jaringan kembali tersedia.
+        </p>
+        <div id="offlineQueueList"></div>
+      </div>
+
+      <div class="card input-hero-card">
         <div class="section-head">
           <h2 class="section-title">1. Identitas Pengukuran &amp; ID Laporan Otomatis</h2>
           <button type="button" id="btnReloadChecklist" class="btn-outline btn-sm">Muat Ulang Daftar Ukur</button>
@@ -494,7 +629,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card input-hero-card">
         <div class="section-head">
           <h2 class="section-title">2. Data Trafo &amp; Foto Nameplate</h2>
         </div>
@@ -527,9 +662,9 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card input-hero-card">
         <div class="section-head">
-          <h2 class="section-title">3. Hasil Pengukuran Megger (Dinamis per Kategori)</h2>
+          <h2 class="section-title">3. Hasil Pengukuran Megger (Warna Tema per Kategori)</h2>
         </div>
         <div class="grid-2 grid-auto" style="margin-bottom: 10px;">
           <div class="field">
@@ -542,7 +677,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card input-hero-card">
         <div class="section-head">
           <h2 class="section-title">4. Kesimpulan &amp; Catatan Pengukuran Megger</h2>
         </div>
@@ -564,7 +699,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card input-hero-card">
         <div class="section-head">
           <h2 class="section-title">5. Kronologis Berdasarkan Jam</h2>
         </div>
@@ -592,6 +727,7 @@
 
   <div id="inputStickyBar" class="sticky-footer no-print">
     <div class="sticky-footer-inner">
+      <button type="button" id="btnSaveOfflineSticky" class="btn-offline">💾 Simpan Offline</button>
       <button type="button" id="btnSaveAndShare" class="btn-primary">Simpan &amp; Bagikan Hasil Ukur</button>
     </div>
   </div>
@@ -686,7 +822,6 @@
         </div>
       </div>
 
-      <!-- Detail Gardu & Trafo Baru (Hanya di Halaman Tindak Lanjut) -->
       <div id="tlPanelGantiBaru" class="sub-group hidden">
         <h3 class="sub-group-title">Detail Gardu &amp; Trafo Baru</h3>
         <div class="grid-2 grid-auto">
@@ -711,7 +846,6 @@
         </div>
       </div>
 
-      <!-- Detail Perbaikan -->
       <div id="tlPanelPerbaikan" class="sub-group hidden">
         <h3 class="sub-group-title">Detail Perbaikan (Pengetatan Baut / Penambahan Minyak)</h3>
         <div class="grid-3 grid-auto">
@@ -730,7 +864,6 @@
         </div>
       </div>
 
-      <!-- Detail Manajemen Relokasi Trafo Lain -->
       <div id="tlPanelRelokasi" class="sub-group hidden">
         <h3 class="sub-group-title">Detail Manajemen Relokasi Trafo Lain</h3>
         <div class="grid-3 grid-auto">
@@ -793,7 +926,6 @@
       </div>
     </form>
 
-    <!-- Area Cetak / Surat di Halaman Tindak Lanjut -->
     <section id="tlDocSection" class="card hidden">
       <div class="section-head">
         <h2 class="section-title">Dokumen Hasil Ukur &amp; Surat Permohonan</h2>
@@ -887,7 +1019,6 @@
         <div id="dashRecordsList" style="margin-top: 14px;"></div>
       </div>
 
-      <!-- Area Print Surat Laporan & Permohonan dari Dashboard -->
       <section id="dashDocSection" class="card hidden">
         <div class="section-head">
           <h2 class="section-title">Cetak Surat Laporan &amp; Permohonan (Dashboard)</h2>
@@ -913,13 +1044,11 @@
   </div>
 
   <script>
-    // =========================================================================
-    // KONFIGURASI TERTANAM (Isi URL Web App /exec Anda di bawah ini)
-    // =========================================================================
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxlmuwECMpQPHnTo5A7pWotVarEY4jsKk9PY36jSN9vcut6ae4JHtTJU2SfH3JzkVI5/exec";
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/GANTI_DENGAN_URL_WEB_APP_ANDA/exec";
 
-    const STORAGE_INPUT_DRAFT = "ulp_gst_v5_input_draft";
-    const STORAGE_CHECKLIST = "ulp_gst_v5_checklist";
+    const STORAGE_INPUT_DRAFT = "ulp_gst_v6_input_draft";
+    const STORAGE_CHECKLIST = "ulp_gst_v6_checklist";
+    const STORAGE_OFFLINE_QUEUE = "ulp_gst_v6_offline_queue";
 
     const DEFAULT_CHECKLIST = [
       { id: "PB_R", category: "Primer - Body", label: "R - Body", unit: "GΩ", requirePhoto: true, order: 1 },
@@ -948,6 +1077,7 @@
     let meggerItemPhotos = {};
     let nameplatePhotos = [];
     let tlInstalledPhotos = [];
+    let offlineQueue = [];
 
     let reportOptions = [];
     let loadedTlRecord = null;
@@ -963,6 +1093,193 @@
       }
       return "";
     }
+
+    // Status Jaringan & Antrean Offline
+    function updateNetworkBadge() {
+      const badge = document.getElementById("netStatusBadge");
+      const online = navigator.onLine;
+      badge.textContent = online ? "● ONLINE" : "● OFFLINE";
+      badge.className = `net-pill ${online ? "net-online" : "net-offline"}`;
+    }
+
+    window.addEventListener("online", () => {
+      updateNetworkBadge();
+      const statusEl = document.getElementById("inputStatus");
+      if (offlineQueue.length > 0) {
+        showBanner(statusEl, `Jaringan kembali ONLINE! Ada ${offlineQueue.length} laporan di antrean offline. Klik "Kirim Semua Antrean" untuk mengirim.`, "ok");
+      }
+    });
+
+    window.addEventListener("offline", () => {
+      updateNetworkBadge();
+      showBanner(document.getElementById("inputStatus"), "Perangkat sedang OFFLINE. Gunakan tombol Simpan Offline agar progres aman di perangkat.", "warn");
+    });
+
+    function loadOfflineQueue() {
+      try {
+        const raw = localStorage.getItem(STORAGE_OFFLINE_QUEUE);
+        offlineQueue = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(offlineQueue)) offlineQueue = [];
+      } catch (e) {
+        offlineQueue = [];
+      }
+      renderOfflineQueue();
+    }
+
+    function persistOfflineQueue() {
+      try {
+        localStorage.setItem(STORAGE_OFFLINE_QUEUE, JSON.stringify(offlineQueue));
+      } catch (e) {
+        showBanner(document.getElementById("inputStatus"), "Penyimpanan lokal penuh; kurangi jumlah/ukuran foto.", "danger");
+      }
+      renderOfflineQueue();
+    }
+
+    function renderOfflineQueue() {
+      document.getElementById("queueCountLabel").textContent = offlineQueue.length;
+      const listEl = document.getElementById("offlineQueueList");
+      if (!offlineQueue.length) {
+        listEl.innerHTML = `<div style="font-size:0.82rem; color:#78350f;">Belum ada laporan dalam antrean offline.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = offlineQueue.map((item, idx) => `
+        <div class="queue-item">
+          <div style="font-size:0.84rem;">
+            <strong>${esc(item.payload?.id || "Tanpa ID")}</strong> • Gardu: <strong>${esc(item.payload?.kodeGardu || "-")}</strong> (${esc(item.payload?.lokasiDesa || "-")})<br/>
+            <span style="font-size:0.76rem; color:#78350f;">Disimpan offline: ${esc(item.savedAt || "-")} • Deteksi: ${esc(item.payload?.hasilDeteksi || "-")}</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-outline btn-sm btn-q-load" data-idx="${idx}">Muat ke Form</button>
+            <button type="button" class="btn-accent btn-sm btn-q-send" data-idx="${idx}">Kirim</button>
+            <button type="button" class="btn-danger-soft btn-sm btn-q-del" data-idx="${idx}">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+
+      listEl.querySelectorAll(".btn-q-load").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const entry = offlineQueue[Number(btn.dataset.idx)];
+          if (entry && entry.payload) {
+            applyPayloadToInputForm(entry.payload);
+            showBanner(document.getElementById("inputStatus"), `Progres ${entry.payload.id} dimuat kembali ke form.`, "info");
+          }
+        });
+      });
+
+      listEl.querySelectorAll(".btn-q-send").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await sendSingleQueueItem(Number(btn.dataset.idx));
+        });
+      });
+
+      listEl.querySelectorAll(".btn-q-del").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.idx);
+          const id = offlineQueue[i]?.payload?.id || "";
+          if (!confirm(`Hapus ${id} dari antrean offline?`)) return;
+          offlineQueue.splice(i, 1);
+          persistOfflineQueue();
+        });
+      });
+    }
+
+    function saveCurrentProgressToOfflineQueue() {
+      const payload = collectInputPayload();
+      const nowStr = new Date().toLocaleString("id-ID");
+      const existingIdx = offlineQueue.findIndex(x => x.payload && x.payload.id === payload.id);
+      const entry = { savedAt: nowStr, payload };
+      if (existingIdx !== -1) {
+        offlineQueue[existingIdx] = entry;
+      } else {
+        offlineQueue.unshift(entry);
+      }
+      persistOfflineQueue();
+      saveInputDraft();
+      showBanner(
+        document.getElementById("inputStatus"),
+        `Progres laporan ${payload.id} tersimpan ke Antrean Offline (${nowStr}). Anda dapat melanjutkannya atau mengirimnya saat ada jaringan.`,
+        "ok"
+      );
+    }
+
+    async function sendSingleQueueItem(idx) {
+      const statusEl = document.getElementById("inputStatus");
+      const entry = offlineQueue[idx];
+      if (!entry || !entry.payload) return;
+
+      const url = getScriptUrl();
+      if (!url) {
+        showBanner(statusEl, "URL Web App Apps Script belum diisi/ditanamkan.", "warn");
+        return false;
+      }
+      if (!navigator.onLine) {
+        showBanner(statusEl, "Masih OFFLINE. Data tetap aman di antrean hingga jaringan tersedia.", "warn");
+        return false;
+      }
+
+      try {
+        showBanner(statusEl, `Mengirim ${entry.payload.id} ke Spreadsheet...`, "warn");
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "saveMeasurement", payload: entry.payload })
+        });
+        offlineQueue.splice(idx, 1);
+        persistOfflineQueue();
+        showBanner(statusEl, `Laporan ${entry.payload.id} berhasil dikirim dan dihapus dari antrean offline.`, "ok");
+        return true;
+      } catch (err) {
+        showBanner(statusEl, `Gagal mengirim ${entry.payload.id}: ${err.message}`, "danger");
+        return false;
+      }
+    }
+
+    document.getElementById("btnSaveOfflineProgress").addEventListener("click", saveCurrentProgressToOfflineQueue);
+    document.getElementById("btnSaveOfflineSticky").addEventListener("click", saveCurrentProgressToOfflineQueue);
+
+    document.getElementById("btnSyncOfflineQueue").addEventListener("click", async () => {
+      const statusEl = document.getElementById("inputStatus");
+      if (!offlineQueue.length) {
+        showBanner(statusEl, "Tidak ada laporan dalam antrean offline.", "info");
+        return;
+      }
+      if (!navigator.onLine) {
+        showBanner(statusEl, "Perangkat sedang OFFLINE. Sambungkan ke internet/jaringan lalu coba lagi.", "warn");
+        return;
+      }
+      const url = getScriptUrl();
+      if (!url) {
+        showBanner(statusEl, "URL Web App Apps Script belum diisi/ditanamkan.", "warn");
+        return;
+      }
+
+      let sent = 0;
+      const snapshot = [...offlineQueue];
+      for (const item of snapshot) {
+        try {
+          showBanner(statusEl, `Mengirim antrean (${sent + 1}/${snapshot.length}): ${item.payload.id}...`, "warn");
+          await fetch(url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "saveMeasurement", payload: item.payload })
+          });
+          const remIdx = offlineQueue.findIndex(q => q.payload?.id === item.payload?.id && q.savedAt === item.savedAt);
+          if (remIdx !== -1) offlineQueue.splice(remIdx, 1);
+          sent++;
+        } catch (err) {
+          break;
+        }
+      }
+      persistOfflineQueue();
+      showBanner(
+        statusEl,
+        `Selesai sinkronisasi: ${sent} dari ${snapshot.length} laporan offline terkirim ke Spreadsheet.`,
+        sent === snapshot.length ? "ok" : "warn"
+      );
+    });
 
     // Format ID: MEG-{KODEGARDU}-{KAPASITAS}{DDMMYYYY}
     function sanitizeIdPart(str) {
@@ -1124,6 +1441,7 @@
       e.target.value = "";
     });
 
+    // Warna Tema Berbeda per Kategori Pengukuran Megger
     function renderDynamicMeggerChecklist() {
       const container = document.getElementById("dynamicMeggerContainer");
       if (!checklistItems.length) {
@@ -1139,10 +1457,19 @@
       });
 
       container.innerHTML = "";
+      let catIdx = 0;
       grouped.forEach((items, category) => {
+        const themeClass = `cat-theme-${catIdx % 6}`;
+        catIdx++;
+
         const box = document.createElement("div");
-        box.className = "sub-group";
-        box.innerHTML = `<h3 class="sub-group-title">${esc(category)}</h3>`;
+        box.className = `cat-box ${themeClass}`;
+        box.innerHTML = `
+          <div class="cat-header">
+            <span>${esc(category)}</span>
+            <span class="cat-badge">${items.length} Titik Ukur</span>
+          </div>
+        `;
 
         items.forEach(item => {
           const val = meggerValues[item.id] !== undefined ? meggerValues[item.id] : "";
@@ -1157,7 +1484,7 @@
                 <div class="megger-item-title">${esc(item.label)} (${esc(item.unit || "GΩ")})</div>
                 <div class="megger-item-meta">${esc(category)} • ${reqLabel} • Foto: <strong class="p-count">${pList.length}</strong></div>
               </div>
-              <button type="button" class="btn-accent btn-sm btn-ukur-item">📷 Ukur ${esc(item.label)}</button>
+              <button type="button" class="btn-sm btn-ukur-item">📷 Ukur ${esc(item.label)}</button>
             </div>
             <div class="megger-item-controls">
               <input type="file" accept="image/*" capture="environment" multiple class="hidden item-file" />
@@ -1219,6 +1546,10 @@
       const url = getScriptUrl();
       if (!url) {
         if (showToast) showBanner(document.getElementById("inputStatus"), "URL Apps Script belum diisi, memakai daftar ukur default.", "warn");
+        return;
+      }
+      if (!navigator.onLine) {
+        if (showToast) showBanner(document.getElementById("inputStatus"), "Sedang offline; memakai daftar ukur tersimpan lokal.", "warn");
         return;
       }
       try {
@@ -1342,6 +1673,45 @@
       };
     }
 
+    function applyPayloadToInputForm(d) {
+      const setV = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined && val !== null) el.value = val;
+      };
+      setV("tanggal", d.tanggal);
+      setV("jamPengukuran", d.jamPengukuran);
+      setV("kodeGardu", d.kodeGardu);
+      setV("lokasiDesa", d.lokasiDesa);
+      setV("penyulang", d.penyulang);
+      setV("petugas", d.petugas);
+      setV("merk", d.merk);
+      setV("nomorSerial", d.nomorSerial);
+      setV("kapasitasKva", d.kapasitasKva);
+      setV("tahunPembuatan", d.tahunPembuatan);
+      setV("teganganUjiKv", d.teganganUjiKv || "2.5");
+      setV("hasilDeteksi", d.hasilDeteksi || "Tidak kontak");
+      setV("catatan", d.catatan);
+
+      nameplatePhotos = Array.isArray(d.fotoNameplate) ? d.fotoNameplate : [];
+      const redrawNp = () => renderPhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, idx => {
+        nameplatePhotos.splice(idx, 1);
+        redrawNp();
+        saveInputDraft();
+      });
+      redrawNp();
+
+      meggerValues = {};
+      meggerItemPhotos = {};
+      (d.meggerResults || []).forEach(it => {
+        meggerValues[it.id] = it.value || "";
+        meggerItemPhotos[it.id] = Array.isArray(it.photos) ? it.photos : [];
+      });
+      renderDynamicMeggerChecklist();
+      setChronology(d.kronologis || []);
+      refreshIdPreview();
+      saveInputDraft();
+    }
+
     function validateMeggerPhotos(payload) {
       const missing = [];
       (payload.meggerResults || []).forEach(item => {
@@ -1378,42 +1748,7 @@
       }
 
       try {
-        const d = JSON.parse(raw);
-        const setV = (id, val) => {
-          const el = document.getElementById(id);
-          if (el && val !== undefined && val !== null) el.value = val;
-        };
-        setV("tanggal", d.tanggal);
-        setV("jamPengukuran", d.jamPengukuran);
-        setV("kodeGardu", d.kodeGardu);
-        setV("lokasiDesa", d.lokasiDesa);
-        setV("penyulang", d.penyulang);
-        setV("petugas", d.petugas);
-        setV("merk", d.merk);
-        setV("nomorSerial", d.nomorSerial);
-        setV("kapasitasKva", d.kapasitasKva);
-        setV("tahunPembuatan", d.tahunPembuatan);
-        setV("teganganUjiKv", d.teganganUjiKv || "2.5");
-        setV("hasilDeteksi", d.hasilDeteksi || "Tidak kontak");
-        setV("catatan", d.catatan);
-
-        nameplatePhotos = Array.isArray(d.fotoNameplate) ? d.fotoNameplate : [];
-        const redrawNp = () => renderPhotoGrid(document.getElementById("nameplatePreviewGrid"), nameplatePhotos, idx => {
-          nameplatePhotos.splice(idx, 1);
-          redrawNp();
-          saveInputDraft();
-        });
-        redrawNp();
-
-        meggerValues = {};
-        meggerItemPhotos = {};
-        (d.meggerResults || []).forEach(it => {
-          meggerValues[it.id] = it.value || "";
-          meggerItemPhotos[it.id] = Array.isArray(it.photos) ? it.photos : [];
-        });
-        renderDynamicMeggerChecklist();
-        setChronology(d.kronologis || []);
-        refreshIdPreview();
+        applyPayloadToInputForm(JSON.parse(raw));
       } catch (e) {
         setDefaultDateTime();
         setChronology([]);
@@ -1438,7 +1773,6 @@
       hideBanner(document.getElementById("inputStatus"));
     });
 
-    // Simpan & Bagikan Hasil Ukur (Petugas)
     document.getElementById("btnSaveAndShare").addEventListener("click", async () => {
       const statusEl = document.getElementById("inputStatus");
       const payload = collectInputPayload();
@@ -1451,6 +1785,17 @@
       const missing = validateMeggerPhotos(payload);
       if (missing.length > 0) {
         showBanner(statusEl, "Setiap hasil ukur harus melampirkan foto. Belum ada foto pada: " + missing.join(", "), "danger");
+        return;
+      }
+
+      if (!navigator.onLine) {
+        offlineQueue.unshift({ savedAt: new Date().toLocaleString("id-ID"), payload });
+        persistOfflineQueue();
+        showBanner(
+          statusEl,
+          `Perangkat sedang OFFLINE. Laporan ${payload.id} otomatis dimasukkan ke Antrean Offline dan akan siap dikirim saat ada jaringan.`,
+          "warn"
+        );
         return;
       }
 
@@ -1468,7 +1813,9 @@
           });
           showBanner(statusEl, `Laporan ${payload.id} berhasil dikirim ke Spreadsheet.`, "ok");
         } catch (err) {
-          showBanner(statusEl, "Gagal mengirim ke Spreadsheet: " + err.message, "danger");
+          offlineQueue.unshift({ savedAt: new Date().toLocaleString("id-ID"), payload });
+          persistOfflineQueue();
+          showBanner(statusEl, `Gagal kirim online (${err.message}). Laporan ${payload.id} disimpan otomatis ke Antrean Offline.`, "warn");
           return;
         }
       }
@@ -1816,7 +2163,6 @@
       }
     });
 
-    // Buat Surat Hasil Ukur & Permohonan
     function generateLetterHtml(rec) {
       const tl = rec.tindakLanjut || {};
       const bs = tl.bebanSebelumnya || {};
@@ -2180,6 +2526,8 @@
     function escapeAttr(str) { return String(str || "").replace(/"/g, "&quot;"); }
 
     // Boot
+    updateNetworkBadge();
+    loadOfflineQueue();
     loadInputDraft();
     fetchChecklist(false);
   </script>
