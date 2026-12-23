@@ -27,6 +27,17 @@ const ITEM_BAWAAN = [
   return { id: `${kode}_${kode === "PB" || kode === "SB" ? a : a + b}`, category, label: l, unit: "GΩ", requirePhoto: true };
 }));
 
+// Foto dokumentasi gardu. nilai: true berarti ada isian hasil ukur pentanahan (Ω).
+const DOKUMENTASI = [
+  { id: "keseluruhan", label: "Gardu keseluruhan" },
+  { id: "tampakAtas", label: "Tampak atas" },
+  { id: "dalamLVC", label: "Dalam LVC" },
+  { id: "groundingTrafo", label: "Grounding trafo", nilai: true },
+  { id: "groundingLA", label: "Grounding LA", nilai: true },
+  { id: "groundingLVC", label: "Grounding LVC", nilai: true }
+];
+const TEMUAN = { id: "temuan", label: "Temuan fisik trafo" };
+
 // ------------------------------------------------------------------ alat bantu
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -163,18 +174,29 @@ async function api(action, isi = {}, batasMs = 60000) {
 const urlFoto = new Map();
 let memproses = 0; // foto yang sedang diperkecil
 
-async function perkecil(file, maks = 1280, mutu = 0.72) {
+const TARGET_FOTO = 160 * 1024; // byte; angka alat dan nameplate masih terbaca
+
+/** Memperkecil foto kamera (biasanya beberapa MB) sampai sekitar TARGET_FOTO. */
+async function perkecil(file) {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
-    const k = Math.min(1, maks / Math.max(img.naturalWidth, img.naturalHeight));
     const c = document.createElement("canvas");
-    c.width = Math.round(img.naturalWidth * k);
-    c.height = Math.round(img.naturalHeight * k);
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    return await new Promise((ok, gagal) => c.toBlob(b => (b ? ok(b) : gagal(new Error("kosong"))), "image/jpeg", mutu));
+    let hasil;
+    for (const [maks, mutu] of [[1280, 0.75], [1280, 0.62], [1280, 0.5], [1024, 0.5]]) {
+      const k = Math.min(1, maks / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.round(img.naturalWidth * k);
+      if (c.width !== w || !hasil) {
+        c.width = w;
+        c.height = Math.round(img.naturalHeight * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      }
+      hasil = await new Promise((ok, gagal) => c.toBlob(b => (b ? ok(b) : gagal(new Error("kosong"))), "image/jpeg", mutu));
+      if (hasil.size <= TARGET_FOTO) break;
+    }
+    return hasil;
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -203,10 +225,178 @@ function mintaFoto(sumber) {
         try { hasil.push(await perkecil(f)); } catch (e) { pesan(`Foto ${f.name} tidak bisa dibaca.`, true); }
       }
       memproses--;
+      if (hasil.length) {
+        const jumlah = a => a.reduce((n, x) => n + x.size, 0);
+        const ukuran = n => (n >= 1048576 ? `${(n / 1048576).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+        if (jumlah(hasil) < jumlah(files)) pesan(`Foto diperkecil dari ${ukuran(jumlah(files))} menjadi ${ukuran(jumlah(hasil))}.`);
+      }
       ok(hasil);
     };
     inp.click();
   });
+}
+
+// ------------------------------------------------- isian otomatis dari foto
+//
+// l.tunggu    antrean foto yang belum dibaca: [{ pid, id }], id = "nameplate" atau id titik
+// t.baca      hasil baca satu titik: { pid, v, u, periksa, ket } atau { pid, gagal }
+// l.otomatis  isian data trafo yang bukan ketikan petugas: { merk: { v, dari, pid } }
+// Nilai yang diketik petugas tidak pernah ditimpa.
+
+const DATA_TRAFO = { merk: "merk", nomorSerial: "nomor serial", kapasitasKva: "kapasitas", tahunPembuatan: "tahun" };
+const bisaBaca = () => master.bacaFoto !== false;
+const dariFoto = t => !!t?.baca && !t.baca.gagal && t.v === t.baca.v && t.u === t.baca.u;
+const perluCocok = t => dariFoto(t) && t.baca.periksa;
+const bolehIsiTitik = t => !String(t?.v ?? "").trim() || perluCocok(t);
+let pembaca = 0;
+const sedangDibaca = new Set();
+
+function antreBaca(l, id, pids) {
+  if (!bisaBaca() || !pids.length) return;
+  l.tunggu = [...(l.tunggu || []), ...pids.map(pid => ({ pid, id }))];
+  bacaAntrean();
+}
+
+/** Membaca foto laporan yang sedang dibuka, dua sekaligus. Tanpa sinyal, foto tetap di antrean. */
+async function bacaAntrean() {
+  if (!bisaBaca() || !navigator.onLine || pembaca >= 2) return;
+  const l = aktif;
+  const tugas = l?.tunggu?.find(x => !sedangDibaca.has(x.pid));
+  if (!tugas) return;
+  pembaca++;
+  sedangDibaca.add(tugas.pid);
+  bacaAntrean();
+  let lanjut = true;
+  try {
+    lanjut = await bacaSatu(l, tugas);
+  } catch (e) {
+    lanjut = false;
+  } finally {
+    pembaca--;
+    sedangDibaca.delete(tugas.pid);
+  }
+  if (aktif === l) segarkanForm();
+  if (lanjut) bacaAntrean(); else setTimeout(bacaAntrean, 15000);
+}
+
+async function bacaSatu(l, tugas) {
+  const { pid, id } = tugas;
+  const np = id === "nameplate";
+  const masihAda = () => l.state === "draft" && (np ? l.nameplate : l.titik[id]?.foto || []).includes(pid);
+  const selesai = async () => {
+    l.tunggu = l.tunggu.filter(x => x.pid !== pid);
+    if (lokal.includes(l)) await db.simpan("laporan", l);
+    return true;
+  };
+  if (!masihAda() || (!np && !bolehIsiTitik(l.titik[id]))) return selesai();
+  const f = await db.ambil("foto", pid);
+  if (!f) return selesai();
+
+  let h;
+  try {
+    h = await api("readPhoto", { jenis: np ? "nameplate" : "megger", dataUrl: await keDataUrl(f.blob) }, 90000);
+  } catch (e) {
+    if (e.jaringan) return false; // dicoba lagi saat ada sinyal atau laporan dibuka
+    // Paket gratis membatasi jumlah foto per menit. Tunggu, lalu coba lagi beberapa kali.
+    if (/sibuk/.test(e.message) && (tugas.coba = (tugas.coba || 0) + 1) < 6) return false;
+    h = { terbaca: false, keterangan: e.message };
+  }
+  if (!masihAda()) return selesai();
+  if (np) pasangNameplate(l, pid, h); else pasangTitik(l, id, pid, h);
+  return selesai();
+}
+
+function pasangTitik(l, id, pid, h) {
+  const t = l.titik[id];
+  if (!bolehIsiTitik(t)) return; // petugas sudah mengisi selama foto dibaca
+  if (!h.terbaca) {
+    if (!String(t.v ?? "").trim()) t.baca = { pid, gagal: h.keterangan || "Angka tidak terlihat jelas." };
+    return;
+  }
+  t.v = h.nilai;
+  t.u = h.satuan || t.u || master.items.find(i => i.id === id)?.unit || "GΩ";
+  // Jarum analog mudah salah baca karena skalanya tidak linear, jadi selalu dicocokkan petugas.
+  t.baca = { pid, v: t.v, u: t.u, periksa: h.analog || !h.yakin, ket: h.analog ? `Jarum analog. ${h.keterangan}` : h.yakin ? "" : h.keterangan };
+  const el = aktif === l && $(`[data-titik="${CSS.escape(id)}"]`);
+  if (!el) return;
+  $("[data-nilai]", el).value = t.v;
+  const s = $("[data-unit]", el);
+  if (![...s.options].some(o => o.value === t.u)) s.add(new Option(t.u, t.u));
+  s.value = t.u;
+}
+
+function pasangNameplate(l, pid, h) {
+  const diisi = [];
+  const beda = [];
+  l.otomatis ||= {};
+  if (h.terbaca) Object.entries(DATA_TRAFO).forEach(([k, nama]) => {
+    if (!h[k]) return;
+    const a = l.otomatis[k];
+    const riwayat = a?.dari === "riwayat" && a.v === l[k]; // nameplate lebih baru daripada laporan lama
+    if (String(l[k]).trim() && !riwayat) {
+      if (String(l[k]).trim().toLowerCase() !== h[k].toLowerCase()) beda.push(`${nama} ${h[k]}`);
+      return;
+    }
+    l[k] = h[k];
+    l.otomatis[k] = { v: h[k], dari: "foto", pid };
+    diisi.push(nama);
+    const el = aktif === l && $(`#f_${k}`);
+    if (el) el.value = h[k];
+  });
+  l.infoNameplate = !h.terbaca ? { awas: true, teks: `Nameplate tidak terbaca. ${h.keterangan || ""} Isi manual.` }
+    : { awas: !h.yakin || beda.length > 0, teks: [
+      diisi.length ? `Terisi dari foto: ${diisi.join(", ")}. Cocokkan dengan nameplate.` : "",
+      beda.length ? `Di foto terbaca berbeda dari isian: ${beda.join(", ")}.` : "",
+      h.yakin ? "" : h.keterangan
+    ].filter(Boolean).join(" ") || "Isian sudah sama dengan foto nameplate." };
+}
+
+/** Foto dihapus: nilai yang berasal dari foto itu ikut dikosongkan, ketikan petugas tidak. */
+function lepasBacaan(l, id, pid) {
+  l.tunggu = (l.tunggu || []).filter(x => x.pid !== pid);
+  if (id === "nameplate") {
+    Object.entries(l.otomatis || {}).forEach(([k, a]) => {
+      if (a.pid !== pid) return;
+      if (l[k] === a.v) { l[k] = ""; if ($(`#f_${k}`)) $(`#f_${k}`).value = ""; }
+      delete l.otomatis[k];
+    });
+    l.infoNameplate = null;
+    return;
+  }
+  const t = l.titik[id];
+  if (t?.baca?.pid !== pid) return;
+  if (dariFoto(t)) {
+    const el = $(`[data-titik="${CSS.escape(id)}"]`);
+    t.v = $("[data-nilai]", el).value = "";
+    t.u = $("[data-unit]", el).value = master.items.find(i => i.id === id)?.unit || "GΩ"; // satuan hasil baca ikut dibuang
+  }
+  delete t.baca;
+}
+
+const teksTunggu = pid => (navigator.onLine || sedangDibaca.has(pid) ? "Membaca foto..." : "Foto dibaca saat ada sinyal, atau isi manual.");
+
+function htmlBaca(l, id) {
+  const t = l.titik[id] || {};
+  const tunggu = l.tunggu?.find(x => x.id === id);
+  if (tunggu && bolehIsiTitik(t)) return `<span class="redup">${teksTunggu(tunggu.pid)}</span>`;
+  if (t.baca?.gagal) return String(t.v ?? "").trim() ? "" : `<span class="cap awas">Isi manual</span> ${esc(t.baca.gagal)}`;
+  if (!dariFoto(t)) return "";
+  if (!t.baca.periksa) return `<span class="redup">Terisi dari foto. Ubah bila kurang tepat.</span>`;
+  return `<span><span class="cap awas">Cocokkan</span> ${esc(t.baca.ket)} Ubah bila kurang tepat.</span><button type="button" data-aksi="cocok">Sudah cocok</button>`;
+}
+
+function htmlInfoNameplate(l) {
+  const tunggu = l.tunggu?.find(x => x.id === "nameplate");
+  if (tunggu) return `<p class="kecil redup" style="margin-top:10px">${teksTunggu(tunggu.pid)}</p>`;
+  const i = l.infoNameplate;
+  return i ? `<div class="kabar ${i.awas ? "awas" : "baik"}">${esc(i.teks)}</div>` : "";
+}
+
+/** Mengganti isi hanya bila berubah, supaya tombol yang sedang disentuh tidak hilang. */
+function isiBila(el, html) {
+  if (el._html === html) return;
+  el._html = html;
+  el.innerHTML = html;
 }
 
 /** Mengisi <img data-pid> dari foto yang tersimpan di HP. */
@@ -254,8 +444,11 @@ const laporanBaru = () => ({
   uid: buatId(), state: "draft", diubah: Date.now(),
   kodeGardu: "", tanggal: hariIni(), jamPengukuran: jamIni(), lokasiDesa: "", penyulang: "", petugas: localStorage.getItem("megger_petugas") || "",
   kapasitasKva: "", merk: "", nomorSerial: "", tahunPembuatan: "", teganganUjiVolt: "5000",
-  hasilDeteksi: "", catatan: "", alasanTidakLengkap: "", nameplate: [], titik: {}, kronologis: []
+  hasilDeteksi: "", catatan: "", alasanTidakLengkap: "", nameplate: [], titik: {}, kronologis: [], tunggu: [], otomatis: {}, infoNameplate: null, dok: {}, temuanFisik: ""
 });
+
+/** Isian dokumentasi satu bagian: { foto: [pid], v: nilai }. Draft lama belum memilikinya. */
+const dokumen = (l, id) => ((l.dok ||= {})[id] ||= { foto: [], v: "" });
 
 let jadwalSimpan;
 function simpanAktif(segera) {
@@ -368,7 +561,7 @@ function htmlForm() {
     </section>
 
     <section class="lembar">
-      <div class="baris renggang"><h2>Data trafo</h2>
+      <div class="baris renggang"><h2>Data dan kondisi fisik trafo</h2>
         <div class="dua" role="group" aria-label="Sumber foto"><button type="button" data-aksi="sumber" data-nilai="kamera" aria-pressed="${sumberFoto === "kamera"}">Kamera</button><button type="button" data-aksi="sumber" data-nilai="galeri" aria-pressed="${sumberFoto === "galeri"}">Galeri</button></div></div>
       <div class="kisi">
         ${isian("kapasitasKva", "Kapasitas (kVA)", l.kapasitasKva, { lain: 'inputmode="decimal"' })}
@@ -377,12 +570,24 @@ function htmlForm() {
         ${isian("tahunPembuatan", "Tahun pembuatan", l.tahunPembuatan, { lain: 'inputmode="numeric" maxlength="4"' })}
       </div>
       <div class="baris" style="margin-top:14px"><button type="button" data-aksi="fotoNameplate">Foto nameplate</button><div class="jejer" id="fotoNameplate">${daftarFoto(l.nameplate, "nameplate")}</div></div>
+      <div id="infoNameplate" aria-live="polite"></div>
+      <div class="kolom" style="margin-top:18px"><label for="f_temuanFisik">Temuan kondisi fisik</label>
+        <textarea id="f_temuanFisik" name="temuanFisik" placeholder="Contoh: minyak rembes di bushing, bushing retak, bodi berkarat. Kosongkan bila tidak ada">${esc(l.temuanFisik)}</textarea></div>
+      <div class="baris" data-dok="${TEMUAN.id}" style="margin-top:10px"><button type="button" class="tombol-foto" data-aksi="fotoDok" data-teks="Foto temuan">Foto temuan</button><div class="jejer">${daftarFoto(dokumen(l, TEMUAN.id).foto, "dok:" + TEMUAN.id)}</div></div>
+    </section>
+
+    <section class="lembar"><div class="baris renggang"><h2>Dokumentasi gardu</h2><span class="kecil" id="hitungDok"></span></div>
+      <p class="kecil redup">Isi nilai pentanahan bila diukur.</p>
+      ${DOKUMENTASI.map(d => `<div class="titik dok" data-dok="${d.id}"><strong>${d.label}</strong>
+        ${d.nilai ? `<label class="ohm"><input data-nilai-dok aria-label="Nilai ${d.label} dalam ohm" inputmode="decimal" value="${esc(dokumen(l, d.id).v)}"><span>Ω</span></label>` : "<span></span>"}
+        <button type="button" class="tombol-foto" data-aksi="fotoDok" data-teks="Foto">Foto</button>
+        <div class="jejer">${daftarFoto(dokumen(l, d.id).foto, "dok:" + d.id)}</div></div>`).join("")}
     </section>
 
     <section class="lembar"><h2>Hasil megger</h2>
       <div class="kisi"><div class="kolom"><label for="f_teganganUjiVolt">Tegangan uji</label><select id="f_teganganUjiVolt" name="teganganUjiVolt">
         ${["1000", "2500", "5000", "10000"].map(v => `<option value="${v}" ${v === l.teganganUjiVolt ? "selected" : ""}>${v} V</option>`).join("")}</select></div></div>
-      <p class="kecil redup" style="margin-top:10px">Pilih satuan sesuai layar alat. Tulis OL bila nilai melewati jangkauan alat.</p>
+      <p class="kecil redup" style="margin-top:10px">Pilih satuan sesuai layar alat. Tulis OL bila nilai melewati jangkauan alat.${bisaBaca() ? " Nilai terisi otomatis setelah layar atau jarum alat difoto dari depan." : ""}</p>
       ${[...kel].map(([kat, items]) => `<div class="kelompok"><div class="kelompok-kepala"><h3>${esc(kat)}</h3><span class="kecil" data-kelompok="${esc(kat)}"></span></div>
         ${items.map(htmlTitik).join("")}</div>`).join("")}
       <div id="kotakAlasan" class="kabar awas" hidden><div class="kolom"><label for="f_alasanTidakLengkap">Ada titik yang tidak diukur. Tulis alasannya bila memang tidak bisa diukur.</label>
@@ -394,7 +599,7 @@ function htmlForm() {
       <fieldset class="pilih" style="margin-top:14px" aria-label="Hasil deteksi">
         ${["Trafo kontak", "Tidak kontak"].map(v => `<label class="${v === "Trafo kontak" ? "kontak" : ""}"><input type="radio" name="hasilDeteksi" value="${v}" ${l.hasilDeteksi === v ? "checked" : ""}>${v}</label>`).join("")}
       </fieldset>
-      <div class="kolom" style="margin-top:14px"><label for="f_catatan">Catatan</label><textarea id="f_catatan" name="catatan" placeholder="Kondisi fisik, minyak, bushing, dan lainnya">${esc(l.catatan)}</textarea></div>
+      <div class="kolom" style="margin-top:14px"><label for="f_catatan">Catatan</label><textarea id="f_catatan" name="catatan" placeholder="Keterangan lain tentang pengukuran">${esc(l.catatan)}</textarea></div>
     </section>
 
     <section class="lembar"><h2>Kronologis</h2><div id="krono">${l.kronologis.map(htmlKrono).join("")}</div>
@@ -409,6 +614,7 @@ function htmlTitik(i) {
     <div class="ukur"><input data-nilai aria-label="Nilai ${esc(i.category)} ${esc(i.label)}" inputmode="text" value="${esc(t.v)}">
       <select data-unit aria-label="Satuan ${esc(i.label)}">${[...new Set(["GΩ", "MΩ", unit])].map(u => `<option ${u === unit ? "selected" : ""}>${esc(u)}</option>`).join("")}</select></div>
     <button type="button" class="tombol-foto" data-aksi="fotoTitik">Foto</button>
+    <div class="baca kecil" aria-live="polite"></div>
     <div class="jejer">${daftarFoto(t.foto || [], i.id)}</div></div>`;
 }
 
@@ -429,22 +635,31 @@ function periksa(l, items) {
     const t = l.titik[i.id] || {};
     const nama = `${i.category}, ${i.label}`;
     if (!String(t.v ?? "").trim()) {
-      if (t.foto?.length) tambah("titik:" + i.id, `${nama}: ada foto tetapi nilainya kosong`);
+      if (t.foto?.length) tambah("titik:" + i.id, l.tunggu?.some(x => x.id === i.id) ? `${nama}: foto belum selesai dibaca. Tunggu atau isi manual` : `${nama}: ada foto tetapi nilainya kosong`);
       else kosong.push(i);
       return;
     }
     if (keGohm(t.v, t.u || i.unit) === null) tambah("titik:" + i.id, `${nama}: nilai "${t.v}" tidak terbaca`);
     else if (i.requirePhoto && !t.foto?.length) tambah("titik:" + i.id, `${nama}: foto belum ada`);
+    else if (perluCocok(t)) tambah("titik:" + i.id, `${nama}: cocokkan nilai dari foto, lalu tekan Sudah cocok`);
     else terisi++;
   });
   if (kosong.length === items.length) tambah("titik:" + (items[0]?.id || ""), "Belum ada titik yang diukur");
   else if (kosong.length && !l.alasanTidakLengkap.trim()) tambah("titik:" + kosong[0].id, `${kosong.length} titik belum diukur. Lengkapi atau tulis alasannya`);
+
+  DOKUMENTASI.filter(d => d.nilai).forEach(d => {
+    const v = String(l.dok?.[d.id]?.v ?? "").trim();
+    if (v && !/^[<>]?\s*\d+([.,]\d+)?$/.test(v)) tambah("dok:" + d.id, `${d.label}: nilai "${v}" tidak terbaca`);
+  });
+  if (l.dok?.[TEMUAN.id]?.foto.length && !String(l.temuanFisik || "").trim()) tambah("temuanFisik", "Ada foto temuan. Tulis temuannya");
 
   if (!l.hasilDeteksi) tambah("hasilDeteksi", "Hasil deteksi belum dipilih");
   const adaRendah = items.some(i => rendah(l.titik[i.id]?.v, l.titik[i.id]?.u || i.unit));
   if (adaRendah && l.hasilDeteksi === "Tidak kontak" && !l.catatan.trim()) tambah("catatan", "Ada nilai rendah tetapi hasilnya Tidak kontak. Jelaskan di catatan");
   return { salah, terisi, kosong };
 }
+
+const dokKurang = l => DOKUMENTASI.filter(d => !l.dok?.[d.id]?.foto.length);
 
 /** Memperbarui penanda, ringkasan, dan bilah tanpa menggambar ulang form. */
 function segarkanForm() {
@@ -464,11 +679,20 @@ function segarkanForm() {
     const b = $(".tombol-foto", el);
     b.classList.toggle("ada", n > 0);
     b.textContent = n ? `Foto ${n}` : "Foto";
+    isiBila($(".baca", el), htmlBaca(l, i.id));
     if (isLow) low.push(`${i.category}, ${i.label}: ${t.v} ${t.u || i.unit}`);
     const h = hitung[i.category] ||= [0, 0];
     h[1]++;
-    if (keGohm(t.v, t.u || i.unit) !== null && (n || !i.requirePhoto)) h[0]++;
+    if (keGohm(t.v, t.u || i.unit) !== null && (n || !i.requirePhoto) && !perluCocok(t)) h[0]++;
   });
+  isiBila($("#infoNameplate"), htmlInfoNameplate(l));
+  $$("[data-dok]").forEach(el => {
+    const n = dokumen(l, el.dataset.dok).foto.length;
+    const b = $(".tombol-foto", el);
+    b.classList.toggle("ada", n > 0);
+    b.textContent = b.dataset.teks + (n ? ` ${n}` : "");
+  });
+  $("#hitungDok").textContent = `${DOKUMENTASI.length - dokKurang(l).length} dari ${DOKUMENTASI.length} foto`;
   $$("[data-kelompok]").forEach(el => { const h = hitung[el.dataset.kelompok]; el.textContent = `${h[0]} dari ${h[1]}`; });
   $("#kotakAlasan").hidden = !kosong.length || kosong.length === items.length;
   $("#infoRendah").innerHTML = low.length
@@ -491,7 +715,8 @@ async function cariGardu() {
       const el = $(`#f_${f}`);
       if (l[f] || !g[f]) return;
       if (f === "penyulang" && ![...el.options].some(o => o.value === g[f])) return;
-      l[f] = el.value = g[f];
+      l[f] = el.value = String(g[f]);
+      if (DATA_TRAFO[f]) (l.otomatis ||= {})[f] = { v: l[f], dari: "riwayat" };
       diisi.push(n);
     });
     $("#infoGardu").innerHTML = `<div class="kabar">Gardu ini sudah diukur ${esc(g.jumlah)} kali. Terakhir ${tgl(g.terakhir)}, hasilnya ${esc(g.hasil || "tidak tercatat")}.
@@ -508,11 +733,12 @@ async function bukaForm(l) {
   await db.simpan("kv", l.uid, "aktif"); // Android bisa menutup halaman saat kamera dibuka
   gambar();
   scrollTo(0, 0);
+  bacaAntrean();
 }
 
 async function tutupForm() {
   const l = aktif;
-  const kosong = l.state === "draft" && !l.kodeGardu && !l.lokasiDesa && !l.kapasitasKva && !l.nameplate.length && !Object.keys(l.titik).length && !l.catatan && !l.kronologis.length;
+  const kosong = l.state === "draft" && !l.kodeGardu && !l.lokasiDesa && !l.kapasitasKva && !l.nameplate.length && !Object.keys(l.titik).length && !l.catatan && !l.kronologis.length && !l.temuanFisik && !Object.values(l.dok || {}).some(d => d.v || d.foto.length);
   await simpanAktif(true);
   aktif = null;
   await db.hapus("kv", "aktif");
@@ -525,7 +751,7 @@ async function hapusLokal(l) {
   for (const pid of semuaPid(l)) await buangFoto(pid);
 }
 
-const semuaPid = l => [...l.nameplate, ...Object.values(l.titik).flatMap(t => t.foto || [])];
+const semuaPid = l => [...l.nameplate, ...Object.values(l.dok || {}).flatMap(d => d.foto), ...Object.values(l.titik).flatMap(t => t.foto || [])];
 
 // ----------------------------------------------------------------- pengiriman
 
@@ -535,6 +761,7 @@ async function kirimSatu(l) {
   const id = idLaporan(l);
   const tugas = [
     ...l.nameplate.map(pid => [pid, "Nameplate"]),
+    ...[TEMUAN, ...DOKUMENTASI].flatMap(d => (l.dok?.[d.id]?.foto || []).map(pid => [pid, d.label])),
     ...items.flatMap(i => (l.titik[i.id]?.foto || []).map(pid => [pid, `${i.category} ${i.label}`]))
   ];
   const fileId = {};
@@ -559,16 +786,18 @@ async function kirimSatu(l) {
   const kirim = {
     uid: l.uid, id, kodeGardu: kodeGardu(l.kodeGardu).kode,
     fotoNameplate: foto(l.nameplate),
-    meggerResults: items.map(i => ({ id: i.id, category: i.category, label: i.label, unit: l.titik[i.id]?.u || i.unit, value: String(l.titik[i.id]?.v ?? "").trim(), photos: foto(l.titik[i.id]?.foto) })),
+    dokumentasi: [TEMUAN, ...DOKUMENTASI].map(d => ({ id: d.id, label: d.label, nilai: String(l.dok?.[d.id]?.v ?? "").trim(), photos: foto(l.dok?.[d.id]?.foto) }))
+      .filter(d => d.nilai || d.photos.length),
+    meggerResults: items.map(i => ({ id: i.id, category: i.category, label: i.label, unit: l.titik[i.id]?.u || i.unit, value: String(l.titik[i.id]?.v ?? "").trim(), dariFoto: dariFoto(l.titik[i.id]), photos: foto(l.titik[i.id]?.foto) })),
     kronologis: rapiKrono(l.kronologis)
   };
-  ["tanggal", "jamPengukuran", "lokasiDesa", "penyulang", "petugas", "kapasitasKva", "merk", "nomorSerial", "tahunPembuatan", "teganganUjiVolt", "hasilDeteksi", "catatan", "alasanTidakLengkap"]
+  ["tanggal", "jamPengukuran", "lokasiDesa", "penyulang", "petugas", "kapasitasKva", "merk", "nomorSerial", "tahunPembuatan", "teganganUjiVolt", "hasilDeteksi", "catatan", "alasanTidakLengkap", "temuanFisik"]
     .forEach(k => { kirim[k] = String(l[k] ?? "").trim(); });
   const j = await api("saveMeasurement", { payload: kirim }, 90000);
 
   // Baru dianggap terkirim setelah server menjawab bahwa data tersimpan.
   const pids = semuaPid(l);
-  Object.assign(l, { state: "terkirim", idFinal: j.id, galat: "", diubah: Date.now(), rekaman: { ...kirim, id: j.id, fotoNameplate: [], meggerResults: kirim.meggerResults.map(m => ({ ...m, photos: [] })) }, nameplate: [], titik: {} });
+  Object.assign(l, { state: "terkirim", idFinal: j.id, galat: "", diubah: Date.now(), rekaman: { ...kirim, id: j.id, fotoNameplate: [], dokumentasi: kirim.dokumentasi.map(d => ({ ...d, photos: [] })), meggerResults: kirim.meggerResults.map(m => ({ ...m, photos: [] })) }, nameplate: [], titik: {}, tunggu: [], dok: {} });
   await db.simpan("laporan", l);
   for (const p of pids) await buangFoto(p);
 }
@@ -738,6 +967,9 @@ function kelompokFoto(rec) {
   const pakai = new Set();
   const ambil = (d, nama, ket = "") => (d || []).filter(p => p.fileId).map(p => { pakai.add(p.fileId); return { id: p.fileId, nama, ket }; });
   const hasil = [["Nameplate", ambil(rec.fotoNameplate, "Nameplate")]];
+  const dok = rec.dokumentasi || [];
+  hasil.push([TEMUAN.label, dok.filter(d => d.id === TEMUAN.id).flatMap(d => ambil(d.photos, d.label))]);
+  hasil.push(["Dokumentasi gardu", dok.filter(d => d.id !== TEMUAN.id).flatMap(d => ambil(d.photos, d.label, d.nilai ? `${d.nilai} Ω` : ""))]);
   (rec.meggerResults || []).forEach(m => {
     const f = ambil(m.photos, m.label, m.value ? nilaiTeks(m) : "-");
     const g = hasil.find(h => h[0] === m.category);
@@ -748,6 +980,9 @@ function kelompokFoto(rec) {
   hasil.push(["Foto lain", (rec.photoDriveLinks || []).map(b => { const m = String(b).match(/^(.*?):\s*https.*\/d\/([\w-]+)/); return m && !pakai.has(m[2]) ? { id: m[2], nama: m[1], ket: "" } : null; }).filter(Boolean)]);
   return hasil.filter(h => h[1].length);
 }
+
+/** Nilai pentanahan yang diisi: [["Grounding trafo", "2,5 Ω"], ...] */
+const pentanahan = rec => (rec.dokumentasi || []).filter(d => d.nilai).map(d => [d.label, `${d.nilai} Ω`]);
 
 const fotoDrive = f => `<button type="button" data-aksi="lihatDrive" data-id="${esc(f.id)}" data-nama="${esc(f.nama)} ${esc(f.ket)}" aria-label="Lihat foto ${esc(f.nama)}"><img src="${srcDrive(f.id)}" data-drive="${esc(f.id)}" referrerpolicy="no-referrer" loading="lazy" alt=""></button>`;
 
@@ -778,7 +1013,9 @@ function htmlDetail() {
       ${d("Hasil deteksi", strip(rec.hasilDeteksi))}${d("Lokasi", strip(rec.lokasiDesa))}${d("Penyulang", strip(rec.penyulang))}
       ${d("Tanggal ukur", `${tgl(rec.tanggal)}, ${strip(rec.jamPengukuran)}`)}${d("Petugas", strip(rec.petugas))}${d("Trafo", `${strip(rec.kapasitasKva)} kVA ${esc(rec.merk)}`)}
       ${d("Nomor serial", strip(rec.nomorSerial))}${d("Tahun", strip(rec.tahunPembuatan))}${d("Tegangan uji", `${strip(rec.teganganUjiVolt)} V`)}${d("ID laporan", esc(rec.id))}
+      ${pentanahan(rec).map(([n, v]) => d(n, esc(v))).join("")}
     </dl>
+    ${rec.temuanFisik ? `<p style="margin-top:12px"><strong>Temuan fisik trafo:</strong> ${esc(rec.temuanFisik)}</p>` : ""}
     ${rec.catatan ? `<p style="margin-top:12px"><strong>Catatan:</strong> ${esc(rec.catatan)}</p>` : ""}
     ${rec.alasanTidakLengkap ? `<p style="margin-top:6px"><strong>Titik tidak diukur:</strong> ${esc(rec.alasanTidakLengkap)}</p>` : ""}
     <div class="baris" style="margin-top:16px">
@@ -789,7 +1026,7 @@ function htmlDetail() {
   </section>
 
   <section class="lembar"><h2>Hasil megger</h2>
-    ${kat.size ? [...kat].map(([k, ms]) => `<h3 style="margin-top:14px">${esc(k)}</h3><div class="nilai">${ms.map(m => `<div>${jepit(m.label)}<strong class="${rendah(m.value, m.unit) ? "rendah" : ""}">${m.value ? esc(nilaiTeks(m)) : "Tidak diukur"}</strong></div>`).join("")}</div>`).join("") : `<p class="redup">Rincian titik ukur tidak tersimpan pada laporan lama ini.</p>`}
+    ${kat.size ? [...kat].map(([k, ms]) => `<h3 style="margin-top:14px">${esc(k)}</h3><div class="nilai">${ms.map(m => `<div>${jepit(m.label)}<span class="kanan"><strong class="${rendah(m.value, m.unit) ? "rendah" : ""}">${m.value ? esc(nilaiTeks(m)) : "Tidak diukur"}</strong>${m.dariFoto ? `<span class="kecil redup">dibaca dari foto</span>` : ""}</span></div>`).join("")}</div>`).join("") : `<p class="redup">Rincian titik ukur tidak tersimpan pada laporan lama ini.</p>`}
     ${kelompokFoto(rec).map(([n, f]) => `<h3 style="margin:16px 0 6px">Foto ${esc(n)}</h3><div class="jejer">${f.map(fotoDrive).join("")}</div>`).join("")}
   </section>
 
@@ -804,7 +1041,7 @@ function htmlDetail() {
 }
 
 function htmlTlBaca(rec) {
-  const b = barisTindak(rec);
+  const b = [...barisTindak(rec), ...barisBeban(rec)];
   return `<section class="lembar"><h2>Tindak lanjut</h2>${b.length ? `<dl class="data">${b.map(([n, v]) => `<div><dt>${n}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : `<p class="redup">Belum ada data tindak lanjut.</p>`}</section>`;
 }
 
@@ -839,7 +1076,7 @@ function htmlTlForm(rec) {
     <div data-jenis="${RELOKASI}"><h3 style="margin:18px 0 10px">Trafo relokasi</h3><div class="kisi">
       ${isian("asalGarduRelokasi", "Diambil dari gardu", tl.asalGarduRelokasi)}${isian("spekTrafoRelokasi", "Merk, nomor seri, kapasitas", tl.spekTrafoRelokasi)}${isian("alasanManajemen", "Alasan relokasi", tl.alasanManajemen)}</div></div>
 
-    <h3 style="margin:22px 0 10px">Beban sebelumnya</h3><div class="kisi" id="beban">
+    <h3 style="margin:22px 0 10px">Beban sebelum kontak</h3><div class="kisi" id="beban">
       ${isian("b_arusR", "Arus R (A)", b.arusR, angka)}${isian("b_arusS", "Arus S (A)", b.arusS, angka)}${isian("b_arusT", "Arus T (A)", b.arusT, angka)}${isian("b_arusN", "Arus N (A)", b.arusN, angka)}
       ${isian("b_teganganRef", "Tegangan antar fasa (V)", b.teganganRef || "400", angka)}${isian("b_kapasitasRef", "Kapasitas acuan (kVA)", b.kapasitasRef || rec.kapasitasKva, angka)}
       ${isian("b_keteranganWaktu", "Waktu pengukuran beban", b.keteranganWaktu, { kelas: "penuh" })}</div><div id="hasilBeban"></div>
@@ -945,15 +1182,36 @@ async function simpanTl(aksi, tombol) {
 
 // ------------------------------------------------- dokumen cetak dan WhatsApp
 
+const adaBeban = b => ["arusR", "arusS", "arusT", "arusN"].some(k => String(b?.[k] ?? "").trim());
+const hasilBeban = b => (b.kva ? `${b.kva} kVA${b.persen ? ` (${b.persen}%, ${b.statusPembebanan})` : ""}` : "");
+const arusBeban = b => ["R", "S", "T", "N"].filter(f => String(b[`arus${f}`] ?? "").trim()).map(f => `${f} ${b[`arus${f}`]} A`).join(", ");
+
+function barisBeban(rec) {
+  const b = rec.tindakLanjut?.bebanSebelumnya || {};
+  if (!adaBeban(b)) return [];
+  return [["Arus beban sebelum kontak", arusBeban(b)], ["Tegangan antar fasa", b.teganganRef && `${b.teganganRef} V`], ["Kapasitas acuan", b.kapasitasRef && `${b.kapasitasRef} kVA`],
+    ["Beban terhitung", hasilBeban(b)], ["Waktu pengukuran beban", b.keteranganWaktu]].filter(x => x[1]);
+}
+
+/** Tabel beban untuk laporan cetak: nilai ukur lebih dulu, lalu hasil hitungnya. */
+function tabelBeban(rec) {
+  const b = rec.tindakLanjut?.bebanSebelumnya || {};
+  if (!adaBeban(b)) return "";
+  const sel = (v, s) => (String(v ?? "").trim() ? `${esc(v)} ${s}` : "-");
+  return `<div class="utuh"><h3>Pengukuran beban sebelum kontak</h3>
+    <table><thead><tr><th>Arus R</th><th>Arus S</th><th>Arus T</th><th>Arus N</th><th>Tegangan antar fasa</th><th>Kapasitas acuan</th></tr></thead>
+      <tbody><tr><td>${sel(b.arusR, "A")}</td><td>${sel(b.arusS, "A")}</td><td>${sel(b.arusT, "A")}</td><td>${sel(b.arusN, "A")}</td><td>${sel(b.teganganRef, "V")}</td><td>${sel(b.kapasitasRef, "kVA")}</td></tr></tbody></table>
+    <table><tr><th style="width:32%">Waktu pengukuran</th><td>${strip(b.keteranganWaktu)}</td></tr><tr><th>Beban terhitung</th><td>${strip(b.kva && `${b.kva} kVA`)}</td></tr>
+      <tr><th>Persentase beban</th><td>${b.persen ? `${esc(b.persen)}% (${esc(b.statusPembebanan)})` : "-"}</td></tr></table></div>`;
+}
+
 function barisTindak(rec) {
   const tl = rec.tindakLanjut || {};
-  const b = tl.bebanSebelumnya || {};
   const h = [];
   if (tl.jenis) h.push(["Jenis penanganan", tl.jenis]);
   if (tl.jenis === GANTI) h.push(["Kapasitas diminta", tl.baruKapasitas ? `${tl.baruKapasitas} kVA` : ""], ["Nomor surat", tl.baruNoSurat], ["Alasan penggantian", tl.baruCatatan], ["Trafo terpasang", [tl.baruMerk, tl.baruSerial, tl.baruTahun].filter(Boolean).join(", ")]);
   if (tl.jenis === PERBAIKAN) h.push(["Pengetatan baut", tl.pengetatanBaut], ["Penambahan minyak", tl.tambahMinyakLiter ? `${tl.tambahMinyakLiter} liter` : ""], ["Hasil perbaikan", tl.catatanPerbaikan]);
   if (tl.jenis === RELOKASI) h.push(["Diambil dari gardu", tl.asalGarduRelokasi], ["Trafo relokasi", tl.spekTrafoRelokasi], ["Alasan relokasi", tl.alasanManajemen]);
-  if (b.kva) h.push(["Beban sebelumnya", `${b.kva} kVA${b.persen ? ` (${b.persen}%, ${b.statusPembebanan})` : ""}${b.keteranganWaktu ? `, ${b.keteranganWaktu}` : ""}`]);
   return h.filter(x => x[1]);
 }
 
@@ -968,9 +1226,12 @@ function dokLaporan(rec) {
       ${br("Kode gardu", strip(rec.kodeGardu), "Lokasi", strip(rec.lokasiDesa))}${br("Penyulang", strip(rec.penyulang), "Petugas", strip(rec.petugas))}
       ${br("Kapasitas", `${strip(rec.kapasitasKva)} kVA`, "Merk", strip(rec.merk))}${br("Nomor serial", strip(rec.nomorSerial), "Tahun", strip(rec.tahunPembuatan))}
       ${br("Tegangan uji", `${strip(rec.teganganUjiVolt)} V`, "Hasil deteksi", `<strong>${strip(rec.hasilDeteksi)}</strong>`)}
+      ${rec.temuanFisik ? `<tr><th>Temuan fisik trafo</th><td colspan="3">${esc(rec.temuanFisik)}</td></tr>` : ""}
+      ${pentanahan(rec).length ? `<tr><th>Pentanahan</th><td colspan="3">${pentanahan(rec).map(([n, v]) => `${esc(n)}: ${esc(v)}`).join("; ")}</td></tr>` : ""}
       <tr><th>Catatan</th><td colspan="3">${strip([rec.catatan, rec.alasanTidakLengkap && "Titik tidak diukur: " + rec.alasanTidakLengkap].filter(Boolean).join(". "))}</td></tr></table>
     <h3>Hasil megger</h3><table><thead><tr><th>Kategori</th><th>Titik ukur</th><th>Nilai</th><th>Keterangan</th></tr></thead><tbody>
       ${(rec.meggerResults || []).map(m => `<tr><td>${esc(m.category)}</td><td>${esc(m.label)}</td><td>${m.value ? esc(nilaiTeks(m)) : "-"}</td><td>${!m.value ? "Tidak diukur" : rendah(m.value, m.unit) ? `<strong>Di bawah ${BATAS_GOHM} GΩ</strong>` : ""}</td></tr>`).join("")}</tbody></table>
+    ${tabelBeban(rec)}
     ${barisTindak(rec).length ? `<h3>Tindak lanjut (status: ${esc(rec.tindakLanjut.status)})</h3><table>${barisTindak(rec).map(([a, b]) => `<tr><th style="width:32%">${a}</th><td>${esc(b)}</td></tr>`).join("")}</table>` : ""}
     ${rapiKrono(rec.kronologis).length ? `<h3>Kronologis</h3><table>${rapiKrono(rec.kronologis).map(k => `<tr><td style="width:14%">${strip(k.jam)}</td><td>${esc(k.uraian)}</td></tr>`).join("")}</table>` : ""}
     <div class="ttd">${tandaTangan("Petugas", ttd.pelaksana || rec.petugas)}${tandaTangan("Team Leader", ttd.pemeriksa)}${tandaTangan("Manager ULP Gunungsitoli", ttd.mengetahui)}</div>
@@ -979,7 +1240,6 @@ function dokLaporan(rec) {
 
 function dokSurat(rec) {
   const tl = rec.tindakLanjut;
-  const b = tl.bebanSebelumnya || {};
   const ganti = tl.jenis === GANTI;
   const perihal = ganti ? "Permohonan trafo pengganti" : "Permohonan relokasi trafo";
   const low = (rec.meggerResults || []).filter(m => rendah(m.value, m.unit));
@@ -992,7 +1252,7 @@ function dokSurat(rec) {
     <p>Berdasarkan pengukuran tahanan isolasi (megger) pada ${tgl(rec.tanggal, true)}, trafo distribusi pada gardu ${esc(rec.kodeGardu)} dinyatakan <strong>${esc(String(rec.hasilDeteksi).toLowerCase())}</strong>. Data trafo tersebut:</p>
     <table class="lepas">${lepas("Lokasi", strip(rec.lokasiDesa))}${lepas("Penyulang", strip(rec.penyulang))}${lepas("Kapasitas", `${strip(rec.kapasitasKva)} kVA`)}${lepas("Merk, nomor serial, tahun", `${strip(rec.merk)}, ${strip(rec.nomorSerial)}, ${strip(rec.tahunPembuatan)}`)}
       ${low.length ? lepas(`Titik di bawah ${BATAS_GOHM} GΩ`, low.map(m => `${esc(m.category)} ${esc(m.label)} (${esc(m.value)} ${esc(m.unit)})`).join("; ")) : ""}
-      ${b.kva ? lepas("Beban sebelumnya", `${esc(b.kva)} kVA${b.persen ? ` (${esc(b.persen)}%, ${esc(b.statusPembebanan)})` : ""}`) : ""}</table>
+      ${barisBeban(rec).map(([a, v]) => lepas(a, esc(v))).join("")}</table>
     ${ganti ? `<p>Sehubungan dengan hal tersebut, kami mohon dapat diberikan <strong>1 (satu) unit trafo distribusi ${esc(tl.baruKapasitas || rec.kapasitasKva)} kVA</strong> sebagai pengganti.</p>${tl.baruCatatan ? `<p>Alasan penggantian: ${esc(tl.baruCatatan)}</p>` : ""}`
       : `<p>Sehubungan dengan hal tersebut, kami mohon persetujuan relokasi trafo dari ${esc(tl.asalGarduRelokasi || "................")}${tl.spekTrafoRelokasi ? ` (${esc(tl.spekTrafoRelokasi)})` : ""} ke gardu ${esc(rec.kodeGardu)}.</p>${tl.alasanManajemen ? `<p>Alasan relokasi: ${esc(tl.alasanManajemen)}</p>` : ""}`}
     <p>Demikian permohonan ini kami sampaikan. Atas perhatian dan persetujuannya kami ucapkan terima kasih.</p>
@@ -1026,8 +1286,10 @@ function teksWa(rec) {
     `Gardu: *${rec.kodeGardu}*, ${rec.lokasiDesa || "-"}`, `Penyulang: ${rec.penyulang || "-"}`, `Waktu ukur: ${tgl(rec.tanggal)} ${rec.jamPengukuran || ""}`, `Petugas: ${rec.petugas || "-"}`,
     `Trafo: ${rec.kapasitasKva || "-"} kVA, ${rec.merk || "-"}, SN ${rec.nomorSerial || "-"}`, `Hasil: *${rec.hasilDeteksi}*`, "", `*Hasil megger (${rec.teganganUjiVolt || "-"} V)*`,
     ...(rec.meggerResults || []).map(m => `${m.category}, ${m.label}: ${m.value ? nilaiTeks(m) : "tidak diukur"}${rendah(m.value, m.unit) ? " (rendah)" : ""}`),
+    ...(pentanahan(rec).length ? ["", ...pentanahan(rec).map(([n, v]) => `${n}: ${v}`)] : []),
+    ...(rec.temuanFisik ? ["", `Temuan fisik trafo: ${rec.temuanFisik}`] : []),
     ...(rec.catatan ? ["", `Catatan: ${rec.catatan}`] : []),
-    ...(tl ? ["", `Status: *${tl.status}*`, ...barisTindak(rec).map(([a, b]) => `${a}: ${b}`)] : [])
+    ...(tl ? ["", `Status: *${tl.status}*`, ...[...barisTindak(rec), ...barisBeban(rec)].map(([a, b]) => `${a}: ${b}`)] : [])
   ].join("\n");
 }
 const bagikanWa = rec => window.open(`https://wa.me/?text=${encodeURIComponent(teksWa(rec))}`, "_blank", "noopener");
@@ -1044,16 +1306,20 @@ function tampilFoto(src, judul, saatHapus) {
 }
 
 async function tambahFotoAktif(l, blobs, simpanKe) {
+  const pids = [];
   for (const blob of blobs) {
     const pid = buatId();
     try {
       await db.simpan("foto", { pid, blob });
     } catch (e) {
-      return pesan("Foto gagal disimpan. Kosongkan memori HP lalu ulangi.", true);
+      pesan("Foto gagal disimpan. Kosongkan memori HP lalu ulangi.", true);
+      break;
     }
     simpanKe().push(pid);
+    pids.push(pid);
   }
   await db.simpan("laporan", l);
+  return pids;
 }
 
 const cariLokal = b => lokal.find(l => l.uid === b.dataset.uid);
@@ -1081,11 +1347,31 @@ const AKSI = {
     const l = aktif; // foto tetap masuk ke laporan ini walaupun pengguna sudah pindah halaman
     const foto = await mintaFoto(sumberFoto);
     if (!foto.length) return;
-    await tambahFotoAktif(l, foto, () => l.nameplate);
+    antreBaca(l, "nameplate", await tambahFotoAktif(l, foto, () => l.nameplate));
     if (aktif !== l) return;
     const el = $("#fotoNameplate");
     el.innerHTML = daftarFoto(aktif.nameplate, "nameplate");
     isiGambar(el);
+    segarkanForm();
+  },
+  async fotoDok(b) {
+    const el = b.closest("[data-dok]");
+    const id = el.dataset.dok;
+    const l = aktif;
+    const foto = await mintaFoto(sumberFoto);
+    if (!foto.length) return;
+    await tambahFotoAktif(l, foto, () => dokumen(l, id).foto);
+    if (aktif !== l) return;
+    const jejer = $(`[data-dok="${id}"] .jejer`);
+    jejer.innerHTML = daftarFoto(dokumen(l, id).foto, "dok:" + id);
+    isiGambar(jejer);
+    segarkanForm();
+  },
+  cocok(b) {
+    const id = b.closest("[data-titik]").dataset.titik;
+    Object.assign(aktif.titik[id].baca, { periksa: false, ket: "" });
+    simpanAktif(true);
+    segarkanForm();
   },
   async fotoTitik(b) {
     const el = b.closest("[data-titik]");
@@ -1093,18 +1379,21 @@ const AKSI = {
     const l = aktif;
     const foto = await mintaFoto(sumberFoto);
     if (!foto.length) return;
-    await tambahFotoAktif(l, foto, () => ((l.titik[id] ||= {}).foto ||= []));
+    const pids = await tambahFotoAktif(l, foto, () => ((l.titik[id] ||= {}).foto ||= []));
+    if (bolehIsiTitik(l.titik[id])) antreBaca(l, id, pids);
     if (aktif !== l) return;
     $(".jejer", el).innerHTML = daftarFoto(aktif.titik[id].foto, id);
     isiGambar(el);
     segarkanForm();
-    $("[data-nilai]", el).focus();
+    if (!bisaBaca()) $("[data-nilai]", el).focus();
   },
   lihatFoto(b) {
     const { pid, tempat } = b.dataset;
-    tampilFoto(urlFoto.get(pid) || "", tempat === "nameplate" ? "Nameplate" : master.items.find(i => i.id === tempat)?.label || "Foto", async () => {
-      const arr = tempat === "nameplate" ? aktif.nameplate : aktif.titik[tempat].foto;
+    const dok = tempat.startsWith("dok:") && tempat.slice(4);
+    tampilFoto(urlFoto.get(pid) || "", dok ? [TEMUAN, ...DOKUMENTASI].find(d => d.id === dok).label : tempat === "nameplate" ? "Nameplate" : master.items.find(i => i.id === tempat)?.label || "Foto", async () => {
+      const arr = dok ? dokumen(aktif, dok).foto : tempat === "nameplate" ? aktif.nameplate : aktif.titik[tempat].foto;
       arr.splice(arr.indexOf(pid), 1);
+      lepasBacaan(aktif, tempat, pid);
       b.remove();
       await simpanAktif(true);
       await buangFoto(pid);
@@ -1127,7 +1416,7 @@ const AKSI = {
     if (salah.length) {
       let pertama;
       salah.forEach(s => {
-        const el = s.nama.startsWith("titik:") ? $(`[data-titik="${CSS.escape(s.nama.slice(6))}"] [data-nilai]`) : $(`[name="${s.nama}"]`);
+        const el = s.nama.startsWith("titik:") ? $(`[data-titik="${CSS.escape(s.nama.slice(6))}"] [data-nilai]`) : s.nama.startsWith("dok:") ? $(`[data-dok="${s.nama.slice(4)}"] [data-nilai-dok]`) : $(`[name="${s.nama}"]`);
         el?.setAttribute("aria-invalid", "true");
         pertama ||= el;
       });
@@ -1135,6 +1424,8 @@ const AKSI = {
       pertama?.focus({ preventScroll: true });
       return pesan(`${salah[0].teks}.${salah.length > 1 ? ` Ada ${salah.length - 1} isian lain yang perlu dilengkapi.` : ""}`, true);
     }
+    const kurang = dokKurang(aktif);
+    if (kurang.length && (await tanya({ judul: "Dokumentasi belum lengkap", isi: `Belum ada foto: ${kurang.map(d => d.label.replace(/^[A-Z](?=[a-z])/, h => h.toLowerCase())).join(", ")}.`, ok: "Kirim tanpa foto itu" })) === null) return;
     localStorage.setItem("megger_petugas", aktif.petugas);
     Object.assign(aktif, { state: "antre", items: master.items, galat: "" });
     await tutupForm();
@@ -1190,7 +1481,8 @@ $("#isi").addEventListener("input", e => {
   if (titik) {
     const id = titik.dataset.titik;
     Object.assign(aktif.titik[id] ||= {}, { v: $("[data-nilai]", titik).value, u: $("[data-unit]", titik).value });
-  } else if (el.closest("#krono")) aktif.kronologis = bacaKrono($("#krono"));
+  } else if (el.hasAttribute("data-nilai-dok")) dokumen(aktif, el.closest("[data-dok]").dataset.dok).v = el.value;
+  else if (el.closest("#krono")) aktif.kronologis = bacaKrono($("#krono"));
   else if (el.name) aktif[el.name] = el.value;
   simpanAktif();
   segarkanForm();
@@ -1224,11 +1516,11 @@ $("#isi").addEventListener("submit", async e => {
   }
 });
 
-addEventListener("online", () => { tampilJaringan(); kirimAntrean(); });
-addEventListener("offline", tampilJaringan);
+addEventListener("online", () => { tampilJaringan(); kirimAntrean(); if (aktif) segarkanForm(); bacaAntrean(); });
+addEventListener("offline", () => { tampilJaringan(); if (aktif) segarkanForm(); });
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") simpanAktif(true);
-  else kirimAntrean();
+  else { kirimAntrean(); bacaAntrean(); }
 });
 addEventListener("beforeunload", e => { if (buka?.kotor) e.preventDefault(); });
 
@@ -1283,8 +1575,8 @@ async function mulai() {
   try {
     const j = await api("getMasterData");
     if (!j.items.length) return;
-    const berubah = JSON.stringify([master.items, master.penyulang]) !== JSON.stringify([j.items, j.penyulang]);
-    const baru = { items: j.items, penyulang: j.penyulang };
+    const berubah = JSON.stringify([master.items, master.penyulang, bisaBaca()]) !== JSON.stringify([j.items, j.penyulang, j.bacaFoto === true]);
+    const baru = { items: j.items, penyulang: j.penyulang, bacaFoto: j.bacaFoto === true };
     await db.simpan("kv", baru, "master");
     const s = aktif && $("#isi").contains(document.activeElement) && $("#f_penyulang");
     if (!s) {
@@ -1292,9 +1584,11 @@ async function mulai() {
       if (berubah && aktif) gambar();
     } else {
       // Petugas sedang mengetik: cukup lengkapi pilihan penyulang. Titik ukur baru berlaku saat aplikasi dibuka lagi.
-      master = { items: master.items, penyulang: j.penyulang };
+      master = { items: master.items, penyulang: j.penyulang, bacaFoto: baru.bacaFoto };
       j.penyulang.filter(p => ![...s.options].some(o => o.value === p)).forEach(p => s.add(new Option(p, p)));
     }
+    if (aktif && !bisaBaca() && aktif.tunggu?.length) { aktif.tunggu = []; simpanAktif(); segarkanForm(); }
+    bacaAntrean();
   } catch (e) { /* offline: memakai daftar terakhir yang tersimpan */ }
 }
 

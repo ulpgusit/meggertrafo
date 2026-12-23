@@ -1,6 +1,6 @@
 // Menyimpan berkas aplikasi supaya halaman tetap bisa dibuka tanpa sinyal.
 // Saat ada jaringan, versi terbaru dari server selalu didahulukan.
-const CACHE = "megger-v10";
+const CACHE = "megger-v13";
 const BERKAS = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "logo-header.png", "favicon.ico", "favicon-32x32.png", "android-chrome-192x192.png"];
 
 self.addEventListener("install", e => {
