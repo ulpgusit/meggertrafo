@@ -3,7 +3,10 @@
 // Alamat Web App Google Apps Script (Terapkan > Kelola deployment).
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnJQCZXX8HxwYkMBlBKTA3ZOAisWftA641Om_DEvS0Jc_kzslLuYElhMFhriGteqeB/exec";
 
-const BATAS_GOHM = 1; // nilai di bawah ini ditandai rendah
+// Batas penilaian megger dalam GΩ. Minimum memakai kaidah umum 1 MΩ per kV:
+// sisi primer 20 kV = 20 MΩ, sisi sekunder 0,4 kV dibulatkan menjadi 1 MΩ.
+// Di atas minimum tetapi di bawah "waspada" ditandai kuning.
+const BATAS = { waspada: 1, primer: 0.02, sekunder: 0.001, belitan: 0.001 };
 const GANTI = "Ganti Trafo Baru";
 const PERBAIKAN = "Perbaikan (Pengetatan Baut / Penambahan Minyak)";
 const RELOKASI = "Manajemen Relokasi Trafo Lain";
@@ -32,11 +35,22 @@ const DOKUMENTASI = [
   { id: "keseluruhan", label: "Gardu keseluruhan" },
   { id: "tampakAtas", label: "Tampak atas" },
   { id: "dalamLVC", label: "Dalam LVC" },
-  { id: "groundingTrafo", label: "Grounding trafo", nilai: true },
+  { id: "groundingTrafo", label: "Grounding body trafo", nilai: true },
   { id: "groundingLA", label: "Grounding LA", nilai: true },
-  { id: "groundingLVC", label: "Grounding LVC", nilai: true }
+  { id: "groundingNetral", label: "Grounding netral sekunder", nilai: true, opsional: true },
+  { id: "groundingLVC", label: "Grounding LVC (PHB-TR)", nilai: true }
 ];
 const TEMUAN = { id: "temuan", label: "Temuan fisik trafo" };
+
+const FASA = ["R", "S", "T"];
+/** Kondisi per fasa di lapangan. Disimpan datar: fcoR, fcoS, ..., fuseT. */
+const KONDISI = [
+  { awal: "fco", nama: "Kondisi FCO", pilihan: ["Normal", "Fuse link putus", "Rusak", "Diblok", "Tidak ada"] },
+  { awal: "la", nama: "Kondisi LA", pilihan: ["Normal", "Pecah", "Rusak", "Dilepas", "Tidak ada"] },
+  { awal: "fuse", nama: "Rating fuse link (A)" }
+];
+const KUNCI_KONDISI = KONDISI.flatMap(k => FASA.map(f => k.awal + f));
+const JABATAN_TL = "Team Leader Teknik Layanan Pelanggan ULP Gunungsitoli";
 
 // ------------------------------------------------------------------ alat bantu
 
@@ -84,9 +98,34 @@ function keGohm(v, unit) {
   if (/^>?\s*(OL|OVER)$/.test(s)) return Infinity;
   const m = s.match(/^[><]?\s*(\d+(?:\.\d+)?)$/);
   if (!m) return null;
-  return parseFloat(m[1]) * ({ "TΩ": 1000, "GΩ": 1, "MΩ": 1e-3, "KΩ": 1e-6 }[String(unit).toUpperCase()] ?? 1);
+  return parseFloat(m[1]) * (s[0] === "<" ? 0.999 : 1) * ({ "TΩ": 1000, "GΩ": 1, "MΩ": 1e-3, "KΩ": 1e-6 }[String(unit).toUpperCase()] ?? 1);
 }
-const rendah = (v, u) => { const g = keGohm(v, u); return g !== null && g < BATAS_GOHM; };
+
+/** Kelompok titik: PB, PP, PS, SB, atau SS. */
+function golongan(m) {
+  const id = String(m.id || "").match(/^(PB|PP|PS|SB|SS)_/);
+  if (id) return id[1];
+  const [a, b] = String(m.category || "").toLowerCase().match(/primer|sekunder|body/g) || [];
+  const h = { primer: "P", sekunder: "S", body: "B" };
+  return { PB: "PB", BP: "PB", PP: "PP", PS: "PS", SP: "PS", SB: "SB", BS: "SB", SS: "SS" }[h[a] + h[b]] || "PB";
+}
+
+/**
+ * "buruk" (di bawah minimum), "waspada", "belitan", atau "" bila tidak ada catatan.
+ * Primer-primer dan sekunder-sekunder tersambung lewat belitan, jadi nilai mendekati nol
+ * di sana normal. Yang perlu diperiksa justru nilai tinggi, karena belitan bisa putus.
+ */
+function nilaiUkur(m, v = m.value, u = m.unit) {
+  const g = keGohm(v, u);
+  if (g === null) return "";
+  const k = golongan(m);
+  if (k === "PP" || k === "SS") return g > BATAS.belitan ? "belitan" : "";
+  if (g < (k === "SB" ? BATAS.sekunder : BATAS.primer)) return "buruk";
+  return g < BATAS.waspada ? "waspada" : "";
+}
+const teksBatas = m => (golongan(m) === "SB" ? "1 MΩ" : "20 MΩ");
+const ketUkur = m => ({ buruk: `Di bawah batas ${teksBatas(m)}`, waspada: "Rendah, di bawah 1 GΩ", belitan: "Periksa belitan, bisa putus" }[nilaiUkur(m)] || "");
+const titikBuruk = rec => (rec.meggerResults || []).filter(m => nilaiUkur(m) === "buruk");
 
 /** Nilai beserta satuannya untuk ditampilkan. OL tidak memakai satuan. */
 const nilaiTeks = m => (/OL|OVER/i.test(m.value) ? m.value : `${m.value} ${m.unit || "GΩ"}`);
@@ -439,13 +478,19 @@ let buka = null;         // { rec, riwayat, foto, kotor }
 let kelompokTindak = "perlu";
 let saring = { status: "", cari: "", penyulang: "", dari: "", sampai: "", perGardu: false };
 let sedangKirim = false;
+let tujuan = decodeURIComponent((location.hash.match(/^#laporan=(.+)$/) || [])[1] || ""); // laporan yang dibuka dari tautan
+const tautanLaporan = id => `${location.href.split("#")[0]}#laporan=${encodeURIComponent(id)}`;
 
 const laporanBaru = () => ({
   uid: buatId(), state: "draft", diubah: Date.now(),
   kodeGardu: "", tanggal: hariIni(), jamPengukuran: jamIni(), lokasiDesa: "", penyulang: "", petugas: localStorage.getItem("megger_petugas") || "",
   kapasitasKva: "", merk: "", nomorSerial: "", tahunPembuatan: "", teganganUjiVolt: "5000",
-  hasilDeteksi: "", catatan: "", alasanTidakLengkap: "", nameplate: [], titik: {}, kronologis: [], tunggu: [], otomatis: {}, infoNameplate: null, dok: {}, temuanFisik: ""
+  hasilDeteksi: "", catatan: "", alasanTidakLengkap: "", nameplate: [], titik: {}, kronologis: [], tunggu: [], otomatis: {}, infoNameplate: null, dok: {}, temuanFisik: "",
+  tanggalGangguan: "", jamGangguan: "", phasa: "", tanggalPasang: "", petugasPengecekan: "", petugasLain: "",
+  ...Object.fromEntries(KUNCI_KONDISI.map(k => [k, ""]))
 });
+/** Draft dari versi sebelumnya belum memiliki semua isian. */
+const lengkapi = l => { Object.entries(laporanBaru()).forEach(([k, v]) => { if (l[k] === undefined && k !== "uid") l[k] = v; }); return l; };
 
 /** Isian dokumentasi satu bagian: { foto: [pid], v: nilai }. Draft lama belum memilikinya. */
 const dokumen = (l, id) => ((l.dok ||= {})[id] ||= { foto: [], v: "" });
@@ -523,7 +568,7 @@ function htmlLokal() {
           <span class="kecil" data-kemajuan="${l.uid}">${l.galat ? esc(l.galat) : ""}</span>
         </button>
         ${l.state === "antre" ? "" : `<div class="aksi baris">
-          ${l.state === "terkirim" ? `<button type="button" data-aksi="waLokal" data-uid="${l.uid}">Bagikan ke WhatsApp</button>` : ""}
+          ${l.state === "terkirim" ? `<button type="button" data-aksi="waLokal" data-uid="${l.uid}">Kabari TL lewat WhatsApp</button>` : ""}
           <button type="button" class="polos" data-aksi="hapusLokal" data-uid="${l.uid}">Hapus dari HP</button></div>`}
       </li>`;
     }).join("")}</ul>` : `<div class="kosong">Belum ada laporan. Buat laporan baru untuk mulai mengukur.</div>`}`;
@@ -534,6 +579,21 @@ function htmlLokal() {
 const isian = (nama, label, nilai, { tipe = "text", bantu = "", lain = "", kelas = "" } = {}) =>
   `<div class="kolom ${kelas}"><label for="f_${nama}">${label}</label>
    <input id="f_${nama}" name="${nama}" type="${tipe}" value="${esc(nilai)}" ${lain}>${bantu ? `<div class="bantu">${bantu}</div>` : ""}</div>`;
+
+const pilihan = (nama, label, nilai, opsi, kosong = "Pilih") =>
+  `<div class="kolom"><label for="f_${nama}">${label}</label><select id="f_${nama}" name="${nama}"><option value="">${kosong}</option>
+   ${[...new Set([...opsi.map(o => (Array.isArray(o) ? o[0] : o)), nilai].filter(Boolean))].map(v => `<option value="${esc(v)}" ${v === nilai ? "selected" : ""}>${esc(opsi.find(o => Array.isArray(o) && o[0] === v)?.[1] ?? v)}</option>`).join("")}</select></div>`;
+const PHASA = [["3", "3 phasa"], ["1", "1 phasa"]];
+
+/** Isian FCO, LA, dan fuse link per fasa. Dipakai form petugas dan perbaikan oleh TL (awalan "k_"). */
+const htmlKondisi = (d, awalan = "") => KONDISI.map(k => `<div class="kondisi" data-kondisi="${k.awal}">
+  <div class="baris renggang"><h3>${k.nama}</h3>${k.pilihan ? `<button type="button" class="polos" data-aksi="semuaNormal">Semua normal</button>` : ""}</div>
+  <div class="tiga">${FASA.map(f => {
+    const n = k.awal + f;
+    return k.pilihan ? pilihan(awalan + n, `Phasa ${f}`, d[n], k.pilihan) : isian(awalan + n, `Phasa ${f}`, d[n], { lain: 'inputmode="decimal"' });
+  }).join("")}</div></div>`).join("");
+
+const daftarNama = `list="daftarPetugas" data-nama autocomplete="off"`;
 
 const daftarFoto = (pids, tempat) => pids.map(p => `<button type="button" data-aksi="lihatFoto" data-pid="${p}" data-tempat="${esc(tempat)}" aria-label="Lihat foto"><img data-pid="${p}" alt=""></button>`).join("");
 
@@ -546,16 +606,21 @@ function htmlForm() {
   return `
   <div class="baris renggang"><button type="button" class="polos" data-aksi="tutupForm">Kembali ke daftar</button><span class="kecil redup">Tersimpan otomatis di HP</span></div>
   <form id="formUkur" novalidate autocomplete="off">
-    <section class="lembar"><h2>Gardu dan petugas</h2>
+    <section class="lembar"><h2>Gardu, waktu, dan petugas</h2>
       <div class="kisi">
         ${isian("kodeGardu", "Kode gardu", l.kodeGardu, { lain: 'placeholder="GS 012" autocapitalize="characters"', bantu: "2 huruf dan paling banyak 3 angka" })}
         ${isian("lokasiDesa", "Lokasi (desa)", l.lokasiDesa)}
         <div class="kolom"><label for="f_penyulang">Penyulang</label><select id="f_penyulang" name="penyulang"><option value="">Pilih penyulang</option>
           ${pyl.map(p => `<option ${p === l.penyulang ? "selected" : ""}>${esc(p)}</option>`).join("")}</select></div>
-        ${isian("tanggal", "Tanggal", l.tanggal, { tipe: "date" })}
+        ${isian("tanggalGangguan", "Tanggal gangguan", l.tanggalGangguan, { tipe: "date" })}
+        ${isian("jamGangguan", "Jam gangguan", l.jamGangguan, { tipe: "time" })}
+        ${isian("tanggal", "Tanggal pengukuran", l.tanggal, { tipe: "date" })}
         ${isian("jamPengukuran", "Jam pengukuran", l.jamPengukuran, { tipe: "time" })}
-        ${isian("petugas", "Petugas", l.petugas, { lain: 'placeholder="Nama petugas atau regu"' })}
+        ${isian("petugas", "Petugas pengukuran", l.petugas, { lain: `${daftarNama} placeholder="Pisahkan nama dengan koma"` })}
+        ${isian("petugasPengecekan", "Petugas pengecekan trafo", l.petugasPengecekan, { lain: `${daftarNama} placeholder="Boleh kosong"` })}
+        ${isian("petugasLain", "Petugas pekerjaan lain", l.petugasLain, { lain: 'placeholder="Contoh: Pelepasan LA: nama"' })}
       </div>
+      <datalist id="daftarPetugas"></datalist>
       <div id="infoGardu"></div>
       <p class="kecil redup" style="margin-top:12px">ID laporan: <strong id="idLaporan"></strong></p>
     </section>
@@ -564,10 +629,12 @@ function htmlForm() {
       <div class="baris renggang"><h2>Data dan kondisi fisik trafo</h2>
         <div class="dua" role="group" aria-label="Sumber foto"><button type="button" data-aksi="sumber" data-nilai="kamera" aria-pressed="${sumberFoto === "kamera"}">Kamera</button><button type="button" data-aksi="sumber" data-nilai="galeri" aria-pressed="${sumberFoto === "galeri"}">Galeri</button></div></div>
       <div class="kisi">
+        ${pilihan("phasa", "Phasa", l.phasa, PHASA, "Pilih phasa")}
         ${isian("kapasitasKva", "Kapasitas (kVA)", l.kapasitasKva, { lain: 'inputmode="decimal"' })}
         ${isian("merk", "Merk", l.merk)}
         ${isian("nomorSerial", "Nomor serial", l.nomorSerial)}
         ${isian("tahunPembuatan", "Tahun pembuatan", l.tahunPembuatan, { lain: 'inputmode="numeric" maxlength="4"' })}
+        ${isian("tanggalPasang", "Tanggal pasang", l.tanggalPasang, { tipe: "date", bantu: "Boleh kosong" })}
       </div>
       <div class="baris" style="margin-top:14px"><button type="button" data-aksi="fotoNameplate">Foto nameplate</button><div class="jejer" id="fotoNameplate">${daftarFoto(l.nameplate, "nameplate")}</div></div>
       <div id="infoNameplate" aria-live="polite"></div>
@@ -575,6 +642,10 @@ function htmlForm() {
         <textarea id="f_temuanFisik" name="temuanFisik" placeholder="Contoh: minyak rembes di bushing, bushing retak, bodi berkarat. Kosongkan bila tidak ada">${esc(l.temuanFisik)}</textarea></div>
       <div class="baris" data-dok="${TEMUAN.id}" style="margin-top:10px"><button type="button" class="tombol-foto" data-aksi="fotoDok" data-teks="Foto temuan">Foto temuan</button><div class="jejer">${daftarFoto(dokumen(l, TEMUAN.id).foto, "dok:" + TEMUAN.id)}</div></div>
     </section>
+
+    <section class="lembar"><h2>FCO, LA, dan fuse link saat gangguan</h2>
+      <p class="kecil redup">Pilih "Tidak ada" untuk phasa yang tidak terpasang. Rating fuse link boleh kosong.</p>
+      ${htmlKondisi(l)}</section>
 
     <section class="lembar"><div class="baris renggang"><h2>Dokumentasi gardu</h2><span class="kecil" id="hitungDok"></span></div>
       <p class="kecil redup">Isi nilai pentanahan bila diukur.</p>
@@ -587,7 +658,7 @@ function htmlForm() {
     <section class="lembar"><h2>Hasil megger</h2>
       <div class="kisi"><div class="kolom"><label for="f_teganganUjiVolt">Tegangan uji</label><select id="f_teganganUjiVolt" name="teganganUjiVolt">
         ${["1000", "2500", "5000", "10000"].map(v => `<option value="${v}" ${v === l.teganganUjiVolt ? "selected" : ""}>${v} V</option>`).join("")}</select></div></div>
-      <p class="kecil redup" style="margin-top:10px">Pilih satuan sesuai layar alat. Tulis OL bila nilai melewati jangkauan alat.${bisaBaca() ? " Nilai terisi otomatis setelah layar atau jarum alat difoto dari depan." : ""}</p>
+      <p class="kecil redup" style="margin-top:10px">Pilih satuan sesuai layar alat. Tulis OL bila nilai melewati jangkauan alat. Antar phasa di sisi yang sama (R - S, r - n) normalnya mendekati 0 karena tersambung lewat belitan.${bisaBaca() ? " Nilai terisi otomatis setelah layar atau jarum alat difoto dari depan." : ""}</p>
       ${[...kel].map(([kat, items]) => `<div class="kelompok"><div class="kelompok-kepala"><h3>${esc(kat)}</h3><span class="kecil" data-kelompok="${esc(kat)}"></span></div>
         ${items.map(htmlTitik).join("")}</div>`).join("")}
       <div id="kotakAlasan" class="kabar awas" hidden><div class="kolom"><label for="f_alasanTidakLengkap">Ada titik yang tidak diukur. Tulis alasannya bila memang tidak bisa diukur.</label>
@@ -602,7 +673,9 @@ function htmlForm() {
       <div class="kolom" style="margin-top:14px"><label for="f_catatan">Catatan</label><textarea id="f_catatan" name="catatan" placeholder="Keterangan lain tentang pengukuran">${esc(l.catatan)}</textarea></div>
     </section>
 
-    <section class="lembar"><h2>Kronologis</h2><div id="krono">${l.kronologis.map(htmlKrono).join("")}</div>
+    <section class="lembar"><h2>Kronologis</h2>
+      <p class="kecil redup">Urutan kejadian dari laporan pertama sampai gangguan trafo ditemukan. Urutannya dirapikan otomatis.</p>
+      <div id="krono">${l.kronologis.map(htmlKrono).join("")}</div>
       <button type="button" data-aksi="tambahKrono" style="margin-top:10px">Tambah kejadian</button></section>
   </form>`;
 }
@@ -618,16 +691,26 @@ function htmlTitik(i) {
     <div class="jejer">${daftarFoto(t.foto || [], i.id)}</div></div>`;
 }
 
-const htmlKrono = k => `<div class="krono"><input type="time" aria-label="Jam" data-jam value="${esc(k.jam)}"><textarea aria-label="Uraian kejadian" data-uraian rows="1" placeholder="Uraian kejadian">${esc(k.uraian)}</textarea><button type="button" class="polos" data-aksi="hapusKrono">Hapus</button></div>`;
-const bacaKrono = el => $$(".krono", el).map(r => ({ jam: $("[data-jam]", r).value, uraian: $("[data-uraian]", r).value.trim() }));
-const rapiKrono = k => (k || []).filter(x => x.uraian).sort((a, b) => a.jam.localeCompare(b.jam));
+const htmlKrono = k => `<div class="krono"><input type="date" aria-label="Tanggal" data-tgl value="${esc(k.tanggal)}"><input type="time" aria-label="Jam" data-jam value="${esc(k.jam)}"><textarea aria-label="Uraian kejadian" data-uraian rows="1" placeholder="Uraian kejadian">${esc(k.uraian)}</textarea><button type="button" class="polos" data-aksi="hapusKrono">Hapus</button></div>`;
+const bacaKrono = el => $$(".krono", el).map(r => ({ tanggal: $("[data-tgl]", r).value, jam: $("[data-jam]", r).value, uraian: $("[data-uraian]", r).value.trim() }));
+const waktuKrono = k => `${k.tanggal || ""} ${k.jam || ""}`;
+/** Urut tanggal lalu jam. Laporan lama tanpa tanggal tetap urut jam. */
+const rapiKrono = k => (k || []).filter(x => x.uraian).sort((a, b) => waktuKrono(a).localeCompare(waktuKrono(b)));
+/** [[tanggal, [kejadian]]] supaya tanggal cukup ditulis sekali. */
+function kronoPerHari(k) {
+  const h = [];
+  rapiKrono(k).forEach(x => { const t = x.tanggal || ""; if (h.at(-1)?.[0] === t) h.at(-1)[1].push(x); else h.push([t, [x]]); });
+  return h;
+}
 
 function periksa(l, items) {
   const salah = [];
   const tambah = (nama, teks) => salah.push({ nama, teks });
   if (!kodeGardu(l.kodeGardu).sah) tambah("kodeGardu", "Kode gardu harus 2 huruf dan paling banyak 3 angka, contoh GS 012");
-  [["lokasiDesa", "Lokasi desa"], ["penyulang", "Penyulang"], ["tanggal", "Tanggal"], ["jamPengukuran", "Jam pengukuran"], ["petugas", "Petugas"], ["kapasitasKva", "Kapasitas trafo"]]
-    .forEach(([k, n]) => { if (!String(l[k]).trim()) tambah(k, `${n} belum diisi`); });
+  [["lokasiDesa", "Lokasi desa"], ["penyulang", "Penyulang"], ["tanggalGangguan", "Tanggal gangguan"], ["jamGangguan", "Jam gangguan"], ["tanggal", "Tanggal pengukuran"], ["jamPengukuran", "Jam pengukuran"],
+    ["petugas", "Petugas pengukuran"], ["phasa", "Phasa trafo"], ["kapasitasKva", "Kapasitas trafo"], ...KONDISI.filter(k => k.pilihan).flatMap(k => FASA.map(f => [k.awal + f, `${k.nama} phasa ${f}`]))]
+    .forEach(([k, n]) => { if (!String(l[k] ?? "").trim()) tambah(k, `${n} belum diisi`); });
+  if (l.tanggalGangguan && l.jamGangguan && l.tanggal && l.jamPengukuran && `${l.tanggalGangguan} ${l.jamGangguan}` > `${l.tanggal} ${l.jamPengukuran}`) tambah("tanggalGangguan", "Waktu gangguan lebih baru daripada waktu pengukuran");
 
   let terisi = 0;
   const kosong = [];
@@ -654,12 +737,13 @@ function periksa(l, items) {
   if (l.dok?.[TEMUAN.id]?.foto.length && !String(l.temuanFisik || "").trim()) tambah("temuanFisik", "Ada foto temuan. Tulis temuannya");
 
   if (!l.hasilDeteksi) tambah("hasilDeteksi", "Hasil deteksi belum dipilih");
-  const adaRendah = items.some(i => rendah(l.titik[i.id]?.v, l.titik[i.id]?.u || i.unit));
+  const adaRendah = items.some(i => ["buruk", "waspada"].includes(nilaiUkur(i, l.titik[i.id]?.v, l.titik[i.id]?.u || i.unit)));
   if (adaRendah && l.hasilDeteksi === "Tidak kontak" && !l.catatan.trim()) tambah("catatan", "Ada nilai rendah tetapi hasilnya Tidak kontak. Jelaskan di catatan");
   return { salah, terisi, kosong };
 }
 
-const dokKurang = l => DOKUMENTASI.filter(d => !l.dok?.[d.id]?.foto.length);
+const FOTO_DOK = DOKUMENTASI.filter(d => !d.opsional);
+const dokKurang = l => FOTO_DOK.filter(d => !l.dok?.[d.id]?.foto.length);
 
 /** Memperbarui penanda, ringkasan, dan bilah tanpa menggambar ulang form. */
 function segarkanForm() {
@@ -669,18 +753,19 @@ function segarkanForm() {
   $("#idLaporan").textContent = idLaporan(l);
 
   const hitung = {};
-  const low = [];
+  const catat = { buruk: [], waspada: [], belitan: [] };
   items.forEach(i => {
     const t = l.titik[i.id] || {};
     const el = $(`[data-titik="${CSS.escape(i.id)}"]`);
-    const isLow = rendah(t.v, t.u || i.unit);
-    el.classList.toggle("rendah", isLow);
+    const mutu = nilaiUkur(i, t.v, t.u || i.unit);
+    el.classList.toggle("rendah", mutu === "buruk");
+    el.classList.toggle("waspada", mutu === "waspada" || mutu === "belitan");
     const n = t.foto?.length || 0;
     const b = $(".tombol-foto", el);
     b.classList.toggle("ada", n > 0);
     b.textContent = n ? `Foto ${n}` : "Foto";
     isiBila($(".baca", el), htmlBaca(l, i.id));
-    if (isLow) low.push(`${i.category}, ${i.label}: ${t.v} ${t.u || i.unit}`);
+    if (mutu) catat[mutu].push(`${i.category}, ${i.label}: ${t.v} ${t.u || i.unit}`);
     const h = hitung[i.category] ||= [0, 0];
     h[1]++;
     if (keGohm(t.v, t.u || i.unit) !== null && (n || !i.requirePhoto) && !perluCocok(t)) h[0]++;
@@ -692,12 +777,14 @@ function segarkanForm() {
     b.classList.toggle("ada", n > 0);
     b.textContent = b.dataset.teks + (n ? ` ${n}` : "");
   });
-  $("#hitungDok").textContent = `${DOKUMENTASI.length - dokKurang(l).length} dari ${DOKUMENTASI.length} foto`;
+  $("#hitungDok").textContent = `${FOTO_DOK.length - dokKurang(l).length} dari ${FOTO_DOK.length} foto`;
   $$("[data-kelompok]").forEach(el => { const h = hitung[el.dataset.kelompok]; el.textContent = `${h[0]} dari ${h[1]}`; });
   $("#kotakAlasan").hidden = !kosong.length || kosong.length === items.length;
-  $("#infoRendah").innerHTML = low.length
-    ? `<div class="kabar gawat"><strong>${low.length} titik di bawah ${BATAS_GOHM} GΩ</strong><br>${low.map(esc).join("<br>")}</div>`
-    : terisi ? `<div class="kabar baik">Tidak ada nilai di bawah ${BATAS_GOHM} GΩ pada titik yang sudah diisi.</div>` : "";
+  const kotak = (d, w, j) => (d.length ? `<div class="kabar ${w}"><strong>${j}</strong><br>${d.map(esc).join("<br>")}</div>` : "");
+  $("#infoRendah").innerHTML = kotak(catat.buruk, "gawat", `${catat.buruk.length} titik di bawah batas minimum isolasi`)
+    + kotak(catat.waspada, "awas", `${catat.waspada.length} titik rendah, di bawah 1 GΩ`)
+    + kotak(catat.belitan, "awas", "Nilai antar phasa tinggi, belitan mungkin putus")
+    || (terisi ? `<div class="kabar baik">Tidak ada catatan pada titik yang sudah diisi.</div>` : "");
   $("#bilah").innerHTML = `<div class="bilah-isi"><span class="kecil"><strong>${terisi} dari ${items.length} titik lengkap</strong><br>${salah.length ? esc(salah[0].teks) : "Siap dikirim"}</span>
     <button type="button" class="utama" data-aksi="kirimForm">Kirim laporan</button></div>`;
 }
@@ -711,7 +798,7 @@ async function cariGardu() {
     const { gardu: g } = await api("getGardu", { kode: k.kode }, 20000);
     if (aktif !== l || kodeGardu(l.kodeGardu).kode !== k.kode || !g) return;
     const diisi = [];
-    [["lokasiDesa", "lokasi"], ["penyulang", "penyulang"], ["kapasitasKva", "kapasitas"], ["merk", "merk"], ["nomorSerial", "nomor serial"], ["tahunPembuatan", "tahun"]].forEach(([f, n]) => {
+    [["lokasiDesa", "lokasi"], ["penyulang", "penyulang"], ["kapasitasKva", "kapasitas"], ["merk", "merk"], ["nomorSerial", "nomor serial"], ["tahunPembuatan", "tahun"], ["phasa", "phasa"], ["tanggalPasang", "tanggal pasang"]].forEach(([f, n]) => {
       const el = $(`#f_${f}`);
       if (l[f] || !g[f]) return;
       if (f === "penyulang" && ![...el.options].some(o => o.value === g[f])) return;
@@ -719,15 +806,16 @@ async function cariGardu() {
       if (DATA_TRAFO[f]) (l.otomatis ||= {})[f] = { v: l[f], dari: "riwayat" };
       diisi.push(n);
     });
-    $("#infoGardu").innerHTML = `<div class="kabar">Gardu ini sudah diukur ${esc(g.jumlah)} kali. Terakhir ${tgl(g.terakhir)}, hasilnya ${esc(g.hasil || "tidak tercatat")}.
-      ${diisi.length ? `Diisi dari laporan itu: ${diisi.join(", ")}. Cocokkan dengan nameplate.` : ""}</div>`;
+    const asal = [g.jumlah && "laporan terakhir", g.dariInspeksi && "Data Gardu"].filter(Boolean).join(" dan ");
+    $("#infoGardu").innerHTML = `<div class="kabar">${g.jumlah ? `Gardu ini sudah diukur ${esc(g.jumlah)} kali. Terakhir ${tgl(g.terakhir)}, hasilnya ${esc(g.hasil || "tidak tercatat")}.` : "Gardu ini belum pernah dilaporkan."}
+      ${diisi.length ? `Diisi dari ${asal}: ${diisi.join(", ")}. Cocokkan dengan nameplate dan lokasi.` : ""}</div>`;
     simpanAktif();
     segarkanForm();
   } catch (e) { /* bantuan opsional: form tetap bisa diisi manual */ }
 }
 
 async function bukaForm(l) {
-  aktif = l;
+  aktif = lengkapi(l);
   if (!lokal.includes(l)) lokal.push(l);
   await simpanAktif(true);
   await db.simpan("kv", l.uid, "aktif"); // Android bisa menutup halaman saat kamera dibuka
@@ -738,7 +826,7 @@ async function bukaForm(l) {
 
 async function tutupForm() {
   const l = aktif;
-  const kosong = l.state === "draft" && !l.kodeGardu && !l.lokasiDesa && !l.kapasitasKva && !l.nameplate.length && !Object.keys(l.titik).length && !l.catatan && !l.kronologis.length && !l.temuanFisik && !Object.values(l.dok || {}).some(d => d.v || d.foto.length);
+  const kosong = l.state === "draft" && !l.kodeGardu && !l.lokasiDesa && !l.kapasitasKva && !l.nameplate.length && !Object.keys(l.titik).length && !l.catatan && !l.kronologis.length && !l.temuanFisik && !l.tanggalGangguan && !KUNCI_KONDISI.some(k => l[k]) && !Object.values(l.dok || {}).some(d => d.v || d.foto.length);
   await simpanAktif(true);
   aktif = null;
   await db.hapus("kv", "aktif");
@@ -791,7 +879,8 @@ async function kirimSatu(l) {
     meggerResults: items.map(i => ({ id: i.id, category: i.category, label: i.label, unit: l.titik[i.id]?.u || i.unit, value: String(l.titik[i.id]?.v ?? "").trim(), dariFoto: dariFoto(l.titik[i.id]), photos: foto(l.titik[i.id]?.foto) })),
     kronologis: rapiKrono(l.kronologis)
   };
-  ["tanggal", "jamPengukuran", "lokasiDesa", "penyulang", "petugas", "kapasitasKva", "merk", "nomorSerial", "tahunPembuatan", "teganganUjiVolt", "hasilDeteksi", "catatan", "alasanTidakLengkap", "temuanFisik"]
+  ["tanggal", "jamPengukuran", "lokasiDesa", "penyulang", "petugas", "kapasitasKva", "merk", "nomorSerial", "tahunPembuatan", "teganganUjiVolt", "hasilDeteksi", "catatan", "alasanTidakLengkap", "temuanFisik",
+    "tanggalGangguan", "jamGangguan", "phasa", "tanggalPasang", "petugasPengecekan", "petugasLain", ...KUNCI_KONDISI]
     .forEach(k => { kirim[k] = String(l[k] ?? "").trim(); });
   const j = await api("saveMeasurement", { payload: kirim }, 90000);
 
@@ -842,6 +931,12 @@ async function muatDaftar() {
     pesan(e.message, true);
     if (/PIN salah/.test(e.message)) keluar();
     daftar ||= [];
+  }
+  if (tujuan && sesi && hal !== "ukur") {
+    const id = tujuan;
+    tujuan = "";
+    history.replaceState(null, "", location.pathname + location.search);
+    return bukaLaporan(id);
   }
   if (hal !== "ukur" && !buka) gambar();
 }
@@ -1011,22 +1106,24 @@ function htmlDetail() {
     ${htmlJalur()}
     <dl class="data" style="margin-top:14px">
       ${d("Hasil deteksi", strip(rec.hasilDeteksi))}${d("Lokasi", strip(rec.lokasiDesa))}${d("Penyulang", strip(rec.penyulang))}
-      ${d("Tanggal ukur", `${tgl(rec.tanggal)}, ${strip(rec.jamPengukuran)}`)}${d("Petugas", strip(rec.petugas))}${d("Trafo", `${strip(rec.kapasitasKva)} kVA ${esc(rec.merk)}`)}
+      ${d("Gangguan", waktuGangguan(rec))}${d("Tanggal ukur", `${tgl(rec.tanggal)}, ${strip(rec.jamPengukuran)}`)}${timPetugas(rec).map(([n, v]) => d(n, esc(v))).join("")}
+      ${d("Trafo", `${phasaKva(rec)} ${esc(rec.merk)}`)}${d("Tanggal pasang", tgl(rec.tanggalPasang))}
       ${d("Nomor serial", strip(rec.nomorSerial))}${d("Tahun", strip(rec.tahunPembuatan))}${d("Tegangan uji", `${strip(rec.teganganUjiVolt)} V`)}${d("ID laporan", esc(rec.id))}
+      ${KONDISI.filter(k => teksKondisi(rec, k)).map(k => d(k.nama, esc(teksKondisi(rec, k)))).join("")}
       ${pentanahan(rec).map(([n, v]) => d(n, esc(v))).join("")}
     </dl>
     ${rec.temuanFisik ? `<p style="margin-top:12px"><strong>Temuan fisik trafo:</strong> ${esc(rec.temuanFisik)}</p>` : ""}
     ${rec.catatan ? `<p style="margin-top:12px"><strong>Catatan:</strong> ${esc(rec.catatan)}</p>` : ""}
     ${rec.alasanTidakLengkap ? `<p style="margin-top:6px"><strong>Titik tidak diukur:</strong> ${esc(rec.alasanTidakLengkap)}</p>` : ""}
     <div class="baris" style="margin-top:16px">
-      <button type="button" data-aksi="cetakLaporan">Cetak laporan ukur (PDF)</button>
+      <button type="button" data-aksi="cetakLaporan">Cetak laporan gangguan (PDF)</button>
       ${[GANTI, RELOKASI].includes(tl.jenis) ? `<button type="button" data-aksi="cetakSurat">Cetak surat permohonan (PDF)</button>` : ""}
       <button type="button" data-aksi="waDetail">Bagikan ke WhatsApp</button>
     </div>
   </section>
 
   <section class="lembar"><h2>Hasil megger</h2>
-    ${kat.size ? [...kat].map(([k, ms]) => `<h3 style="margin-top:14px">${esc(k)}</h3><div class="nilai">${ms.map(m => `<div>${jepit(m.label)}<span class="kanan"><strong class="${rendah(m.value, m.unit) ? "rendah" : ""}">${m.value ? esc(nilaiTeks(m)) : "Tidak diukur"}</strong>${m.dariFoto ? `<span class="kecil redup">dibaca dari foto</span>` : ""}</span></div>`).join("")}</div>`).join("") : `<p class="redup">Rincian titik ukur tidak tersimpan pada laporan lama ini.</p>`}
+    ${kat.size ? [...kat].map(([k, ms]) => `<h3 style="margin-top:14px">${esc(k)}</h3><div class="nilai">${ms.map(m => `<div>${jepit(m.label)}<span class="kanan"><strong class="${nilaiUkur(m) === "buruk" ? "rendah" : ""}">${m.value ? esc(nilaiTeks(m)) : "Tidak diukur"}</strong>${ketUkur(m) ? `<span class="kecil">${ketUkur(m)}</span>` : ""}${m.dariFoto ? `<span class="kecil redup">dibaca dari foto</span>` : ""}</span></div>`).join("")}</div>`).join("") : `<p class="redup">Rincian titik ukur tidak tersimpan pada laporan lama ini.</p>`}
     ${kelompokFoto(rec).map(([n, f]) => `<h3 style="margin:16px 0 6px">Foto ${esc(n)}</h3><div class="jejer">${f.map(fotoDrive).join("")}</div>`).join("")}
   </section>
 
@@ -1056,30 +1153,148 @@ const TOMBOL = {
   [ST.BATAL]: [["bukaKembali", "Buka kembali"]]
 };
 
+const ISIAN_KOREKSI = ["kodeGardu", "lokasiDesa", "penyulang", "tanggalGangguan", "jamGangguan", "tanggal", "jamPengukuran", "petugas", "petugasPengecekan", "petugasLain", "phasa", "kapasitasKva", "merk",
+  "nomorSerial", "tahunPembuatan", "tanggalPasang", "teganganUjiVolt", "hasilDeteksi", ...KUNCI_KONDISI, "temuanFisik", "catatan", "alasanTidakLengkap"];
+
+/** Isian petugas yang bisa diperbaiki TL sebelum laporan diteruskan. */
+function htmlKoreksi(rec) {
+  const i = (k, label, o) => isian("k_" + k, label, rec[k], o);
+  const teks = (k, label) => `<div class="kolom penuh"><label for="f_k_${k}">${label}</label><textarea id="f_k_${k}" name="k_${k}">${esc(rec[k])}</textarea></div>`;
+  return `<section class="lembar"><details id="koreksi"><summary><h2>Perbaiki isian petugas</h2></summary>
+    <p class="kecil redup" style="margin-top:8px">Buka bila ada isian yang salah. Setiap perubahan tercatat di riwayat, termasuk nilai sebelumnya.</p>
+    <div class="kisi" style="margin-top:14px">
+      ${i("kodeGardu", "Kode gardu")}${i("lokasiDesa", "Lokasi (desa)")}${pilihan("k_penyulang", "Penyulang", rec.penyulang, master.penyulang)}
+      ${i("tanggalGangguan", "Tanggal gangguan", { tipe: "date" })}${i("jamGangguan", "Jam gangguan", { tipe: "time" })}
+      ${i("tanggal", "Tanggal pengukuran", { tipe: "date" })}${i("jamPengukuran", "Jam pengukuran", { tipe: "time" })}
+      ${i("petugas", "Petugas pengukuran", { lain: daftarNama })}${i("petugasPengecekan", "Petugas pengecekan trafo", { lain: daftarNama })}${i("petugasLain", "Petugas pekerjaan lain")}
+      ${pilihan("k_phasa", "Phasa", rec.phasa, PHASA)}${i("kapasitasKva", "Kapasitas (kVA)", { lain: 'inputmode="decimal"' })}${i("merk", "Merk")}${i("nomorSerial", "Nomor serial")}
+      ${i("tahunPembuatan", "Tahun pembuatan", { lain: 'inputmode="numeric" maxlength="4"' })}${i("tanggalPasang", "Tanggal pasang", { tipe: "date" })}
+      ${i("teganganUjiVolt", "Tegangan uji (V)", { lain: 'inputmode="numeric"' })}${pilihan("k_hasilDeteksi", "Hasil deteksi", rec.hasilDeteksi, ["Trafo kontak", "Tidak kontak"])}
+    </div>
+    ${htmlKondisi(rec, "k_")}
+    <h3 style="margin:18px 0 10px">Nilai grounding (Ω)</h3><div class="kisi">${DOKUMENTASI.filter(d => d.nilai).map(d =>
+      isian("kg_" + d.id, d.label, (rec.dokumentasi || []).find(x => x.id === d.id)?.nilai, { lain: 'inputmode="decimal"' })).join("")}</div>
+    <h3 style="margin:18px 0 10px">Nilai megger</h3><div class="kisi">${(rec.meggerResults || []).map(m => `<div class="kolom"><span class="nama">${esc(m.category)}, ${esc(m.label)}</span>
+      <div class="ukur" data-km="${esc(m.id)}"><input aria-label="Nilai ${esc(m.category)} ${esc(m.label)}" value="${esc(m.value)}"><select aria-label="Satuan ${esc(m.label)}">${[...new Set(["GΩ", "MΩ", m.unit || "GΩ"])].map(u => `<option ${u === (m.unit || "GΩ") ? "selected" : ""}>${esc(u)}</option>`).join("")}</select></div></div>`).join("")}</div>
+    <div class="kisi" style="margin-top:18px">${teks("temuanFisik", "Temuan kondisi fisik")}${teks("catatan", "Catatan")}${teks("alasanTidakLengkap", "Alasan titik tidak diukur")}</div>
+  </details></section>`;
+}
+
+/** Hanya isian yang berubah yang dikirim. */
+function bacaKoreksi(rec) {
+  const isi = {};
+  ISIAN_KOREKSI.forEach(k => {
+    const v = $(`#f_k_${k}`).value.trim();
+    if (v !== String(rec[k] ?? "").trim()) isi[k] = v;
+  });
+  if (isi.kodeGardu !== undefined) {
+    const g = kodeGardu(isi.kodeGardu);
+    if (!g.sah) throw new Error("Kode gardu harus 2 huruf dan paling banyak 3 angka, contoh GS 012.");
+    isi.kodeGardu = g.kode;
+  }
+  const grounding = DOKUMENTASI.filter(d => d.nilai).map(d => ({ id: d.id, label: d.label, nilai: $(`#f_kg_${d.id}`).value.trim() }))
+    .filter(g => g.nilai !== String((rec.dokumentasi || []).find(x => x.id === g.id)?.nilai ?? ""));
+  const megger = (rec.meggerResults || []).map(m => {
+    const el = $(`[data-km="${CSS.escape(m.id)}"]`);
+    return { id: m.id, nama: `${m.category}, ${m.label}`, value: $("input", el).value.trim(), unit: $("select", el).value, ubah: $("input", el).value.trim() !== String(m.value ?? "") || $("select", el).value !== (m.unit || "GΩ") };
+  }).filter(m => m.ubah);
+  const salah = megger.find(m => m.value && keGohm(m.value, m.unit) === null);
+  if (salah) throw new Error(`${salah.nama}: nilai "${salah.value}" tidak terbaca.`);
+  return Object.keys(isi).length || grounding.length || megger.length ? { isi, grounding, megger: megger.map(({ id, value, unit }) => ({ id, value, unit })) } : null;
+}
+
+/** Satu jurusan PHB-TR: arus beban dan rating NT fuse. */
+const KOL_JURUSAN = [["R", "Arus R (A)"], ["S", "Arus S (A)"], ["T", "Arus T (A)"], ["N", "Arus N (A)"], ["ntR", "NT fuse R (A)"], ["ntS", "NT fuse S (A)"], ["ntT", "NT fuse T (A)"]];
+const htmlJurusan = (j = {}) => `<div class="jurusan"><div class="baris renggang"><input data-j="nama" aria-label="Nama jurusan" value="${esc(j.nama)}" placeholder="Nama jurusan, contoh A"><button type="button" class="polos" data-aksi="hapusJurusan">Hapus</button></div>
+  <div class="empat">${KOL_JURUSAN.map(([k, n]) => `<label class="kecil">${n}<input data-j="${k}" inputmode="decimal" value="${esc(j[k])}"></label>`).join("")}</div></div>`;
+const bacaJurusan = () => $$("#jurusan .jurusan").map(el => Object.fromEntries($$("[data-j]", el).map(i => [i.dataset.j, i.value.trim()])))
+  .filter(j => KOL_JURUSAN.some(([k]) => j[k])).map((j, i) => ({ ...j, nama: j.nama || String(i + 1) }));
+
+// ---- beban dari web Data Gardu
+
+const namaInspeksi = u => `${u.waktu}, ${u.tanggal ? tgl(u.tanggal) : u.teksTanggal || "tanpa tanggal"}`;
+
+async function ambilBeban(b) {
+  const sasaran = buka;
+  const kode = kodeGardu($("#f_k_kodeGardu").value).kode;
+  b.disabled = true;
+  b.textContent = "Mengambil...";
+  try {
+    const d = await api("getBeban", { pin: sesi.pin, kode });
+    if (buka !== sasaran) return;
+    if (!d.ukur.length) throw new Error(`Data Gardu belum memiliki hasil ukur beban untuk ${kode}.`);
+    sasaran.inspeksi = d;
+    // Pilih yang terbaru, tetapi jangan yang diukur setelah gangguan.
+    const batas = $("#f_k_tanggalGangguan").value || $("#f_k_tanggal").value;
+    const sah = d.ukur.filter(u => u.tanggal && (!batas || u.tanggal <= batas)).sort((x, y) => y.tanggal.localeCompare(x.tanggal));
+    if (sah.length) pasangBeban(d.ukur.indexOf(sah[0])); else infoBeban(-1);
+  } catch (e) {
+    if (buka === sasaran) $("#infoBeban").innerHTML = `<div class="kabar awas">${esc(e.message)}</div>`;
+  } finally {
+    b.disabled = false;
+    b.textContent = "Ambil dari Data Gardu";
+  }
+}
+
+function pasangBeban(i) {
+  const u = buka.inspeksi.ukur[i];
+  const lama = bacaJurusan(); // rating NT fuse yang sudah diketik dipertahankan
+  const isi = (k, v) => { $(`#f_b_${k}`).value = v; };
+  $("#jurusan").innerHTML = (u.jurusan.length ? u.jurusan : [{}]).map(j => {
+    const { ntR, ntS, ntT } = lama.find(x => x.nama.toLowerCase() === String(j.nama).toLowerCase()) || {};
+    return htmlJurusan({ ntR, ntS, ntT, ...j });
+  }).join("");
+  // Total di Data Gardu adalah jumlah jurusan, jadi hanya dipakai bila rinciannya tidak ada.
+  ["R", "S", "T", "N"].forEach(f => isi("arus" + f, u.jurusan.length ? "" : u.total[f]));
+  isi("tanggalUkur", u.tanggal);
+  isi("keteranganWaktu", u.tanggal ? u.waktu : `${u.waktu} ${u.teksTanggal}`.trim());
+  if (u.tegangan) isi("teganganRef", u.tegangan);
+  buka.kotor = true;
+  infoBeban(i);
+  segarkanDetail();
+}
+
+function infoBeban(dipakai) {
+  const { ukur, kapasitasKva } = buka.inspeksi;
+  const kva = $("#f_k_kapasitasKva").value;
+  const beda = kapasitasKva && kva && angka(kapasitasKva) !== angka(kva);
+  $("#infoBeban").innerHTML = `<div class="kabar ${dipakai < 0 ? "awas" : ""}">${dipakai < 0 ? "Tidak ada inspeksi yang jelas tanggalnya sebelum gangguan. Pilih sendiri bila sesuai." : `Diisi dari inspeksi ${esc(namaInspeksi(ukur[dipakai]))}.`}
+    <div class="baris" style="margin-top:8px">${ukur.map((u, i) => (i === dipakai ? "" : `<button type="button" data-aksi="pakaiBeban" data-i="${i}">Pakai ${esc(namaInspeksi(u))}</button>`)).join("")}</div></div>
+    ${beda ? `<div class="kabar awas">Kapasitas berbeda: laporan ini ${esc(kva)} kVA, Data Gardu ${esc(kapasitasKva)} kVA. Cocokkan dengan foto nameplate.</div>` : ""}`;
+}
+
 function htmlTlForm(rec) {
   const tl = rec.tindakLanjut;
   const b = tl.bebanSebelumnya || {};
   const ttd = rec.ttd || {};
   const angka = { lain: 'inputmode="decimal"' };
-  return `<form id="formTl" novalidate autocomplete="off"><section class="lembar"><h2>Tindak lanjut</h2>
+  return `<form id="formTl" novalidate autocomplete="off"><datalist id="daftarPetugas"></datalist>${htmlKoreksi(rec)}<section class="lembar"><h2>Tindak lanjut</h2>
     <div class="kolom"><label for="f_jenis">Jenis penanganan</label><select id="f_jenis" name="jenis"><option value="">Pilih penanganan</option>
       ${[[GANTI, "Minta trafo pengganti"], [PERBAIKAN, "Perbaikan (pengetatan baut, penambahan minyak)"], [RELOKASI, "Relokasi trafo dari gardu lain"]].map(([v, t]) => `<option value="${esc(v)}" ${v === tl.jenis ? "selected" : ""}>${t}</option>`).join("")}</select></div>
 
     <div data-jenis="${GANTI}"><h3 style="margin:18px 0 10px">Trafo yang diminta</h3><div class="kisi">
       ${isian("baruKapasitas", "Kapasitas diminta (kVA)", tl.baruKapasitas || rec.kapasitasKva, angka)}
-      ${isian("baruNoSurat", "Nomor surat permohonan", tl.baruNoSurat)}
       <div class="kolom penuh"><label for="f_baruCatatan">Alasan penggantian</label><textarea id="f_baruCatatan" name="baruCatatan">${esc(tl.baruCatatan)}</textarea></div></div></div>
     <div data-jenis="${GANTI}" data-pasang><h3 style="margin:18px 0 10px">Trafo yang terpasang</h3><div class="kisi">
-      ${isian("baruMerk", "Merk", tl.baruMerk)}${isian("baruSerial", "Nomor serial", tl.baruSerial)}${isian("baruTahun", "Tahun pembuatan", tl.baruTahun, { lain: 'inputmode="numeric" maxlength="4"' })}</div></div>
+      ${isian("baruMerk", "Merk", tl.baruMerk)}${isian("baruSerial", "Nomor serial", tl.baruSerial)}${isian("baruTahun", "Tahun pembuatan", tl.baruTahun, { lain: 'inputmode="numeric" maxlength="4"' })}${isian("baruTanggalPasang", "Tanggal pasang", tl.baruTanggalPasang, { tipe: "date" })}</div></div>
     <div data-jenis="${PERBAIKAN}"><h3 style="margin:18px 0 10px">Perbaikan</h3><div class="kisi">
       ${isian("pengetatanBaut", "Pengetatan baut", tl.pengetatanBaut)}${isian("tambahMinyakLiter", "Penambahan minyak (liter)", tl.tambahMinyakLiter, angka)}${isian("catatanPerbaikan", "Hasil perbaikan", tl.catatanPerbaikan)}</div></div>
     <div data-jenis="${RELOKASI}"><h3 style="margin:18px 0 10px">Trafo relokasi</h3><div class="kisi">
       ${isian("asalGarduRelokasi", "Diambil dari gardu", tl.asalGarduRelokasi)}${isian("spekTrafoRelokasi", "Merk, nomor seri, kapasitas", tl.spekTrafoRelokasi)}${isian("alasanManajemen", "Alasan relokasi", tl.alasanManajemen)}</div></div>
 
-    <h3 style="margin:22px 0 10px">Beban sebelum kontak</h3><div class="kisi" id="beban">
+    <div data-jenis="${GANTI}|${RELOKASI}"><h3 style="margin:18px 0 10px">Surat permohonan</h3><div class="kisi">
+      ${isian("baruNoSurat", "Nomor surat", tl.baruNoSurat)}${isian("tanggalSurat", "Tanggal surat", tl.tanggalSurat, { tipe: "date", bantu: "Bila kosong, diisi tanggal saat diajukan" })}</div></div>
+
+    <h3 style="margin:22px 0 4px">Beban sebelum kontak</h3>
+    <p class="kecil redup">Dari hasil inspeksi terakhir sebelum gangguan. Rating NT fuse tetap diisi manual.</p>
+    <div class="baris" style="margin-top:10px"><button type="button" data-aksi="ambilBeban">Ambil dari Data Gardu</button></div><div id="infoBeban" aria-live="polite"></div>
+    <div class="kisi" style="margin-top:10px">${isian("b_tanggalUkur", "Tanggal ukur beban", b.tanggalUkur, { tipe: "date" })}${isian("b_keteranganWaktu", "Keterangan waktu", b.keteranganWaktu, { lain: 'placeholder="Contoh: 19.30, beban puncak"' })}</div>
+    <h3 style="margin:16px 0 4px">Per jurusan</h3><div id="jurusan">${(b.jurusan?.length ? b.jurusan : [{}]).map(htmlJurusan).join("")}</div>
+    <button type="button" data-aksi="tambahJurusan" style="margin-top:10px">Tambah jurusan</button>
+    <h3 style="margin:18px 0 4px">Incoming</h3><p class="kecil redup">Boleh kosong. Persentase lalu dihitung dari jumlah semua jurusan.</p><div class="kisi" id="beban" style="margin-top:10px">
       ${isian("b_arusR", "Arus R (A)", b.arusR, angka)}${isian("b_arusS", "Arus S (A)", b.arusS, angka)}${isian("b_arusT", "Arus T (A)", b.arusT, angka)}${isian("b_arusN", "Arus N (A)", b.arusN, angka)}
       ${isian("b_teganganRef", "Tegangan antar fasa (V)", b.teganganRef || "400", angka)}${isian("b_kapasitasRef", "Kapasitas acuan (kVA)", b.kapasitasRef || rec.kapasitasKva, angka)}
-      ${isian("b_keteranganWaktu", "Waktu pengukuran beban", b.keteranganWaktu, { kelas: "penuh" })}</div><div id="hasilBeban"></div>
+      </div><div id="hasilBeban"></div>
 
     <h3 style="margin:22px 0 10px">Foto setelah dipasang atau diperbaiki</h3>
     <div class="baris"><button type="button" data-aksi="fotoPasang" data-sumber="kamera">Ambil foto</button><button type="button" data-aksi="fotoPasang" data-sumber="galeri">Pilih dari galeri</button></div>
@@ -1089,7 +1304,7 @@ function htmlTlForm(rec) {
     <button type="button" data-aksi="tambahKrono" style="margin-top:10px">Tambah kejadian</button>
 
     <h3 style="margin:22px 0 10px">Penandatangan</h3><div class="kisi">
-      ${isian("t_pelaksana", "Petugas", ttd.pelaksana || rec.petugas)}${isian("t_pemeriksa", "Team Leader", ttd.pemeriksa || localStorage.getItem("megger_tl") || "")}${isian("t_mengetahui", "Manager ULP", ttd.mengetahui || localStorage.getItem("megger_manager") || "")}</div>
+      ${isian("t_pelaksana", "Petugas", ttd.pelaksana || rec.petugas)}${isian("t_pemeriksa", "Team Leader Teknik", ttd.pemeriksa || localStorage.getItem("megger_tl") || "", { bantu: "Menandatangani laporan dan surat" })}${isian("t_mengetahui", "Manager ULP", ttd.mengetahui || "", { bantu: "Boleh kosong. Hanya tampil di laporan bila diisi" })}</div>
 
     <div class="kolom" style="margin-top:22px"><label for="keterangan">Keterangan untuk riwayat</label><input id="keterangan" name="keterangan" placeholder="Contoh: disetujui Asman Jaringan lewat telepon"></div>
     <div id="galatTl" role="alert"></div>
@@ -1098,21 +1313,37 @@ function htmlTlForm(rec) {
   </section></form>`;
 }
 
-function hitungBeban(b) {
-  const n = k => parseFloat(String(b[k] ?? "").replace(",", "."));
-  const [r, s, t, v, c] = ["arusR", "arusS", "arusT", "teganganRef", "kapasitasRef"].map(n);
-  if ([r, s, t, v].some(isNaN)) return null; // satu fasa saja akan memberi hasil yang keliru
-  const kva = (v * (r + s + t)) / Math.sqrt(3) / 1000;
+const angka = v => parseFloat(String(v ?? "").replace(",", "."));
+
+/** Arus R, S, T yang dipakai menghitung: incoming bila lengkap, selain itu jumlah semua jurusan. */
+function arusHitung(b, phasa) {
+  const tiga = o => FASA.map(f => angka(o(f)));
+  // Pada trafo 3 phasa, satu phasa yang kosong membuat hasilnya keliru.
+  const sah = a => (phasa === "1" ? a.some(x => !isNaN(x)) : a.every(x => !isNaN(x)));
+  const inc = tiga(f => b["arus" + f]);
+  if (sah(inc)) return { arus: inc.map(x => x || 0), dasar: "incoming" };
+  const j = (b.jurusan || []).filter(x => [...FASA, "N"].some(f => x[f])).map(x => tiga(f => x[f]));
+  if (!j.length || !j.every(sah)) return null;
+  return { arus: FASA.map((_, i) => j.reduce((n, a) => n + (a[i] || 0), 0)), dasar: "jumlah jurusan" };
+}
+
+function hitungBeban(b, phasa) {
+  const h = arusHitung(b, phasa);
+  const v = angka(b.teganganRef);
+  const c = angka(b.kapasitasRef);
+  if (!h || isNaN(v)) return null;
+  const kva = (v * h.arus.reduce((x, y) => x + y, 0)) / Math.sqrt(3) / 1000;
   const persen = c > 0 ? (kva / c) * 100 : NaN;
-  return { kva: kva.toFixed(1), persen: isNaN(persen) ? "" : persen.toFixed(1), statusPembebanan: isNaN(persen) ? "" : persen < 30 ? "Underload" : persen <= 80 ? "Normal" : "Overload" };
+  return { dasar: h.dasar, kva: kva.toFixed(1), persen: isNaN(persen) ? "" : persen.toFixed(1), statusPembebanan: isNaN(persen) ? "" : persen < 30 ? "Underload" : persen <= 80 ? "Normal" : "Overload" };
 }
 
 function bacaTl() {
   const v = n => $(`#f_${n}`)?.value.trim() ?? "";
-  const beban = Object.fromEntries(["arusR", "arusS", "arusT", "arusN", "teganganRef", "kapasitasRef", "keteranganWaktu"].map(k => [k, v("b_" + k)]));
-  Object.assign(beban, hitungBeban(beban) || { kva: "", persen: "", statusPembebanan: "" });
+  const beban = Object.fromEntries(["arusR", "arusS", "arusT", "arusN", "teganganRef", "kapasitasRef", "keteranganWaktu", "tanggalUkur"].map(k => [k, v("b_" + k)]));
+  beban.jurusan = bacaJurusan();
+  Object.assign(beban, hitungBeban(beban, v("k_phasa")) || { kva: "", persen: "", statusPembebanan: "", dasar: "" });
   const tl = { bebanSebelumnya: beban, baruKodeGardu: buka.rec.kodeGardu };
-  ["jenis", "baruKapasitas", "baruNoSurat", "baruCatatan", "baruMerk", "baruSerial", "baruTahun", "pengetatanBaut", "tambahMinyakLiter", "catatanPerbaikan", "asalGarduRelokasi", "spekTrafoRelokasi", "alasanManajemen"].forEach(k => { tl[k] = v(k); });
+  ["jenis", "baruKapasitas", "baruNoSurat", "baruCatatan", "baruMerk", "baruSerial", "baruTahun", "pengetatanBaut", "tambahMinyakLiter", "catatanPerbaikan", "asalGarduRelokasi", "spekTrafoRelokasi", "alasanManajemen", "baruTanggalPasang", "tanggalSurat"].forEach(k => { tl[k] = v(k); });
   return { tl, ttd: { pelaksana: v("t_pelaksana"), pemeriksa: v("t_pemeriksa"), mengetahui: v("t_mengetahui") } };
 }
 
@@ -1121,14 +1352,14 @@ function segarkanDetail() {
   const { tl } = bacaTl();
   const st = buka.rec.tindakLanjut.status;
   $$("[data-jenis]").forEach(el => {
-    el.hidden = el.dataset.jenis !== tl.jenis || (el.hasAttribute("data-pasang") && ![ST.DISETUJUI, ST.PROSES, ST.SELESAI].includes(st));
+    el.hidden = !el.dataset.jenis.split("|").includes(tl.jenis) || (el.hasAttribute("data-pasang") && ![ST.DISETUJUI, ST.PROSES, ST.SELESAI].includes(st));
   });
   // Trafo pengganti harus lewat pengajuan.
   const langsung = $('[data-aksi="tl"][data-nilai="kerjakan"]');
   if (langsung && st !== ST.DISETUJUI) langsung.hidden = tl.jenis === GANTI;
   const b = tl.bebanSebelumnya;
-  $("#hasilBeban").innerHTML = !b.kva ? `<p class="kecil redup" style="margin-top:8px">Isi arus R, S, dan T untuk menghitung persen beban.</p>`
-    : `<div class="kabar ${{ Overload: "gawat", Underload: "awas", Normal: "baik" }[b.statusPembebanan] || ""}">Beban ${b.kva} kVA${b.persen ? `, ${b.persen}% dari kapasitas (${b.statusPembebanan})` : ""}</div>`;
+  $("#hasilBeban").innerHTML = !b.kva ? `<p class="kecil redup" style="margin-top:8px">Isi arus R, S, dan T di setiap jurusan, atau di incoming, untuk menghitung persen beban.</p>`
+    : `<div class="kabar ${{ Overload: "gawat", Underload: "awas", Normal: "baik" }[b.statusPembebanan] || ""}">Beban ${koma(b.kva)} kVA${b.persen ? `, ${koma(b.persen)}% dari kapasitas (${b.statusPembebanan})` : ""}. Dihitung dari ${b.dasar}.</div>`;
   gambarFotoPasang();
 }
 
@@ -1142,6 +1373,8 @@ async function simpanTl(aksi, tombol) {
   let keterangan = $("#keterangan").value.trim();
   const salah = t => { $("#galatTl").innerHTML = `<div class="kabar gawat">${esc(t)}</div>`; };
   $("#galatTl").innerHTML = "";
+  let koreksi;
+  try { koreksi = bacaKoreksi(buka.rec); } catch (e) { return salah(e.message); }
 
   const perlu = { tolak: ["Tolak pengajuan?", "Tolak", "Alasan penolakan"], batalkan: ["Batalkan laporan?", "Batalkan laporan", "Alasan, misalnya salah input"], bukaKembali: ["Buka kembali laporan?", "Buka kembali", "Alasan dibuka kembali"] }[aksi];
   if (perlu && !keterangan) {
@@ -1161,12 +1394,15 @@ async function simpanTl(aksi, tombol) {
     }
     const j = await api("saveFollowUp", {
       pin: sesi.pin, id: sasaran.rec.id, aksi, keterangan, versi: sasaran.rec.tindakLanjut.updatedAt || "",
-      tindakLanjut: { ...tl, fotoSetelahPasang: sasaran.foto.map(f => ({ fileId: f.fileId })) }, ttd, kronologis
+      tindakLanjut: { ...tl, fotoSetelahPasang: sasaran.foto.map(f => ({ fileId: f.fileId })) }, ttd, kronologis, koreksi
     }, 90000);
     if (ttd.pemeriksa) localStorage.setItem("megger_tl", ttd.pemeriksa);
-    if (ttd.mengetahui) localStorage.setItem("megger_manager", ttd.mengetahui);
+
     const r = (daftar || []).find(x => x.id === j.rec.id);
-    if (r) Object.assign(r, { status: j.rec.tindakLanjut.status, jenis: j.rec.tindakLanjut.jenis });
+    if (r) {
+      Object.keys(r).forEach(k => { if (typeof j.rec[k] === "string") r[k] = j.rec[k]; });
+      Object.assign(r, { status: j.rec.tindakLanjut.status, jenis: j.rec.tindakLanjut.jenis });
+    }
     pesan(aksi === "simpan" ? "Tindak lanjut tersimpan." : `Tersimpan. Status sekarang: ${j.rec.tindakLanjut.status}.`);
     if (buka !== sasaran) return;
     pasangDetail(j);
@@ -1182,82 +1418,115 @@ async function simpanTl(aksi, tombol) {
 
 // ------------------------------------------------- dokumen cetak dan WhatsApp
 
-const adaBeban = b => ["arusR", "arusS", "arusT", "arusN"].some(k => String(b?.[k] ?? "").trim());
-const hasilBeban = b => (b.kva ? `${b.kva} kVA${b.persen ? ` (${b.persen}%, ${b.statusPembebanan})` : ""}` : "");
+const phasaKva = rec => `${rec.phasa ? `${esc(rec.phasa)} phasa, ` : ""}${strip(rec.kapasitasKva)} kVA`;
+const waktuGangguan = rec => (rec.tanggalGangguan ? `${tgl(rec.tanggalGangguan)}${rec.jamGangguan ? `, ${esc(rec.jamGangguan)}` : ""}` : "-");
+const timPetugas = rec => [["Petugas pengukuran", rec.petugas], ["Petugas pengecekan", rec.petugasPengecekan], ["Pekerjaan lain", rec.petugasLain]].filter(x => x[1]);
+const teksKondisi = (rec, k) => FASA.filter(f => rec[k.awal + f]).map(f => `${f}: ${rec[k.awal + f]}${k.pilihan ? "" : " A"}`).join(", ");
+
+const adaIncoming = b => ["arusR", "arusS", "arusT", "arusN"].some(k => String(b?.[k] ?? "").trim());
+const adaBeban = b => adaIncoming(b) || !!b?.jurusan?.length;
+const waktuBeban = b => [b.tanggalUkur && tgl(b.tanggalUkur), b.keteranganWaktu].filter(Boolean).join(", ");
+const arusJurusan = j => [...FASA, "N"].filter(f => j[f]).map(f => `${f} ${j[f]} A`).join(", ");
+const ntJurusan = j => FASA.filter(f => j["nt" + f]).map(f => `${f} ${j["nt" + f]} A`).join(", ");
+const koma = v => String(v ?? "").replace(".", ",");
+const hasilBeban = b => (b.kva ? `${koma(b.kva)} kVA${b.persen ? ` (${koma(b.persen)}%, ${b.statusPembebanan})` : ""}` : "");
 const arusBeban = b => ["R", "S", "T", "N"].filter(f => String(b[`arus${f}`] ?? "").trim()).map(f => `${f} ${b[`arus${f}`]} A`).join(", ");
 
 function barisBeban(rec) {
   const b = rec.tindakLanjut?.bebanSebelumnya || {};
   if (!adaBeban(b)) return [];
-  return [["Arus beban sebelum kontak", arusBeban(b)], ["Tegangan antar fasa", b.teganganRef && `${b.teganganRef} V`], ["Kapasitas acuan", b.kapasitasRef && `${b.kapasitasRef} kVA`],
-    ["Beban terhitung", hasilBeban(b)], ["Waktu pengukuran beban", b.keteranganWaktu]].filter(x => x[1]);
+  return [["Waktu ukur beban", waktuBeban(b)], ...(b.jurusan || []).flatMap(j => [[`Beban jurusan ${j.nama}`, arusJurusan(j)], [`NT fuse jurusan ${j.nama}`, ntJurusan(j)]]),
+    ["Beban incoming", arusBeban(b)], ["Beban terhitung", hasilBeban(b)]].filter(x => x[1]);
 }
 
 /** Tabel beban untuk laporan cetak: nilai ukur lebih dulu, lalu hasil hitungnya. */
 function tabelBeban(rec) {
   const b = rec.tindakLanjut?.bebanSebelumnya || {};
   if (!adaBeban(b)) return "";
-  const sel = (v, s) => (String(v ?? "").trim() ? `${esc(v)} ${s}` : "-");
-  return `<div class="utuh"><h3>Pengukuran beban sebelum kontak</h3>
-    <table><thead><tr><th>Arus R</th><th>Arus S</th><th>Arus T</th><th>Arus N</th><th>Tegangan antar fasa</th><th>Kapasitas acuan</th></tr></thead>
-      <tbody><tr><td>${sel(b.arusR, "A")}</td><td>${sel(b.arusS, "A")}</td><td>${sel(b.arusT, "A")}</td><td>${sel(b.arusN, "A")}</td><td>${sel(b.teganganRef, "V")}</td><td>${sel(b.kapasitasRef, "kVA")}</td></tr></tbody></table>
-    <table><tr><th style="width:32%">Waktu pengukuran</th><td>${strip(b.keteranganWaktu)}</td></tr><tr><th>Beban terhitung</th><td>${strip(b.kva && `${b.kva} kVA`)}</td></tr>
-      <tr><th>Persentase beban</th><td>${b.persen ? `${esc(b.persen)}% (${esc(b.statusPembebanan)})` : "-"}</td></tr></table></div>`;
+  const baris = (n, o, nt) => `<tr><td>${esc(n)}</td>${["R", "S", "T", "N"].map(f => `<td>${strip(o(f))}</td>`).join("")}${FASA.map(f => `<td>${nt ? strip(nt(f)) : "-"}</td>`).join("")}</tr>`;
+  return `<div class="utuh"><h3>Beban sebelum kontak</h3>
+    <table><thead><tr><th rowspan="2">Jurusan</th><th colspan="4">Arus (A)</th><th colspan="3">Rating NT fuse (A)</th></tr><tr>${["R", "S", "T", "N", "R", "S", "T"].map(f => `<th>${f}</th>`).join("")}</tr></thead>
+      <tbody>${(b.jurusan || []).map(j => baris(j.nama, f => j[f], f => j["nt" + f])).join("")}${adaIncoming(b) ? baris("Incoming", f => b["arus" + f]) : ""}</tbody></table>
+    <table><tr><th style="width:32%">Waktu pengukuran</th><td>${strip(waktuBeban(b))}</td></tr>
+      <tr><th>Beban terhitung</th><td>${b.kva ? `${esc(koma(b.kva))} kVA${b.persen ? `, ${esc(koma(b.persen))}% dari ${esc(b.kapasitasRef)} kVA (${esc(b.statusPembebanan)})` : ""}${b.dasar ? `, dihitung dari ${esc(b.dasar)} pada ${esc(b.teganganRef)} V` : ""}` : "-"}</td></tr></table></div>`;
 }
 
 function barisTindak(rec) {
   const tl = rec.tindakLanjut || {};
   const h = [];
   if (tl.jenis) h.push(["Jenis penanganan", tl.jenis]);
-  if (tl.jenis === GANTI) h.push(["Kapasitas diminta", tl.baruKapasitas ? `${tl.baruKapasitas} kVA` : ""], ["Nomor surat", tl.baruNoSurat], ["Alasan penggantian", tl.baruCatatan], ["Trafo terpasang", [tl.baruMerk, tl.baruSerial, tl.baruTahun].filter(Boolean).join(", ")]);
+  if (tl.jenis === GANTI) h.push(["Kapasitas diminta", tl.baruKapasitas ? `${tl.baruKapasitas} kVA` : ""], ["Alasan penggantian", tl.baruCatatan], ["Trafo terpasang", [tl.baruMerk, tl.baruSerial, tl.baruTahun].filter(Boolean).join(", ")], ["Tanggal pasang", tl.baruTanggalPasang && tgl(tl.baruTanggalPasang)]);
   if (tl.jenis === PERBAIKAN) h.push(["Pengetatan baut", tl.pengetatanBaut], ["Penambahan minyak", tl.tambahMinyakLiter ? `${tl.tambahMinyakLiter} liter` : ""], ["Hasil perbaikan", tl.catatanPerbaikan]);
   if (tl.jenis === RELOKASI) h.push(["Diambil dari gardu", tl.asalGarduRelokasi], ["Trafo relokasi", tl.spekTrafoRelokasi], ["Alasan relokasi", tl.alasanManajemen]);
+  if ([GANTI, RELOKASI].includes(tl.jenis)) h.push(["Nomor surat", tl.baruNoSurat]);
   return h.filter(x => x[1]);
 }
 
 const KOP = `<div class="kop"><img src="logo-header.png" alt=""><div>PT PLN (Persero) UID Sumatera Utara<br>UP3 Nias<b>ULP Gunungsitoli</b></div></div>`;
 const tandaTangan = (jabatan, nama) => `<div>${jabatan}<div class="ruang"></div><strong>${nama ? `<u>${esc(nama)}</u>` : "( ................................ )"}</strong></div>`;
 
+/** Satu kalimat hasil megger untuk kesimpulan dan surat. Rinciannya ada di tabel. */
+function ringkasMegger(rec) {
+  const ukur = (rec.meggerResults || []).filter(m => m.value);
+  if (!ukur.length) return "";
+  const buruk = titikBuruk(rec);
+  if (!buruk.length) return `Dari ${ukur.length} titik yang diukur, tidak ada nilai di bawah batas minimum isolasi.`;
+  const kel = [...new Set(buruk.map(m => m.category))].join(", ");
+  return `Dari ${ukur.length} titik yang diukur, ${buruk.length} titik berada di bawah batas minimum isolasi (${kel}).`;
+}
+
 function dokLaporan(rec) {
   const ttd = rec.ttd || {};
   const br = (a, b, c, d) => `<tr><th>${a}</th><td>${b}</td><th>${c}</th><td>${d}</td></tr>`;
-  return `${KOP}<h2>Laporan Hasil Pengukuran Megger Trafo Distribusi</h2>
-    <table>${br("ID laporan", esc(rec.id), "Tanggal, jam", `${tgl(rec.tanggal, true)}, ${strip(rec.jamPengukuran)}`)}
-      ${br("Kode gardu", strip(rec.kodeGardu), "Lokasi", strip(rec.lokasiDesa))}${br("Penyulang", strip(rec.penyulang), "Petugas", strip(rec.petugas))}
-      ${br("Kapasitas", `${strip(rec.kapasitasKva)} kVA`, "Merk", strip(rec.merk))}${br("Nomor serial", strip(rec.nomorSerial), "Tahun", strip(rec.tahunPembuatan))}
-      ${br("Tegangan uji", `${strip(rec.teganganUjiVolt)} V`, "Hasil deteksi", `<strong>${strip(rec.hasilDeteksi)}</strong>`)}
-      ${rec.temuanFisik ? `<tr><th>Temuan fisik trafo</th><td colspan="3">${esc(rec.temuanFisik)}</td></tr>` : ""}
-      ${pentanahan(rec).length ? `<tr><th>Pentanahan</th><td colspan="3">${pentanahan(rec).map(([n, v]) => `${esc(n)}: ${esc(v)}`).join("; ")}</td></tr>` : ""}
-      <tr><th>Catatan</th><td colspan="3">${strip([rec.catatan, rec.alasanTidakLengkap && "Titik tidak diukur: " + rec.alasanTidakLengkap].filter(Boolean).join(". "))}</td></tr></table>
-    <h3>Hasil megger</h3><table><thead><tr><th>Kategori</th><th>Titik ukur</th><th>Nilai</th><th>Keterangan</th></tr></thead><tbody>
-      ${(rec.meggerResults || []).map(m => `<tr><td>${esc(m.category)}</td><td>${esc(m.label)}</td><td>${m.value ? esc(nilaiTeks(m)) : "-"}</td><td>${!m.value ? "Tidak diukur" : rendah(m.value, m.unit) ? `<strong>Di bawah ${BATAS_GOHM} GΩ</strong>` : ""}</td></tr>`).join("")}</tbody></table>
+  const lebar = (a, b) => `<tr><th>${a}</th><td colspan="3">${b}</td></tr>`;
+  const kontak = rec.hasilDeteksi === "Trafo kontak";
+  const kondisi = KONDISI.filter(k => teksKondisi(rec, k));
+  return `${KOP}<h2>Laporan ${rec.tanggalGangguan || kontak ? "Gangguan" : "Pengukuran"} Trafo Distribusi<br>Gardu ${esc(rec.kodeGardu)}</h2>
+    <div class="simpul"><strong>Kesimpulan: ${strip(rec.hasilDeteksi)}</strong><br>${esc(ringkasMegger(rec))}${rec.tindakLanjut?.jenis ? ` Penanganan: ${esc(rec.tindakLanjut.jenis)}.` : ""}</div>
+    <h3>Data gardu dan trafo</h3>
+    <table>${br("ID laporan", esc(rec.id), "Waktu lapor", rec.timestamp ? `${tgl(hariIni(new Date(rec.timestamp)))}, ${jamIni(new Date(rec.timestamp))}` : "-")}
+      ${br("Waktu gangguan", waktuGangguan(rec), "Waktu pengukuran", `${tgl(rec.tanggal)}, ${strip(rec.jamPengukuran)}`)}
+      ${br("Kode gardu", strip(rec.kodeGardu), "Lokasi", strip(rec.lokasiDesa))}${br("Penyulang", strip(rec.penyulang), "Phasa, kapasitas", phasaKva(rec))}
+      ${br("Merk", strip(rec.merk), "Nomor serial", strip(rec.nomorSerial))}${br("Tahun pembuatan", strip(rec.tahunPembuatan), "Tanggal pasang", tgl(rec.tanggalPasang))}
+      ${timPetugas(rec).map(([n, v]) => lebar(n, esc(v))).join("")}</table>
+    ${rapiKrono(rec.kronologis).length ? `<h3>Kronologis</h3><table>${kronoPerHari(rec.kronologis).map(([t, k]) => `${t ? `<tr><th colspan="2">${tgl(t, true)}</th></tr>` : ""}${k.map(x => `<tr><td style="width:12%">${strip(x.jam)}</td><td>${esc(x.uraian)}</td></tr>`).join("")}`).join("")}</table>` : ""}
+    ${kondisi.length || pentanahan(rec).length || rec.temuanFisik || rec.catatan ? `<div class="utuh"><h3>Kondisi di lapangan</h3>
+      ${kondisi.length ? `<table><thead><tr><th style="width:32%">Peralatan</th>${FASA.map(f => `<th>Phasa ${f}</th>`).join("")}</tr></thead><tbody>${kondisi.map(k => `<tr><td>${k.nama}</td>${FASA.map(f => `<td>${strip(rec[k.awal + f])}</td>`).join("")}</tr>`).join("")}</tbody></table>` : ""}
+      <table>${pentanahan(rec).map(([n, v]) => `<tr><th style="width:32%">${esc(n)}</th><td>${esc(v)}</td></tr>`).join("")}
+        ${rec.temuanFisik ? `<tr><th style="width:32%">Temuan fisik trafo</th><td>${esc(rec.temuanFisik)}</td></tr>` : ""}${rec.catatan ? `<tr><th style="width:32%">Catatan</th><td>${esc(rec.catatan)}</td></tr>` : ""}</table></div>` : ""}
+    <h3>Hasil megger (tegangan uji ${strip(rec.teganganUjiVolt)} V)</h3><table><thead><tr><th>Kategori</th><th>Titik ukur</th><th>Nilai</th><th>Keterangan</th></tr></thead><tbody>
+      ${(rec.meggerResults || []).map(m => `<tr><td>${esc(m.category)}</td><td>${esc(m.label)}</td><td>${m.value ? esc(nilaiTeks(m)) : "-"}</td><td>${!m.value ? "Tidak diukur" : nilaiUkur(m) === "buruk" ? `<strong>${ketUkur(m)}</strong>` : ketUkur(m)}</td></tr>`).join("")}</tbody></table>
+    ${rec.alasanTidakLengkap ? `<p>Titik tidak diukur: ${esc(rec.alasanTidakLengkap)}</p>` : ""}
+    <p class="kaki">Batas minimum memakai kaidah umum 1 MΩ per kV: 20 MΩ untuk sisi primer 20 kV dan 1 MΩ untuk sekunder ke body. Primer-primer dan sekunder-sekunder tersambung lewat belitan, sehingga nilai mendekati nol di sana normal.</p>
     ${tabelBeban(rec)}
-    ${barisTindak(rec).length ? `<h3>Tindak lanjut (status: ${esc(rec.tindakLanjut.status)})</h3><table>${barisTindak(rec).map(([a, b]) => `<tr><th style="width:32%">${a}</th><td>${esc(b)}</td></tr>`).join("")}</table>` : ""}
-    ${rapiKrono(rec.kronologis).length ? `<h3>Kronologis</h3><table>${rapiKrono(rec.kronologis).map(k => `<tr><td style="width:14%">${strip(k.jam)}</td><td>${esc(k.uraian)}</td></tr>`).join("")}</table>` : ""}
-    <div class="ttd">${tandaTangan("Petugas", ttd.pelaksana || rec.petugas)}${tandaTangan("Team Leader", ttd.pemeriksa)}${tandaTangan("Manager ULP Gunungsitoli", ttd.mengetahui)}</div>
+    ${barisTindak(rec).length ? `<div class="utuh"><h3>Tindak lanjut (status: ${esc(rec.tindakLanjut.status)})</h3><table>${barisTindak(rec).map(([a, b]) => `<tr><th style="width:32%">${a}</th><td>${esc(b)}</td></tr>`).join("")}</table></div>` : ""}
+    <div class="ttd">${tandaTangan("Petugas", ttd.pelaksana || rec.petugas)}${tandaTangan(JABATAN_TL, ttd.pemeriksa)}${ttd.mengetahui ? tandaTangan("Manager ULP Gunungsitoli", ttd.mengetahui) : ""}</div>
     ${kelompokFoto(rec).length ? `<div class="lampiran"><h2>Lampiran foto</h2>${kelompokFoto(rec).map(([n, f]) => `<h3>${esc(n)}</h3><div class="foto">${f.map(x => `<figure><img src="${srcDrive(x.id)}" data-drive="${esc(x.id)}" referrerpolicy="no-referrer" alt=""><figcaption>${esc(x.nama)}${x.ket ? `: ${esc(x.ket)}` : ""}</figcaption></figure>`).join("")}</div>`).join("")}</div>` : ""}`;
 }
 
+/** Surat satu halaman dari Team Leader ke Asman Jarkon. Laporan dicetak terpisah sebagai lampirannya. */
 function dokSurat(rec) {
   const tl = rec.tindakLanjut;
   const ganti = tl.jenis === GANTI;
   const perihal = ganti ? "Permohonan trafo pengganti" : "Permohonan relokasi trafo";
-  const low = (rec.meggerResults || []).filter(m => rendah(m.value, m.unit));
-  const lepas = (a, v) => `<tr><td style="width:34%">${a}</td><td>: ${v}</td></tr>`;
+  const b = tl.bebanSebelumnya || {};
+  const titik = "................................";
+  const lepas = (a, v) => (v ? `<tr><td style="width:32%">${a}</td><td>: ${v}</td></tr>` : "");
+  const alasan = ganti ? tl.baruCatatan : tl.alasanManajemen;
   return `${KOP}
-    <table class="lepas"><tr><td style="width:16%">Nomor</td><td>: ${tl.baruNoSurat ? esc(tl.baruNoSurat) : "................................"}</td><td style="text-align:right">Gunungsitoli, ${tgl(hariIni(), true)}</td></tr>
-      <tr><td>Lampiran</td><td colspan="2">: Laporan hasil pengukuran megger</td></tr><tr><td>Perihal</td><td colspan="2">: <strong>${perihal} gardu ${esc(rec.kodeGardu)}</strong></td></tr></table>
-    <p style="margin:16px 0">Kepada Yth.<br><strong>Asman Jaringan UP3 Nias</strong><br>di tempat</p>
+    <table class="lepas"><tr><td style="width:14%">Nomor</td><td>: ${tl.baruNoSurat ? esc(tl.baruNoSurat) : titik}</td><td style="text-align:right">Gunungsitoli, ${tl.tanggalSurat ? tgl(tl.tanggalSurat, true) : titik}</td></tr>
+      <tr><td>Lampiran</td><td colspan="2">: Laporan Gangguan Trafo Distribusi ${esc(rec.id)}</td></tr><tr><td>Perihal</td><td colspan="2">: <strong>${perihal} gardu ${esc(rec.kodeGardu)}</strong></td></tr></table>
+    <p style="margin:16px 0">Kepada Yth.<br><strong>Asman Jarkon UP3 Nias</strong><br>di tempat</p>
     <p>Dengan hormat,</p>
-    <p>Berdasarkan pengukuran tahanan isolasi (megger) pada ${tgl(rec.tanggal, true)}, trafo distribusi pada gardu ${esc(rec.kodeGardu)} dinyatakan <strong>${esc(String(rec.hasilDeteksi).toLowerCase())}</strong>. Data trafo tersebut:</p>
-    <table class="lepas">${lepas("Lokasi", strip(rec.lokasiDesa))}${lepas("Penyulang", strip(rec.penyulang))}${lepas("Kapasitas", `${strip(rec.kapasitasKva)} kVA`)}${lepas("Merk, nomor serial, tahun", `${strip(rec.merk)}, ${strip(rec.nomorSerial)}, ${strip(rec.tahunPembuatan)}`)}
-      ${low.length ? lepas(`Titik di bawah ${BATAS_GOHM} GΩ`, low.map(m => `${esc(m.category)} ${esc(m.label)} (${esc(m.value)} ${esc(m.unit)})`).join("; ")) : ""}
-      ${barisBeban(rec).map(([a, v]) => lepas(a, esc(v))).join("")}</table>
-    ${ganti ? `<p>Sehubungan dengan hal tersebut, kami mohon dapat diberikan <strong>1 (satu) unit trafo distribusi ${esc(tl.baruKapasitas || rec.kapasitasKva)} kVA</strong> sebagai pengganti.</p>${tl.baruCatatan ? `<p>Alasan penggantian: ${esc(tl.baruCatatan)}</p>` : ""}`
-      : `<p>Sehubungan dengan hal tersebut, kami mohon persetujuan relokasi trafo dari ${esc(tl.asalGarduRelokasi || "................")}${tl.spekTrafoRelokasi ? ` (${esc(tl.spekTrafoRelokasi)})` : ""} ke gardu ${esc(rec.kodeGardu)}.</p>${tl.alasanManajemen ? `<p>Alasan relokasi: ${esc(tl.alasanManajemen)}</p>` : ""}`}
-    <p>Demikian permohonan ini kami sampaikan. Atas perhatian dan persetujuannya kami ucapkan terima kasih.</p>
-    <div class="ttd satu">${tandaTangan("Manager ULP Gunungsitoli", rec.ttd?.mengetahui)}</div>
-    <div class="lampiran">${dokLaporan(rec)}</div>`;
+    <p>${rec.tanggalGangguan ? `Sehubungan dengan gangguan trafo distribusi pada gardu ${esc(rec.kodeGardu)} tanggal ${tgl(rec.tanggalGangguan, true)}, telah dilakukan` : "Telah dilakukan"} pengukuran tahanan isolasi pada ${tgl(rec.tanggal, true)} dengan hasil <strong>${esc(String(rec.hasilDeteksi).toLowerCase())}</strong>. ${esc(ringkasMegger(rec))}</p>
+    <p>Data trafo tersebut:</p>
+    <table class="lepas">${lepas("Lokasi", strip(rec.lokasiDesa))}${lepas("Penyulang", strip(rec.penyulang))}${lepas("Phasa, kapasitas", phasaKva(rec))}${lepas("Merk, nomor serial, tahun", `${strip(rec.merk)}, ${strip(rec.nomorSerial)}, ${strip(rec.tahunPembuatan)}`)}
+      ${lepas("Beban sebelum gangguan", esc([hasilBeban(b), waktuBeban(b) && b.kva && `diukur ${waktuBeban(b)}`].filter(Boolean).join(", ")))}${lepas("Temuan fisik", esc(rec.temuanFisik))}</table>
+    ${ganti ? `<p>Untuk memulihkan pasokan listrik pelanggan di gardu tersebut, kami mohon dapat diberikan <strong>1 (satu) unit trafo distribusi ${esc(tl.baruKapasitas || rec.kapasitasKva)} kVA</strong> sebagai pengganti.</p>`
+      : `<p>Untuk memulihkan pasokan listrik pelanggan di gardu tersebut, kami mohon persetujuan relokasi trafo dari gardu ${esc(tl.asalGarduRelokasi || titik)}${tl.spekTrafoRelokasi ? ` (${esc(tl.spekTrafoRelokasi)})` : ""} ke gardu ${esc(rec.kodeGardu)}.</p>`}
+    ${alasan ? `<p>Pertimbangan: ${esc(alasan)}</p>` : ""}
+    <p>Rincian hasil pengukuran, kronologis, dan foto ada pada laporan terlampir. Atas perhatian dan persetujuannya kami ucapkan terima kasih.</p>
+    <div class="ttd satu">${tandaTangan("Team Leader Teknik Layanan Pelanggan<br>ULP Gunungsitoli", rec.ttd?.pemeriksa)}</div>`;
 }
 
 async function cetak(jenis) {
@@ -1279,20 +1548,50 @@ async function cetak(jenis) {
   print();
 }
 
+/** Teks untuk grup, mengikuti susunan laporan yang biasa dipakai ULP. */
 function teksWa(rec) {
-  const tl = rec.tindakLanjut;
-  return [
-    "*Laporan megger trafo ULP Gunungsitoli*", `ID: ${rec.id}`,
-    `Gardu: *${rec.kodeGardu}*, ${rec.lokasiDesa || "-"}`, `Penyulang: ${rec.penyulang || "-"}`, `Waktu ukur: ${tgl(rec.tanggal)} ${rec.jamPengukuran || ""}`, `Petugas: ${rec.petugas || "-"}`,
-    `Trafo: ${rec.kapasitasKva || "-"} kVA, ${rec.merk || "-"}, SN ${rec.nomorSerial || "-"}`, `Hasil: *${rec.hasilDeteksi}*`, "", `*Hasil megger (${rec.teganganUjiVolt || "-"} V)*`,
-    ...(rec.meggerResults || []).map(m => `${m.category}, ${m.label}: ${m.value ? nilaiTeks(m) : "tidak diukur"}${rendah(m.value, m.unit) ? " (rendah)" : ""}`),
-    ...(pentanahan(rec).length ? ["", ...pentanahan(rec).map(([n, v]) => `${n}: ${v}`)] : []),
-    ...(rec.temuanFisik ? ["", `Temuan fisik trafo: ${rec.temuanFisik}`] : []),
-    ...(rec.catatan ? ["", `Catatan: ${rec.catatan}`] : []),
-    ...(tl ? ["", `Status: *${tl.status}*`, ...[...barisTindak(rec), ...barisBeban(rec)].map(([a, b]) => `${a}: ${b}`)] : [])
-  ].join("\n");
+  const tl = rec.tindakLanjut || {};
+  const b = tl.bebanSebelumnya || {};
+  const isi = v => String(v ?? "").trim() || "-";
+  const lapor = rec.timestamp ? new Date(rec.timestamp) : null;
+  const h = ["Kepada Yth. Asman Jarkon UP3 Nias, dengan ini disampaikan gangguan trafo distribusi ULP Gunungsitoli.", "",
+    "*LAPORAN DATA TRAFO BERMASALAH*",
+    `Pelapor: ${isi(rec.ttd?.pemeriksa)}`, "Jabatan: TL Teknik", ...(lapor ? [`Waktu lapor: ${tgl(hariIni(lapor))}, ${jamIni(lapor)} WIB`] : []),
+    `Kode gardu: *${isi(rec.kodeGardu)}*`, `Lokasi: ${isi(rec.lokasiDesa)}`, `Penyulang: ${isi(rec.penyulang)}`,
+    `Phasa/kVA: ${isi(rec.phasa)}/${isi(rec.kapasitasKva)} kVA`, `Merk: ${isi(rec.merk)}`, `No. seri: ${isi(rec.nomorSerial)}`,
+    `Tgl pasang: ${tgl(rec.tanggalPasang)}`, `Waktu gangguan: ${rec.tanggalGangguan ? `${tgl(rec.tanggalGangguan)}, ${isi(rec.jamGangguan)} WIB` : "-"}`,
+    `Kesimpulan: *${isi(rec.hasilDeteksi)}*`, "",
+    `*HASIL MEGGER* (${isi(rec.teganganUjiVolt)} V, ${tgl(rec.tanggal)} ${rec.jamPengukuran || ""})`];
+  let kat;
+  (rec.meggerResults || []).forEach(m => {
+    if (m.category !== kat) h.push(`_${kat = m.category}_`);
+    h.push(`${m.label}: ${m.value ? nilaiTeks(m) : "tidak diukur"}${ketUkur(m) ? ` (${ketUkur(m).toLowerCase().replace(/mω/g, "MΩ").replace(/gω/g, "GΩ")})` : ""}`);
+  });
+  if (rec.alasanTidakLengkap) h.push(`Titik tidak diukur: ${rec.alasanTidakLengkap}`);
+  if (adaBeban(b)) h.push("", `*BEBAN SEBELUM KONTAK*${waktuBeban(b) ? ` (${waktuBeban(b)})` : ""}`,
+    ...(b.jurusan || []).flatMap(j => [arusJurusan(j) && `Jurusan ${j.nama}: ${arusJurusan(j)}`, ntJurusan(j) && `NT fuse ${j.nama}: ${ntJurusan(j)}`]).filter(Boolean),
+    ...(adaIncoming(b) ? [`Incoming: ${arusBeban(b)}`] : []), ...(b.kva ? [`Beban: ${hasilBeban(b)}`] : []));
+  const lapangan = [...KONDISI.map(k => [k.nama, teksKondisi(rec, k)]), ...pentanahan(rec), ["Temuan fisik trafo", rec.temuanFisik], ["Catatan", rec.catatan]].filter(x => x[1]);
+  if (lapangan.length) h.push("", "*KONDISI SAAT GANGGUAN*", ...lapangan.map(([n, v]) => `${n}: ${v}`));
+  if (rapiKrono(rec.kronologis).length) h.push("", "*KRONOLOGIS*",
+    ...kronoPerHari(rec.kronologis).flatMap(([t, k]) => [...(t ? [`_${tgl(t)}_`] : []), ...k.map(x => `- ${x.jam ? x.jam + " " : ""}${x.uraian}`)]));
+  if (timPetugas(rec).length) h.push("", "*PETUGAS*", ...timPetugas(rec).map(([n, v]) => `${n}: ${v}`));
+  if (tl.jenis) h.push("", "*TINDAK LANJUT*", `Status: ${tl.status}`, ...barisTindak(rec).map(([n, v]) => `${n}: ${v}`));
+  return h.join("\n");
 }
-const bagikanWa = rec => window.open(`https://wa.me/?text=${encodeURIComponent(teksWa(rec))}`, "_blank", "noopener");
+
+/** Pesan pendek dari petugas ke TL. Isi lengkapnya diperiksa TL di aplikasi. */
+const teksKabar = rec => [`Laporan trafo gardu *${rec.kodeGardu}* (${rec.lokasiDesa || "-"}) sudah dikirim ke aplikasi.`, `Hasil: *${rec.hasilDeteksi}*`, `Petugas: ${rec.petugas}`, "",
+  "Mohon diperiksa sebelum diteruskan:", tautanLaporan(rec.id)].join("\n");
+
+async function kirimWa(teks) {
+  const isi = encodeURIComponent(teks);
+  // Tautan wa.me terpotong bila terlalu panjang; menu berbagi HP tidak punya batas itu.
+  if (isi.length > 6000 && navigator.share) {
+    try { return await navigator.share({ text: teks }); } catch (e) { if (e.name === "AbortError") return; }
+  }
+  window.open(`https://wa.me/?text=${isi}`, "_blank", "noopener");
+}
 
 // ------------------------------------------------------------------ kejadian
 
@@ -1333,7 +1632,17 @@ const AKSI = {
     pesan(`Laporan ${l.idFinal} sudah tersimpan di spreadsheet.`);
   },
   kirimSemua: () => kirimAntrean(true),
-  waLokal: b => bagikanWa(cariLokal(b).rekaman),
+  waLokal: b => kirimWa(teksKabar(cariLokal(b).rekaman)),
+  semuaNormal(b) {
+    $$("select", b.closest("[data-kondisi]")).forEach(s => {
+      s.value = "Normal";
+      s.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  },
+  ambilBeban,
+  pakaiBeban: b => pasangBeban(+b.dataset.i),
+  tambahJurusan() { $("#jurusan").insertAdjacentHTML("beforeend", htmlJurusan()); $("#jurusan .jurusan:last-child input").focus(); },
+  hapusJurusan(b) { b.closest(".jurusan").remove(); buka.kotor = true; segarkanDetail(); },
   async hapusLokal(b) {
     const l = cariLokal(b);
     const isi = l.state === "terkirim" ? "Laporan di spreadsheet tidak ikut terhapus." : "Laporan ini belum dikirim. Isian dan fotonya akan hilang.";
@@ -1401,7 +1710,9 @@ const AKSI = {
     });
   },
   tambahKrono() {
-    $("#krono").insertAdjacentHTML("beforeend", htmlKrono({ jam: jamIni(), uraian: "" }));
+    // Tanggal mengikuti kejadian terakhir, karena biasanya masih di hari yang sama.
+    const t = bacaKrono($("#krono")).at(-1)?.tanggal || aktif?.tanggalGangguan || buka?.rec.tanggalGangguan || hariIni();
+    $("#krono").insertAdjacentHTML("beforeend", htmlKrono({ tanggal: t, jam: "", uraian: "" }));
     $("#krono .krono:last-child textarea").focus();
   },
   hapusKrono(b) {
@@ -1457,8 +1768,19 @@ const AKSI = {
   tl: b => simpanTl(b.dataset.nilai, b),
   cetakLaporan: () => cetak("laporan"),
   cetakSurat: () => cetak("surat"),
-  waDetail: () => bagikanWa(buka.rec)
+  waDetail() {
+    if (buka.kotor) return pesan("Ada perubahan yang belum disimpan. Simpan dulu sebelum membagikan.", true);
+    kirimWa(teksWa(buka.rec));
+  }
 };
+
+/** Saran nama petugas. Nama kedua dan seterusnya disambung setelah koma. */
+document.addEventListener("focusin", e => { if (e.target.hasAttribute?.("data-nama")) saranNama(e.target); });
+function saranNama(el) {
+  const awal = el.value.includes(",") ? el.value.replace(/,[^,]*$/, ", ") : "";
+  const list = $("#daftarPetugas");
+  if (list) list.innerHTML = (master.petugas || []).filter(n => !awal.includes(n)).map(n => `<option value="${esc(awal + n)}"></option>`).join("");
+}
 
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-hal]");
@@ -1469,6 +1791,7 @@ document.addEventListener("click", e => {
 
 $("#isi").addEventListener("input", e => {
   const el = e.target;
+  if (el.hasAttribute("data-nama")) saranNama(el);
   if (el.dataset.saring) {
     saring[el.dataset.saring] = el.value;
     $("#hasilPantau").innerHTML = htmlHasilPantau();
@@ -1565,18 +1888,21 @@ async function mulai() {
     lokal = await db.semua("laporan");
     const uid = await db.ambil("kv", "aktif");
     aktif = lokal.find(l => l.uid === uid && l.state === "draft") || null;
+    if (aktif) lengkapi(aktif);
+    if (tujuan) { aktif = null; hal = "tindak"; } // draft tetap ada di daftar laporan HP
     navigator.storage?.persist?.();
   } catch (e) {
     pesan("Penyimpanan HP tidak bisa dibuka. Jangan memakai mode penyamaran.", true);
   }
   gambar();
+  if (tujuan && sesi) muatDaftar();
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   kirimAntrean();
   try {
     const j = await api("getMasterData");
     if (!j.items.length) return;
     const berubah = JSON.stringify([master.items, master.penyulang, bisaBaca()]) !== JSON.stringify([j.items, j.penyulang, j.bacaFoto === true]);
-    const baru = { items: j.items, penyulang: j.penyulang, bacaFoto: j.bacaFoto === true };
+    const baru = { items: j.items, penyulang: j.penyulang, petugas: j.petugas || [], bacaFoto: j.bacaFoto === true };
     await db.simpan("kv", baru, "master");
     const s = aktif && $("#isi").contains(document.activeElement) && $("#f_penyulang");
     if (!s) {
@@ -1584,7 +1910,7 @@ async function mulai() {
       if (berubah && aktif) gambar();
     } else {
       // Petugas sedang mengetik: cukup lengkapi pilihan penyulang. Titik ukur baru berlaku saat aplikasi dibuka lagi.
-      master = { items: master.items, penyulang: j.penyulang, bacaFoto: baru.bacaFoto };
+      master = { items: master.items, penyulang: j.penyulang, petugas: baru.petugas, bacaFoto: baru.bacaFoto };
       j.penyulang.filter(p => ![...s.options].some(o => o.value === p)).forEach(p => s.add(new Option(p, p)));
     }
     if (aktif && !bisaBaca() && aktif.tunggu?.length) { aktif.tunggu = []; simpanAktif(); segarkanForm(); }
